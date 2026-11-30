@@ -1,6 +1,6 @@
 title: Gap analysis
 status: published
-order: 5
+order: 6
 stage: analyze
 artifactType: Gap analysis
 project: inventory-system-django

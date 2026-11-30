@@ -2,6 +2,10 @@ import type { ReactNode } from "react";
 
 import {
   Activity,
+  Actor,
+  Assoc,
+  Boundary,
+  UseCase,
   Decision,
   Diagram,
   Edge,
@@ -934,9 +938,181 @@ function TestResults() {
   );
 }
 
+function ThermalUseCaseDiagram() {
+  const id = "thermal-use-case";
+  const actor = { x: 85, y: 300 };
+  const base = [
+    { y: 90, l: ["UC-01 Login"] },
+    { y: 148, l: ["UC-02 Register"] },
+    { y: 206, l: ["UC-03 Logout"] },
+    { y: 264, l: ["UC-07 View real-time", "monitoring"] },
+    { y: 322, l: ["UC-08 Set comfort limits"] },
+    { y: 380, l: ["UC-09 Receive notification"], hi: true },
+    { y: 438, l: ["UC-10 Access historical data"] },
+    { y: 496, l: ["UC-12 Set sensor", "update interval"] },
+  ];
+  return (
+    <Diagram
+      id={id}
+      title="Use case diagram (final, iteration 2)"
+      desc="One actor, User, inside the Thermal Comfort Monitoring Information System. User is associated with Login, Register, Logout, View real-time monitoring, Set comfort limits, Receive notification, Access historical data and Set sensor update interval. Register includes Verify account. Forgot password extends Login. Edit data extends Register. Export data extends Access historical data."
+      width={1000}
+      height={550}
+    >
+      <Boundary
+        x={200}
+        y={20}
+        w={790}
+        h={520}
+        name="Thermal Comfort Monitoring Information System"
+      />
+      <Actor x={actor.x} y={actor.y} name={["User"]} />
+      {base.map((u) => (
+        <g key={u.y}>
+          <Assoc x1={actor.x + 20} y1={actor.y - 18} x2={300} y2={u.y} />
+          <UseCase x={420} y={u.y} rx={125} ry={24} lines={u.l} highlight={u.hi} />
+        </g>
+      ))}
+      <UseCase x={810} y={80} rx={110} lines={["UC-04 Forgot password"]} />
+      <Edge
+        id={id}
+        dashed
+        points={[
+          [700, 82],
+          [545, 90],
+        ]}
+        label="«extend»"
+        labelAt={[622, 72]}
+      />
+      <UseCase x={810} y={148} rx={110} lines={["UC-05 Verify account"]} />
+      <Edge
+        id={id}
+        dashed
+        points={[
+          [545, 148],
+          [698, 148],
+        ]}
+        label="«include»"
+        labelAt={[622, 138]}
+      />
+      <UseCase x={810} y={216} rx={110} lines={["UC-06 Edit data"]} />
+      <Edge
+        id={id}
+        dashed
+        points={[
+          [700, 214],
+          [543, 156],
+        ]}
+        label="«extend»"
+        labelAt={[668, 176]}
+      />
+      <UseCase x={810} y={438} rx={110} lines={["UC-11 Export data"]} />
+      <Edge
+        id={id}
+        dashed
+        points={[
+          [700, 438],
+          [547, 438],
+        ]}
+        label="«extend»"
+        labelAt={[622, 428]}
+      />
+      <Label x={810} y={380} lines={["← the scenario below"]} tone="amber" size={10.5} />
+    </Diagram>
+  );
+}
+
+function TarindoUseCaseDiagram() {
+  const id = "tarindo-use-case";
+  const actors = {
+    purchasing: { x: 175, y: 300, name: ["Purchasing"] },
+    warehouse: { x: 175, y: 425, name: ["Warehouse"] },
+    admin: { x: 175, y: 550, name: ["Administration"] },
+    sales: { x: 175, y: 675, name: ["Sales &", "Marketing"] },
+  } as const;
+  const uc = {
+    incoming: { y: 300, l: ["UC-04 Manage incoming goods"] },
+    stock: { y: 380, l: ["UC-06 Manage stock"] },
+    outgoing: { y: 460, l: ["UC-05 Manage outgoing goods"] },
+    items: { y: 540, l: ["UC-03 Manage items"] },
+    users: { y: 620, l: ["UC-07 Manage users"] },
+    reports: { y: 700, l: ["UC-08 View & print reports"] },
+  } as const;
+  const links: readonly [keyof typeof actors, keyof typeof uc][] = [
+    ["purchasing", "incoming"],
+    ["warehouse", "incoming"],
+    ["warehouse", "stock"],
+    ["warehouse", "outgoing"],
+    ["admin", "incoming"],
+    ["admin", "stock"],
+    ["admin", "outgoing"],
+    ["admin", "items"],
+    ["admin", "users"],
+    ["admin", "reports"],
+    ["sales", "outgoing"],
+  ];
+  const ucX = 700;
+  const ucRx = 160;
+  return (
+    <Diagram
+      id={id}
+      title="Use case diagram: 4 actors, 9 use cases"
+      desc="Purchasing, Warehouse, Administration and Sales & Marketing are all kinds of Staff. Staff can Login, Reset password and Logout. Purchasing manages incoming goods. Warehouse manages incoming goods, stock and outgoing goods. Administration manages incoming goods, stock, outgoing goods, items, users, and views and prints reports. Sales & Marketing manages outgoing goods."
+      width={1000}
+      height={760}
+    >
+      <Boundary x={290} y={20} w={700} h={730} name="PT Tarindo Inventory Management System" />
+      {/* Staff generalization */}
+      <Actor x={80} y={115} name={["Staff"]} />
+      <path d="M80,182 L71,197 L89,197 Z" className="fill-panel stroke-green" strokeWidth={1.5} />
+      <path
+        d={`M80,197 V${actors.sales.y - 15} ${Object.values(actors)
+          .map((a) => `M80,${a.y - 15} H${a.x - 22}`)
+          .join(" ")}`}
+        fill="none"
+        className="stroke-green"
+        strokeWidth={1.4}
+      />
+      {(
+        [
+          [70, ["UC-01 Login"]],
+          [125, ["UC-02 Reset password"]],
+          [180, ["UC-09 Logout"]],
+        ] as const
+      ).map(([y, l]) => (
+        <g key={y}>
+          <Assoc x1={100} y1={97} x2={330} y2={y} />
+          <UseCase x={450} y={y} rx={120} lines={l} />
+        </g>
+      ))}
+      {links.map(([a, u]) => (
+        <Assoc
+          key={`${a}-${u}`}
+          x1={actors[a].x + 20}
+          y1={actors[a].y - 18}
+          x2={ucX - ucRx}
+          y2={uc[u].y}
+        />
+      ))}
+      {Object.values(actors).map((a) => (
+        <Actor key={a.name.join()} x={a.x} y={a.y} name={a.name} />
+      ))}
+      {Object.values(uc).map((u) => (
+        <UseCase key={u.y} x={ucX} y={u.y} rx={ucRx} lines={u.l} />
+      ))}
+    </Diagram>
+  );
+}
+
 export const WORK_SAMPLE_DIAGRAMS: Record<string, () => ReactNode> = {
   "user-stories": () => <StoryEvolution />,
-  "use-case-scenario": () => <UseCaseFlow />,
+  "use-case-scenario": () => (
+    <>
+      <ThermalUseCaseDiagram />
+      <UseCaseFlow />
+    </>
+  ),
+  "use-case-model": () => <TarindoUseCaseDiagram />,
   "data-model": () => <DataModel />,
   "process-to-be": () => (
     <>

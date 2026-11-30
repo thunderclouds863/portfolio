@@ -1,6 +1,6 @@
 title: 'Process map: as-is to to-be'
 status: published
-order: 4
+order: 5
 stage: map-as-is
 artifactType: Activity diagram (swimlane)
 project: inventory-system-django

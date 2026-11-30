@@ -283,3 +283,76 @@ export function Lanes({
     </g>
   );
 }
+
+/** UML use case (ellipse) centered on (x, y). */
+export function UseCase({
+  x,
+  y,
+  rx = 110,
+  ry = 22,
+  lines,
+  highlight,
+}: {
+  x: number;
+  y: number;
+  rx?: number;
+  ry?: number;
+  lines: readonly string[];
+  highlight?: boolean;
+}) {
+  return (
+    <g>
+      <ellipse
+        cx={x}
+        cy={y}
+        rx={rx}
+        ry={ry}
+        className={`fill-panel ${highlight ? "stroke-amber" : "stroke-green"}`}
+        strokeWidth={highlight ? 2 : 1.5}
+      />
+      <Label x={x} y={y} lines={lines} tone={highlight ? "amber" : "white"} size={11} />
+    </g>
+  );
+}
+
+/** UML stick-figure actor; (x, y) is the hip point, label below the feet. */
+export function Actor({ x, y, name }: { x: number; y: number; name: readonly string[] }) {
+  return (
+    <g className="stroke-green" strokeWidth={1.5} fill="none">
+      <circle cx={x} cy={y - 40} r={11} />
+      <path
+        d={`M${x},${y - 29} V${y} M${x - 18},${y - 18} H${x + 18} M${x},${y} L${x - 14},${y + 28} M${x},${y} L${x + 14},${y + 28}`}
+      />
+      <g stroke="none">
+        <Label x={x} y={y + 44} lines={name} tone="green" size={11} />
+      </g>
+    </g>
+  );
+}
+
+/** Plain association line (no arrow). */
+export function Assoc({ x1, y1, x2, y2 }: { x1: number; y1: number; x2: number; y2: number }) {
+  return <line x1={x1} y1={y1} x2={x2} y2={y2} className="stroke-green-dim" strokeWidth={1.2} />;
+}
+
+/** System boundary box with its name. */
+export function Boundary({
+  x,
+  y,
+  w,
+  h,
+  name,
+}: {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  name: string;
+}) {
+  return (
+    <g>
+      <rect x={x} y={y} width={w} height={h} className="stroke-green fill-none" strokeWidth={1.5} />
+      <Label x={x + w - 12} y={y + 16} lines={[name]} tone="green" size={11} anchor="end" />
+    </g>
+  );
+}

@@ -1,0 +1,30 @@
+title: 'Use case model: PT Tarindo inventory'
+status: published
+order: 3
+stage: design-to-be
+artifactType: Use case diagram
+project: inventory-system-django
+what: The actors and use cases of the proposed inventory system at PT Tarindo, with which staff role may
+  do what.
+why: To agree on system scope and access rights per division before building, so each role only sees
+  and changes the data it is responsible for.
+decision: 'Administration manages all master data, users, and reports. Warehouse handles incoming goods,
+  outgoing goods, and stock. Purchasing handles incoming goods, and Sales & Marketing handles outgoing
+  goods. Every role shares login, password reset, and logout.'
+caveat: ''
+tables:
+- caption: Actors and use cases
+  columns:
+  - ID
+  - Use case
+  - Actors
+  rows:
+  - cells: [UC-01, Login, All 4 actors]
+  - cells: [UC-02, Reset password, All 4 actors]
+  - cells: [UC-03, Manage items, Administration]
+  - cells: [UC-04, Manage incoming goods, 'Administration, Warehouse, Purchasing']
+  - cells: [UC-05, Manage outgoing goods, 'Administration, Warehouse, Sales & Marketing']
+  - cells: [UC-06, Manage stock, 'Administration, Warehouse']
+  - cells: [UC-07, Manage users, Administration]
+  - cells: [UC-08, View and print reports, Administration]
+  - cells: [UC-09, Logout, All 4 actors]

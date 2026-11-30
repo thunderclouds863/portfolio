@@ -1,6 +1,6 @@
 title: Test script and UAT
 status: published
-order: 6
+order: 7
 stage: verify
 artifactType: Black-box test script + usability test
 project: thermal-comfort-monitoring
