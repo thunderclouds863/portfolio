@@ -163,7 +163,7 @@ export default async function WorkSamplesPage() {
             download
             className="text-amber hover:text-green underline underline-offset-4"
           >
-            [ download ERP &amp; QA portfolio brief (PDF, 3 pages) ]
+            [ download ERP &amp; QA portfolio brief (PDF, 4 pages) ]
           </a>
         </p>
         {workSamples.length > 0 ? (
