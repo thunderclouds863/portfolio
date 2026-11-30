@@ -5,6 +5,7 @@ import { Missing } from "@/components/content/missing";
 import { DraftBadge } from "@/components/content/val";
 import { Reveal } from "@/components/motion/reveal";
 import { TerminalFrame } from "@/components/ui/terminal-frame";
+import { WORK_SAMPLE_DIAGRAMS } from "@/components/work-samples/diagrams";
 import { getHomeData } from "@/lib/home-data";
 import { pageMetadata } from "@/lib/seo";
 import type { WorkSampleView } from "@/lib/views";
@@ -62,6 +63,7 @@ function SampleTable({ table }: { table: WorkSampleView["tables"][number] }) {
 }
 
 function Sample({ sample, projectTitle }: { sample: WorkSampleView; projectTitle: string | null }) {
+  const diagram = WORK_SAMPLE_DIAGRAMS[sample.slug];
   return (
     <TerminalFrame
       as="article"
@@ -107,9 +109,25 @@ function Sample({ sample, projectTitle }: { sample: WorkSampleView; projectTitle
           ))}
         </dl>
 
-        {sample.tables.map((table, i) => (
-          <SampleTable key={i} table={table} />
-        ))}
+        {diagram ? (
+          <>
+            <div className="flex flex-col gap-6">{diagram()}</div>
+            {sample.tables.length > 0 ? (
+              <details className="group flex flex-col gap-4">
+                <summary className="text-meta text-green hover:text-amber cursor-pointer text-xs">
+                  [ view source table ]
+                </summary>
+                <div className="mt-4 flex flex-col gap-6">
+                  {sample.tables.map((table, i) => (
+                    <SampleTable key={i} table={table} />
+                  ))}
+                </div>
+              </details>
+            ) : null}
+          </>
+        ) : (
+          sample.tables.map((table, i) => <SampleTable key={i} table={table} />)
+        )}
 
         {sample.caveat ? (
           <p className="border-yellow text-muted border-l-4 pl-3 text-sm">
