@@ -1,0 +1,70 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+!.env.example
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# local agent tooling
+/.omc/
+
+# local editor/agent config
+/.claude/
+CLAUDE.md
+
+# local review screenshots
+/screenshots/
+
+# generated at dev/build/typecheck time (scripts/generate-routes.mjs)
+/lib/generated/
+
+# Lighthouse CI reports
+/.lighthouseci/
+
+# Kept locally, never published (public repo): PRD with the personal inventory,
+# and case-study sentences awaiting confirmation.
+/docs/PRD.md
+/docs/intake/
+

@@ -1,0 +1,722 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens — PRD section 6.
+ * Tailwind's default palette, radius and shadow scales are cleared so only
+ * PRD tokens can be used. Mapping to the PRD token names:
+ *   --bg → bg, --panel → panel, --green → green, --green-dim → green-dim,
+ *   --text-muted → muted, --amber → amber, --white → white,
+ *   --yellow → yellow, --red → red.
+ * Keep in sync with lib/tokens.ts (a unit test compares them).
+ */
+@theme {
+  --color-*: initial;
+  --color-bg: #050505;
+  --color-panel: #0b140d;
+  --color-green: #2cff56;
+  --color-green-dim: #1f9e3a;
+  --color-muted: #a3b8a8;
+  --color-amber: #ffb200;
+  --color-white: #ffffff;
+  --color-yellow: #ffd700;
+  --color-red: #ff0000;
+
+  --radius-*: initial;
+
+  --shadow-*: initial;
+  --shadow-pixel: 4px 4px 0 var(--color-green-dim);
+  --shadow-pixel-hover: 6px 6px 0 var(--color-amber);
+  --shadow-pixel-amber: 4px 4px 0 var(--color-amber);
+
+  --ease-pixel: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-fade-in: fade-in 150ms var(--ease-pixel);
+  --animate-fade-out: fade-out 150ms var(--ease-pixel);
+  --animate-rise-in: rise-in 250ms var(--ease-pixel);
+  --animate-blink: blink 1s steps(1, end) infinite;
+
+  --breakpoint-xs: 20rem;
+}
+
+/* Font families come from next/font CSS variables set on <html> (app/fonts.ts).
+   Not "inline": the @utility rules below need --font-* emitted as real variables. */
+@theme {
+  --font-pixel: var(--font-press-start), ui-monospace, monospace;
+  --font-body: var(--font-plex-sans), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+:root {
+  --dur-fast: 150ms;
+  --dur-base: 250ms;
+  --dur-reveal: 420ms;
+  --nav-height: 4rem;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Typography roles — PRD section 6 typography table. */
+@utility text-display-1 {
+  font-family: var(--font-pixel);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 4vw, 3rem);
+  line-height: 1.3;
+}
+@utility text-display-2 {
+  font-family: var(--font-pixel);
+  font-weight: 400;
+  font-size: clamp(1.125rem, 2.5vw, 1.75rem);
+  line-height: 1.4;
+}
+@utility text-h3 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+@utility text-label {
+  font-family: var(--font-pixel);
+  font-weight: 400;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+@utility text-meta {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+/* Glow: hero H1 and focus only (PRD section 6). */
+@utility glow {
+  text-shadow: 0 0 8px rgb(44 255 86 / 0.35);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-bg);
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* No body background: html paints it, and a body background would cover the
+     page-wide L0 grid (z-index -1, components/motion/page-grid.tsx). */
+  body {
+    color: var(--color-muted);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  /* Anchored targets are not hidden under the sticky nav (FR-NAV-01). */
+  [id] {
+    scroll-margin-top: calc(var(--nav-height) + 1rem);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-amber);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--color-green);
+    color: var(--color-bg);
+  }
+
+  a,
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="checkbox"],
+  [role="combobox"],
+  label[for] {
+    cursor: pointer;
+  }
+}
+
+/*
+ * Scanline overlay — PRD section 6 components table.
+ * A hard-stop repeating pattern (no colour blending), opacity <= 0.06.
+ */
+.scanlines {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--color-green) 0 1px,
+    transparent 1px 3px
+  );
+}
+
+/*
+ * Parallax decoration — PRD section 7. Token colours only; hard-stop patterns
+ * (no colour blending). All of it is aria-hidden and ignores the pointer.
+ */
+/* L0, whole page: fixed dot-and-line grid behind all content (components/motion/page-grid.tsx). */
+.page-grid-frame {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.page-grid {
+  position: absolute;
+  inset: -32px 0 0 0; /* one period taller, so the wrapped drift never shows an edge */
+  opacity: 0.22;
+  background-image:
+    radial-gradient(circle, var(--color-green) 0 1px, transparent 1.5px),
+    linear-gradient(to right, var(--color-green-dim) 0 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-green-dim) 0 1px, transparent 1px);
+  background-size:
+    32px 32px,
+    32px 32px,
+    32px 32px;
+  background-position:
+    -16px -16px,
+    0 0,
+    0 0;
+}
+/* L1 at section dividers: lives in the section's empty top padding (section-glyphs.tsx). */
+.section-glyphs {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: clamp(4rem, 8vw, 8rem);
+  display: none;
+  align-items: center;
+  justify-content: flex-end;
+  overflow: hidden;
+  pointer-events: none;
+  padding-inline: max(1.5rem, calc((100% - 1200px) / 2 + 1.5rem));
+}
+@media (min-width: 768px) {
+  .section-glyphs {
+    display: flex;
+  }
+}
+.section-glyphs-line {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  white-space: nowrap;
+  /* Full green-dim (5.8:1): dimmer text would fail WCAG AA contrast, even though
+     it is decorative (axe checks visible text whether or not it is aria-hidden). */
+  color: var(--color-green-dim);
+}
+/* Hero pointer tilt (components/motion/pointer-tilt.tsx): <= 6px, by --depth. */
+.tilt-layer {
+  transform: translate3d(
+    calc(var(--tilt-x, 0) * var(--depth, 0) * 1px),
+    calc(var(--tilt-y, 0) * var(--depth, 0) * 1px),
+    0
+  );
+  transition: transform 220ms var(--ease-pixel);
+}
+
+/* Mobile orbit menu (components/layout/mobile-menu.tsx, owner override 4).
+   Items launch from the corner button to their place on the arc: transform and
+   opacity only; the global reduced-motion rule makes this instant. */
+@keyframes orbit-launch {
+  from {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+}
+@keyframes orbit-fade {
+  from {
+    opacity: 0;
+  }
+}
+.orbit-overlay {
+  background: var(--color-bg);
+  opacity: 0.88;
+  animation: orbit-fade 160ms var(--ease-pixel) backwards;
+}
+.orbit-path {
+  animation: orbit-fade 400ms var(--ease-pixel) 120ms backwards;
+}
+.orbit-item {
+  transform: translate(var(--orbit-x), var(--orbit-y));
+  transform-origin: bottom right;
+  animation: orbit-launch 280ms var(--ease-pixel) var(--orbit-delay, 0ms) backwards;
+}
+
+/* Hero photo (owner override 2): blended into the theme, never animated.
+   Slightly see-through so the L0 grid reads through the light wall; a green
+   colour wash and CRT scanlines tie it to the palette. Token colours only. */
+.hero-photo {
+  filter: grayscale(0.3) contrast(1.08) brightness(0.82);
+  opacity: 0.9;
+}
+.hero-photo-tint {
+  background: var(--color-green);
+  mix-blend-mode: color;
+  opacity: 0.16;
+  pointer-events: none;
+}
+.hero-photo-scanlines {
+  pointer-events: none;
+  opacity: 0.35;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--color-bg) 0 1px,
+    transparent 1px 3px
+  );
+}
+
+/*
+ * Reveals — PRD section 7 (components/motion/reveal.tsx). Elements are hidden only
+ * after hydration and only if they start below the viewport, so content is
+ * visible without JS. Transform and opacity only.
+ */
+[data-reveal],
+[data-reveal-stagger] > * {
+  transition:
+    opacity var(--dur-reveal) var(--ease-pixel),
+    transform var(--dur-reveal) var(--ease-pixel);
+}
+[data-reveal="hidden"]:not([data-reveal-stagger]),
+[data-reveal="hidden"][data-reveal-stagger] > * {
+  opacity: 0;
+  transform: translateY(16px);
+}
+[data-reveal="hidden"][data-reveal-dir="left"]:not([data-reveal-stagger]),
+[data-reveal="hidden"][data-reveal-dir="left"][data-reveal-stagger] > * {
+  transform: translateX(-16px);
+}
+[data-reveal="hidden"][data-reveal-dir="right"]:not([data-reveal-stagger]),
+[data-reveal="hidden"][data-reveal-dir="right"][data-reveal-stagger] > * {
+  transform: translateX(16px);
+}
+[data-reveal="hidden"][data-reveal-dir="scale"]:not([data-reveal-stagger]),
+[data-reveal="hidden"][data-reveal-dir="scale"][data-reveal-stagger] > * {
+  transform: translateY(10px) scale(0.97);
+}
+/* 80ms stagger for the first 6 items; the rest appear together. */
+[data-reveal-stagger] > :nth-child(2) {
+  transition-delay: 80ms;
+}
+[data-reveal-stagger] > :nth-child(3) {
+  transition-delay: 160ms;
+}
+[data-reveal-stagger] > :nth-child(4) {
+  transition-delay: 240ms;
+}
+[data-reveal-stagger] > :nth-child(5) {
+  transition-delay: 320ms;
+}
+[data-reveal-stagger] > :nth-child(n + 6) {
+  transition-delay: 400ms;
+}
+
+/* Hero typing line (FR-HERO-03): a cover slides off the text in character steps. */
+@keyframes type-cover {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes type-cover-loop {
+  0% {
+    transform: translateX(0);
+  }
+  22%,
+  82% {
+    transform: translateX(100%);
+  }
+  92%,
+  100% {
+    transform: translateX(0);
+  }
+}
+.typing-cover {
+  animation: type-cover var(--type-duration, 1200ms) steps(var(--type-steps, 24), end) 150ms
+    forwards;
+}
+.typing-cover-loop {
+  animation: type-cover-loop 9s steps(var(--type-steps, 24), end) infinite;
+}
+
+/* INPUT -> PROCESS -> OUTPUT workflow animation (Workstream 2D, transform + opacity only). */
+@keyframes pf-node-active {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: translateY(0);
+  }
+  10%,
+  30% {
+    opacity: 1;
+    transform: translateY(-1px);
+  }
+  40% {
+    opacity: 0.72;
+    transform: translateY(0);
+  }
+}
+@keyframes pf-travel {
+  0%,
+  18% {
+    opacity: 0.35;
+    transform: translateX(-2px);
+  }
+  28%,
+  42% {
+    opacity: 1;
+    transform: translateX(2px);
+  }
+  52%,
+  100% {
+    opacity: 0.35;
+    transform: translateX(0);
+  }
+}
+.pf-node {
+  animation: pf-node-active 4.8s var(--ease-pixel) infinite;
+}
+.pf-node-1 {
+  animation-delay: 0s;
+}
+.pf-node-2 {
+  animation-delay: 1.5s;
+}
+.pf-node-3 {
+  animation-delay: 3s;
+}
+.pf-pulse {
+  animation: pf-travel 4.8s linear infinite;
+}
+.pf-pulse-1 {
+  animation-delay: 0.35s;
+}
+.pf-pulse-2 {
+  animation-delay: 1.85s;
+}
+
+/* Approach System View SVG flow & node animations (pure CSS, zero React re-renders). */
+@keyframes sv-dash-march-6 {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+@keyframes sv-dash-march-7 {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+@keyframes sv-dash-march-8 {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+@keyframes sv-signal-flow {
+  0%,
+  8% {
+    stroke-dashoffset: 24;
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  46% {
+    stroke-dashoffset: -104;
+    opacity: 1;
+  }
+  52%,
+  100% {
+    stroke-dashoffset: -104;
+    opacity: 0;
+  }
+}
+@keyframes sv-node-pulse {
+  0%,
+  100% {
+    opacity: 0.78;
+    transform: scale(1);
+  }
+  10%,
+  28% {
+    opacity: 1;
+    transform: scale(1.022);
+  }
+  42% {
+    opacity: 0.84;
+    transform: scale(1);
+  }
+}
+@keyframes sv-bar-wave {
+  0%,
+  100% {
+    opacity: 0.76;
+    transform: scaleY(0.95);
+  }
+  14%,
+  34% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  48% {
+    opacity: 0.84;
+    transform: scaleY(0.97);
+  }
+}
+.sv-dash-6 {
+  animation: sv-dash-march-6 2s linear infinite;
+}
+.sv-dash-7 {
+  animation: sv-dash-march-7 2.2s linear infinite;
+}
+.sv-dash-8 {
+  animation: sv-dash-march-8 2.4s linear infinite;
+}
+.sv-pulse {
+  stroke-dasharray: 24 120;
+  stroke-dashoffset: 24;
+  stroke-linecap: square;
+  opacity: 0;
+  animation: sv-signal-flow 4.8s var(--ease-pixel) var(--sv-delay, 0s) infinite;
+}
+.sv-node {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sv-node-pulse 4.8s var(--ease-pixel) var(--sv-delay, 0s) infinite;
+}
+.sv-bar {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: sv-bar-wave 4.8s var(--ease-pixel) var(--sv-delay, 0s) infinite;
+}
+
+/* Project card hover/focus: a scanline sweep over the thumbnail (FR-PRJ-02, 200ms). */
+.card-sweep {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-100%);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--color-green) 0 1px,
+    transparent 1px 4px
+  );
+  transition:
+    transform 200ms linear,
+    opacity 200ms linear;
+}
+.group:hover .card-sweep,
+.group:has(a:focus-visible) .card-sweep {
+  opacity: 0.15;
+  transform: translateY(100%);
+}
+
+/*
+ * /projects capability filter (FR-PL-01). The client chip bar sets
+ * data-active-filter; non-matching projects are hidden with CSS only.
+ */
+body:has([data-active-filter="analysis"]) [data-project-list] > li:not([data-caps~="analysis"]),
+body:has([data-active-filter="process"]) [data-project-list] > li:not([data-caps~="process"]),
+body:has([data-active-filter="development"])
+  [data-project-list]
+  > li:not([data-caps~="development"]),
+body:has([data-active-filter="data"]) [data-project-list] > li:not([data-caps~="data"]) {
+  display: none;
+}
+
+/* /testimonials relationship filter (FR-TST-02), same pattern as /projects. */
+body:has([data-active-relationship="manager"])
+  [data-testimonial-list]
+  > li:not([data-relationship="manager"]),
+body:has([data-active-relationship="colleague"])
+  [data-testimonial-list]
+  > li:not([data-relationship="colleague"]),
+body:has([data-active-relationship="client"])
+  [data-testimonial-list]
+  > li:not([data-relationship="client"]),
+body:has([data-active-relationship="lecturer"])
+  [data-testimonial-list]
+  > li:not([data-relationship="lecturer"]),
+body:has([data-active-relationship="classmate"])
+  [data-testimonial-list]
+  > li:not([data-relationship="classmate"]),
+body:has([data-active-relationship="other"])
+  [data-testimonial-list]
+  > li:not([data-relationship="other"]) {
+  display: none;
+}
+
+/* Case-study body typography (Markdoc output). Markdoc wraps a document in
+   <article>, so blocks sit one level down: match both depths. */
+@layer components {
+  :is(.case-body, .case-body > article) > :is(p, ul, ol, blockquote, table) {
+    max-width: 68ch;
+    margin-top: 1rem;
+  }
+  :is(.case-body, .case-body > article) > :first-child {
+    margin-top: 0;
+  }
+  .case-body ul {
+    list-style: square;
+    padding-left: 1.25rem;
+  }
+  .case-body ol {
+    list-style: decimal;
+    padding-left: 1.5rem;
+  }
+  .case-body li + li {
+    margin-top: 0.375rem;
+  }
+  .case-body li::marker {
+    color: var(--color-green-dim);
+  }
+  .case-body strong {
+    color: var(--color-white);
+    font-weight: 600;
+  }
+  .case-body a {
+    color: var(--color-green);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .case-body a:hover {
+    color: var(--color-amber);
+  }
+  .case-body code {
+    font-family: var(--font-mono);
+    color: var(--color-white);
+  }
+  .case-body blockquote {
+    border-left: 4px solid var(--color-green-dim);
+    padding-left: 1rem;
+  }
+  .case-body table {
+    border-collapse: collapse;
+  }
+  .case-body th,
+  .case-body td {
+    border: 1px solid var(--color-green-dim);
+    padding: 0.375rem 0.75rem;
+    text-align: left;
+  }
+  .case-body hr {
+    border-color: var(--color-green-dim);
+    margin-block: 2rem;
+  }
+}
+
+/* PRD section 7 hard rule 3. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .scanlines,
+  .card-sweep,
+  .typing-cover {
+    display: none;
+  }
+  .pf-node,
+  .pf-pulse {
+    opacity: 1;
+    transform: none;
+  }
+  .sv-node,
+  .sv-bar,
+  .sv-dash-6,
+  .sv-dash-7,
+  .sv-dash-8 {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .sv-pulse {
+    display: none;
+  }
+  .tilt-layer {
+    transform: none;
+  }
+  [data-reveal="hidden"]:not([data-reveal-stagger]),
+  [data-reveal="hidden"][data-reveal-stagger] > * {
+    opacity: 1;
+    transform: none;
+  }
+  [data-reveal-stagger] > * {
+    transition-delay: 0ms !important;
+  }
+}
+
+/* FR-CV-03: print stylesheet — white A4, near-black text, no effects (token colours only). */
+@page {
+  size: A4;
+  margin: 16mm;
+}
+
+@media print {
+  html,
+  body {
+    background: var(--color-white) !important;
+  }
+  body {
+    color: var(--color-bg) !important;
+  }
+  body * {
+    color: var(--color-bg) !important;
+    background: transparent !important;
+    border-color: var(--color-bg) !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+  .scanlines,
+  .card-sweep,
+  .typing-cover,
+  .page-grid-frame,
+  .section-glyphs,
+  .sv-pulse {
+    display: none !important;
+  }
+  [data-reveal="hidden"]:not([data-reveal-stagger]),
+  [data-reveal="hidden"][data-reveal-stagger] > * {
+    opacity: 1;
+    transform: none;
+  }
+}

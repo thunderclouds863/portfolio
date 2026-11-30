@@ -1,0 +1,57 @@
+{
+  "name": "desi-armanda-sari-portfolio",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "predev": "node scripts/generate-routes.mjs",
+    "dev": "next dev",
+    "prebuild": "node scripts/generate-routes.mjs && npm run content:check",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "node scripts/generate-routes.mjs && next typegen && tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "content:check": "vitest run tests/content",
+    "links:check": "node scripts/check-links.mjs",
+    "deploy:check": "node scripts/post-deploy-check.mjs"
+  },
+  "dependencies": {
+    "@keystatic/core": "0.6.10",
+    "@keystatic/next": "5.0.5",
+    "@markdoc/markdoc": "0.4.0",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "lucide-react": "1.77.0",
+    "motion": "14.14.0",
+    "next": "16.4.6",
+    "radix-ui": "1.8.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "resend": "6.39.0",
+    "server-only": "0.0.1",
+    "tailwind-merge": "3.7.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@playwright/test": "1.65.1",
+    "@tailwindcss/turbopack": "4.3.5",
+    "@types/node": "24.19.2",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.4.6",
+    "eslint-config-prettier": "10.1.8",
+    "prettier": "3.10.1",
+    "prettier-plugin-tailwindcss": "0.8.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3",
+    "vitest": "5.1.1"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

@@ -1,0 +1,53 @@
+status: published
+name: Desi Armanda Sari
+headline: System Analyst who builds what the business actually needs.
+subheadline: System Analyst · Business Process Improvement · Data Analysis & Reporting
+location: West Jakarta, Indonesia
+preferredLocations:
+  - Jakarta
+  - Bekasi
+  - Tangerang
+  - Cikarang
+availability:
+  openToWork: true
+  label: Open to Opportunities & Collaboration
+  summary: Open to full-time employment, freelance opportunities, and project collaborations across business, technology, and digital transformation.
+  workModes:
+    - on_site
+    - hybrid
+  availableFrom: Immediately
+  freelance: true
+  freelanceServices:
+    - Custom software
+    - Workflow automation
+    - Data processing
+    - Reporting
+links:
+  - label: desi.arr863@gmail.com
+    url: mailto:desi.arr863@gmail.com
+    icon: email
+  - label: LinkedIn
+    url: https://www.linkedin.com/in/desi-armanda-sari/
+    icon: linkedin
+  - label: GitHub
+    url: https://github.com/thunderclouds863
+    icon: github
+languages:
+  - language: English
+    level: Professional working proficiency
+    evidence: ""
+certifications:
+  - name: Project Risk Management
+    issuer: Indonesia Risk Management Professional Association (IRMAPA)
+    year: "2023"
+    url: ""
+  - name: Python for Data Science series
+    issuer: DQLab
+    year: "2023"
+    url: ""
+publications:
+  - title: "Perancangan Sistem Informasi Manajemen Inventory Berbasis Web dengan Metode Rapid Application Development (Studi Kasus: PT Tarindo Juwana)"
+    venue: E-Journal Undip
+    date: "2025-06-24"
+    url: https://ejournal3.undip.ac.id/index.php/ieoj/article/view/51957/33938
+cvPdf: /cv/desi-armanda-sari-cv.pdf

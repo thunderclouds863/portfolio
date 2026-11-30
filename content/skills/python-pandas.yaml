@@ -1,0 +1,7 @@
+name: Python (Pandas)
+status: published
+group: data_automation
+level: project
+evidence:
+  - fptk-sourcing-database
+  - customer-chat-qa-engine
