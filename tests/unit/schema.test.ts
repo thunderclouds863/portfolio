@@ -10,6 +10,7 @@ import {
   SkillSchema,
   findDuplicateSlugs,
   todoMessage,
+  WorkSampleSchema,
 } from "@/lib/schema";
 
 // Fixture values are synthetic test data, not site content.
@@ -349,5 +350,34 @@ describe("todoMessage", () => {
     );
     expect(todoMessage("TODO: something")).toBe("something");
     expect(todoMessage("TODO(content):")).toBe("content needed");
+  });
+});
+
+describe("WorkSampleSchema", () => {
+  const base = {
+    slug: "gap-analysis",
+    title: "Gap analysis",
+    order: 1,
+    stage: "analyze",
+    artifactType: "Gap analysis",
+    project: "inventory-system-django",
+    what: "w",
+    why: "y",
+    decision: "d",
+    caveat: "",
+    tables: [{ caption: "c", columns: ["A", "B"], rows: [{ cells: ["1", "2"] }] }],
+  };
+
+  it("accepts a complete sample", () => {
+    expect(WorkSampleSchema.safeParse(base).success).toBe(true);
+  });
+
+  it("rejects a row whose cell count does not match the columns", () => {
+    const bad = { ...base, tables: [{ ...base.tables[0], rows: [{ cells: ["only one"] }] }] };
+    expect(WorkSampleSchema.safeParse(bad).success).toBe(false);
+  });
+
+  it("rejects an unknown stage", () => {
+    expect(WorkSampleSchema.safeParse({ ...base, stage: "deploy" }).success).toBe(false);
   });
 });

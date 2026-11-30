@@ -1,0 +1,54 @@
+title: 'Process map: as-is to to-be'
+status: published
+order: 4
+stage: map-as-is
+artifactType: Activity diagram (swimlane)
+project: inventory-system-django
+what: A cross-division swimlane model of the new design at PT Tarindo, showing how Warehouse, the System,
+  Administration, Purchasing, and Sales & Marketing interact across 3 branch warehouses.
+why: 'The as-is process had a bottleneck: Purchasing and Sales had to wait for Administration''s manual
+  book/Excel recap before they could check stock or decide on orders.'
+decision: 'Stock recap and the reorder-level check move into the system and run in real time, so Purchasing
+  and Sales act without waiting for the administration recap. Two decisions are kept separate: the reorder
+  level triggers replenishment (a purchase order), while an incoming customer order is checked against
+  the stock actually available for that order.'
+caveat: ''
+tables:
+- caption: As-is (manual)
+  columns:
+  - Lane
+  - Activity
+  rows:
+  - cells:
+    - Warehouse (each branch)
+    - Records goods in and out in a book.
+  - cells:
+    - Administration
+    - Waits for every branch, recaps in Excel, then prints the stock report.
+  - cells:
+    - Purchasing / Sales
+    - Check stock against the reorder level only after the report is ready, then decide on purchasing
+      and orders.
+- caption: To-be (system)
+  columns:
+  - Lane
+  - Activity
+  rows:
+  - cells:
+    - Warehouse
+    - Records goods received and issued per branch.
+  - cells:
+    - System
+    - Updates stock automatically → recaps and saves to the database → compares stock with the reorder
+      level in real time.
+  - cells:
+    - Purchasing
+    - 'If stock ≤ reorder level: gets the replenishment signal and creates a purchase order to the supplier.'
+  - cells:
+    - Sales & Marketing
+    - 'For each customer order: checks the available stock against the ordered quantity. Enough stock:
+      confirms the order. Not enough: holds or partially fulfils it and informs the customer, while the
+      shortage feeds replenishment.'
+  - cells:
+    - Administration
+    - Opens and prints daily or monthly reports directly from the system, without a manual recap.

@@ -1,0 +1,7 @@
+name: UML modeling (use case, activity, class diagrams)
+status: published
+group: analysis_modeling
+level: project
+evidence:
+- thermal-comfort-monitoring
+- inventory-system-django

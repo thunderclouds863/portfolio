@@ -1,0 +1,51 @@
+title: User stories
+status: published
+order: 1
+stage: understand
+artifactType: User stories (2 iterations)
+project: thermal-comfort-monitoring
+what: Feature needs written from the end user's point of view, built iteratively during requirements planning
+  and the design review.
+why: To turn the operational needs of the user and the data needs of the machine learning team into short,
+  testable feature specifications that developers can act on.
+decision: 'The iteration 1 review led to two agreed changes: notifications also appear as an in-app alert
+  on the dashboard (not only email and WhatsApp), and a new setting lets the user change the sensor update
+  interval.'
+caveat: ''
+tables:
+- caption: Selected user stories
+  columns:
+  - ID
+  - Iteration
+  - User story
+  rows:
+  - cells:
+    - US-01
+    - '1'
+    - As a user, I want to log in with email and password so I can access the monitoring data for my account
+      securely, with encryption.
+  - cells:
+    - US-04
+    - '1'
+    - As a user, I want the system to show temperature, humidity, wind speed, and air quality in real
+      time on a dashboard so the data is easy to understand.
+  - cells:
+    - US-05 (original)
+    - '1'
+    - As a user, I want automatic email and WhatsApp notifications when conditions fall outside the comfort
+      standard so I can act quickly.
+  - cells:
+    - US-05 (revised)
+    - '2'
+    - As a user, I want the website to show the warning directly, as well as email and WhatsApp notifications,
+      when conditions fall outside the comfort standard.
+  - cells:
+    - US-08
+    - '1'
+    - As a user (ML team), I want to export historical data as CSV or XLSX so it can be used for further
+      analysis and model training.
+  - cells:
+    - US-09 (new)
+    - '2'
+    - As a user, I want to set how often sensor data is recorded to the database and refreshed on the
+      website.

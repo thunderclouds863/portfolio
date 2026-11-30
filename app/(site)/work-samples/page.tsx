@@ -1,0 +1,175 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+import { Missing } from "@/components/content/missing";
+import { DraftBadge } from "@/components/content/val";
+import { Reveal } from "@/components/motion/reveal";
+import { TerminalFrame } from "@/components/ui/terminal-frame";
+import { getHomeData } from "@/lib/home-data";
+import { pageMetadata } from "@/lib/seo";
+import type { WorkSampleView } from "@/lib/views";
+
+export const metadata: Metadata = pageMetadata({
+  title: "System Analyst work samples",
+  description:
+    "Analysis artifacts from real projects: user stories, use case scenarios, data models, process diagrams, gap analysis, and test scripts.",
+  path: "/work-samples",
+});
+
+const STAGE_LABEL: Record<string, string> = {
+  understand: "Understand",
+  "map-as-is": "Map as-is",
+  analyze: "Analyze",
+  "design-to-be": "Design to-be",
+  build: "Build",
+  verify: "Verify",
+};
+
+function SampleTable({ table }: { table: WorkSampleView["tables"][number] }) {
+  return (
+    <figure className="flex flex-col gap-2">
+      <figcaption className="text-meta text-green-dim text-xs">{table.caption}</figcaption>
+      <div className="border-green-dim overflow-x-auto border">
+        <table className="w-full min-w-[36rem] border-collapse text-left text-sm">
+          <thead>
+            <tr className="bg-bg">
+              {table.columns.map((col, i) => (
+                <th
+                  key={i}
+                  scope="col"
+                  className="text-meta text-green border-green-dim border-b px-3 py-2 align-bottom text-xs font-normal"
+                >
+                  {col}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {table.rows.map((row, r) => (
+              <tr key={r} className="border-green-dim/40 border-b last:border-b-0">
+                {row.cells.map((cell, c) => (
+                  <td key={c} className="px-3 py-2 align-top whitespace-pre-line">
+                    {cell}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </figure>
+  );
+}
+
+function Sample({ sample, projectTitle }: { sample: WorkSampleView; projectTitle: string | null }) {
+  return (
+    <TerminalFrame
+      as="article"
+      title={`${sample.slug}.md`}
+      id={sample.slug}
+      aria-labelledby={`${sample.slug}-title`}
+      className="scroll-mt-24"
+    >
+      <div className="flex flex-col gap-6 p-5 md:p-8">
+        <header className="flex flex-col gap-2">
+          <p className="text-meta text-amber text-xs">
+            {`STAGE: ${STAGE_LABEL[sample.stage] ?? sample.stage} · ${sample.artifactType}`}
+          </p>
+          <h2 id={`${sample.slug}-title`} className="text-display-2 text-green">
+            {sample.title}
+          </h2>
+          {sample.project && projectTitle ? (
+            <p className="text-meta text-xs">
+              <span className="text-green-dim">from: </span>
+              <Link
+                href={`/projects/${sample.project}`}
+                className="text-green hover:text-amber underline underline-offset-4"
+              >
+                {projectTitle}
+              </Link>
+            </p>
+          ) : null}
+          <DraftBadge show={sample.isDraft} className="self-start" />
+        </header>
+
+        <dl className="grid gap-4 md:grid-cols-3">
+          {(
+            [
+              ["What this is", sample.what],
+              ["Why it was made", sample.why],
+              ["Decision it produced", sample.decision],
+            ] as const
+          ).map(([label, value]) => (
+            <div key={label} className="flex flex-col gap-1">
+              <dt className="text-meta text-green-dim text-xs">{label}</dt>
+              <dd className="text-sm leading-relaxed">{value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        {sample.tables.map((table, i) => (
+          <SampleTable key={i} table={table} />
+        ))}
+
+        {sample.caveat ? (
+          <p className="border-yellow text-muted border-l-4 pl-3 text-sm">
+            <span className="text-yellow">Note: </span>
+            {sample.caveat}
+          </p>
+        ) : null}
+      </div>
+    </TerminalFrame>
+  );
+}
+
+// System Analyst work samples: real artifacts from projects (owner request),
+// each with what / why / the decision it produced. Content: content/work-samples.
+export default async function WorkSamplesPage() {
+  const { workSamples, projects } = await getHomeData();
+  const titleBySlug = new Map(projects.map((p) => [p.slug, p.title]));
+
+  return (
+    <div className="mx-auto flex max-w-[1200px] flex-col gap-10 px-4 py-16 md:px-6 md:py-24">
+      <header className="flex flex-col gap-4">
+        <p className="text-meta text-green-dim">{"> ls ./work-samples"}</p>
+        <h1 className="text-display-1 text-green glow text-[clamp(1.25rem,5.2vw,2.75rem)]">
+          Work samples
+        </h1>
+        <p className="max-w-[68ch] text-lg">
+          The artifacts behind the projects: how requirements, process maps, data models, and tests
+          turned into decisions. Sensitive details are masked.
+        </p>
+        {workSamples.length > 0 ? (
+          <nav aria-label="Work samples">
+            <ul className="text-meta flex flex-wrap gap-x-5 gap-y-2 text-sm">
+              {workSamples.map((w) => (
+                <li key={w.slug}>
+                  <a
+                    href={`#${w.slug}`}
+                    className="text-green hover:text-amber underline underline-offset-4"
+                  >
+                    {w.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ) : null}
+      </header>
+
+      {workSamples.length === 0 ? (
+        <Missing what="published work samples (content/work-samples)" />
+      ) : (
+        <Reveal as="div" stagger className="flex flex-col gap-10">
+          {workSamples.map((sample) => (
+            <Sample
+              key={sample.slug}
+              sample={sample}
+              projectTitle={sample.project ? (titleBySlug.get(sample.project) ?? null) : null}
+            />
+          ))}
+        </Reveal>
+      )}
+    </div>
+  );
+}

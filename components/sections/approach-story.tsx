@@ -226,6 +226,24 @@ function ApproachStory({ stages }: ApproachStoryProps) {
             <p className="max-w-[62ch] text-base leading-relaxed">{active.description}</p>
           ) : null}
 
+          {active.samples.length > 0 ? (
+            <div
+              data-approach-samples=""
+              className="border-green-dim/50 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-dashed pt-4 text-xs"
+            >
+              <span className="text-meta text-green-dim">Artifact:</span>
+              {active.samples.map((w) => (
+                <Link
+                  key={w.slug}
+                  href={`/work-samples#${w.slug}`}
+                  className="text-meta text-amber hover:text-yellow underline underline-offset-4 transition-colors duration-(--dur-fast)"
+                >
+                  {`[ ${w.title} ]`}
+                </Link>
+              ))}
+            </div>
+          ) : null}
+
           {active.projects.length > 0 ? (
             <div className="border-green-dim/50 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-dashed pt-4 text-xs">
               <span className="text-meta text-green-dim">Applied in:</span>

@@ -16,6 +16,7 @@ import {
   RecommendationSchema,
   SettingsSchema,
   SkillSchema,
+  WorkSampleSchema,
   findDuplicateSlugs,
   hasTodo,
   type Education,
@@ -25,6 +26,7 @@ import {
   type Recommendation,
   type Settings,
   type Skill,
+  type WorkSample,
 } from "./schema";
 
 /*
@@ -187,6 +189,17 @@ export async function getRecommendations(): Promise<Recommendation[]> {
     );
 }
 
+export async function getWorkSamples(): Promise<WorkSample[]> {
+  const all = await reader.collections.workSamples.all();
+  return all
+    .filter(({ entry }) => isPublished(entry))
+    .map(({ slug, entry }) => {
+      const { status: _status, ...data } = entry;
+      return parsePublished(WorkSampleSchema, { slug, ...data }, `content/work-samples/${slug}`);
+    })
+    .sort((a, b) => a.order - b.order || a.title.localeCompare(b.title));
+}
+
 // ── Build gate (PRD 18.4) ───────────────────────────────────────────────────
 
 function publicFileExists(publicPath: string): boolean {
@@ -257,6 +270,14 @@ export async function validateAllContent(): Promise<string[]> {
       }
     }
   }
+  const workSamples = (await attempt(getWorkSamples)) ?? [];
+  for (const w of workSamples) {
+    if (w.project && !projectSlugs.has(w.project)) {
+      problems.push(
+        `content/work-samples/${w.slug}: project '${w.project}' is not a published project`,
+      );
+    }
+  }
   return problems;
 }
 
@@ -277,5 +298,6 @@ export async function contentStatusSummary() {
     education: await count(reader.collections.education.all()),
     skills: await count(reader.collections.skills.all()),
     recommendations: await count(reader.collections.recommendations.all()),
+    workSamples: await count(reader.collections.workSamples.all()),
   };
 }

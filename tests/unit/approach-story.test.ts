@@ -57,3 +57,55 @@ describe("Phase 7C — Approach CMS source-of-truth alignment", () => {
     expect(custom[0]?.projects).toEqual([]); // draft project never leaked
   });
 });
+
+describe("Approach work-sample evidence", () => {
+  const steps = [
+    { title: "Analyze", description: "d" },
+    { title: "Verify", description: "d" },
+  ];
+  const sample = (slug: string, stage: string, isDraft: boolean) =>
+    ({ slug, title: slug, artifactType: "t", stage, isDraft }) as never;
+
+  it("attaches only published samples whose stage matches", () => {
+    const resolved = resolveApproachStages(
+      steps,
+      [],
+      [
+        sample("gap-analysis", "analyze", false),
+        sample("draft-only", "analyze", true),
+        sample("test-script", "verify", false),
+      ],
+    );
+    expect(resolved[0]!.samples.map((s) => s.slug)).toEqual(["gap-analysis"]);
+    expect(resolved[1]!.samples.map((s) => s.slug)).toEqual(["test-script"]);
+  });
+
+  it("defaults to no samples", () => {
+    expect(resolveApproachStages(steps, [])[0]!.samples).toEqual([]);
+  });
+});
+
+describe("Approach applied-in includes artifact source projects", () => {
+  it("puts the work sample's project first", () => {
+    const projects = [
+      { slug: "inventory-system-django", title: "Inventory", isDraft: false },
+      { slug: "customer-chat-qa-engine", title: "Chat QA", isDraft: false },
+      { slug: "fptk-sourcing-database", title: "FPTK", isDraft: false },
+    ] as never[];
+    const [stage] = resolveApproachStages([{ title: "Analyze", description: "d" }], projects, [
+      {
+        slug: "gap-analysis",
+        title: "Gap analysis",
+        artifactType: "t",
+        stage: "analyze",
+        project: "inventory-system-django",
+        isDraft: false,
+      } as never,
+    ]);
+    expect(stage!.projects.map((p) => p.slug)).toEqual([
+      "inventory-system-django",
+      "customer-chat-qa-engine",
+      "fptk-sourcing-database",
+    ]);
+  });
+});

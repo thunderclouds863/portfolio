@@ -425,6 +425,49 @@ export const ContactMessageSchema = ContactFieldsSchema.extend(ContactMetaSchema
 
 export type Profile = z.infer<typeof ProfileSchema>;
 export type Settings = z.infer<typeof SettingsSchema>;
+export const WorkSampleStage = z.enum([
+  "understand",
+  "map-as-is",
+  "analyze",
+  "design-to-be",
+  "build",
+  "verify",
+]);
+
+const WorkSampleTableSchema = z
+  .object({
+    caption: requiredText("table caption"),
+    columns: z.array(requiredText("column")).min(1, "at least one column"),
+    rows: z.array(z.object({ cells: z.array(z.string().trim()) })).min(1, "at least one row"),
+  })
+  .superRefine((t, ctx) => {
+    t.rows.forEach((row, i) => {
+      if (row.cells.length !== t.columns.length) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["rows", i, "cells"],
+          message: `row ${i + 1} has ${row.cells.length} cells, expected ${t.columns.length}`,
+        });
+      }
+    });
+  });
+
+// System Analyst work samples (/work-samples, Approach evidence).
+export const WorkSampleSchema = z.object({
+  slug: z.string().min(1),
+  title: requiredText("title"),
+  order: z.number().int(),
+  stage: WorkSampleStage,
+  artifactType: requiredText("artifact type"),
+  project: optionalText("source project"),
+  what: requiredText("what this is"),
+  why: requiredText("why it was made"),
+  decision: requiredText("decision it produced"),
+  caveat: optionalText("caveat"),
+  tables: z.array(WorkSampleTableSchema).min(1, "at least one table"),
+});
+
+export type WorkSample = z.infer<typeof WorkSampleSchema>;
 export type Experience = z.infer<typeof ExperienceSchema>;
 export type Education = z.infer<typeof EducationSchema>;
 export type Project = z.infer<typeof ProjectSchema>;

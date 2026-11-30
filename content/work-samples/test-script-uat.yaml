@@ -1,0 +1,95 @@
+title: Test script and UAT
+status: published
+order: 6
+stage: verify
+artifactType: Black-box test script + usability test
+project: thermal-comfort-monitoring
+what: Excerpts from the functional black-box test script (35 positive and negative scenarios in total)
+  and the user acceptance / usability test on a 1–5 Likert scale across 5 criteria.
+why: To check that every feature meets its requirement, that edge cases such as an expired OTP or an invalid
+  API key are handled, and to measure end-user acceptance before full rollout.
+decision: 'The system was accepted for implementation: 35 of 35 scenarios passed and the usability score
+  was 93.33% (Very good), followed by recommendations for the next development phase.'
+caveat: The usability score comes from one key user, who is also the machine learning developer, answering
+  12 items. It shows that key user's acceptance, not a broad user sample.
+tables:
+- caption: Black-box test script (sample of 35 scenarios)
+  columns:
+  - '#'
+  - Feature
+  - Scenario (input)
+  - Expected result
+  - Status
+  rows:
+  - cells:
+    - '1'
+    - Login (positive)
+    - Valid email and password (user***@example.com).
+    - Enters the dashboard; the session is stored.
+    - Pass
+  - cells:
+    - '2'
+    - Login (negative)
+    - An unregistered email (unreg***@example.com).
+    - Access denied; stays on login with an error message.
+    - Pass
+  - cells:
+    - '3'
+    - Register (negative)
+    - Invalid password format or the confirmation does not match.
+    - Registration is rejected with a specific validation message.
+    - Pass
+  - cells:
+    - '4'
+    - Forgot password (edge case)
+    - An OTP that has expired (> 2 minutes).
+    - Returns to the email step with an error message.
+    - Pass
+  - cells:
+    - '5'
+    - WhatsApp notification (positive)
+    - A valid [MASKED_API_KEY], then Activate.
+    - WhatsApp status becomes active; notifications are sent when a limit is crossed.
+    - Pass
+  - cells:
+    - '6'
+    - WhatsApp notification (negative)
+    - An [INVALID_API_KEY], then Activate.
+    - Activation fails with an error message.
+    - Pass
+  - cells:
+    - '7'
+    - Data export (positive)
+    - A date range and an export format (CSV/XLSX).
+    - The file downloads in that format with accurate data.
+    - Pass
+- caption: Usability test (12 items, Likert 1–5)
+  columns:
+  - Criterion
+  - Items
+  - Scores
+  rows:
+  - cells:
+    - Efficiency
+    - '4'
+    - 2 × 5, 2 × 4
+  - cells:
+    - Effectiveness
+    - '2'
+    - 2 × 5
+  - cells:
+    - Learnability
+    - '3'
+    - 1 × 5, 2 × 4
+  - cells:
+    - Usefulness
+    - '2'
+    - 2 × 5
+  - cells:
+    - Satisfaction
+    - '1'
+    - 1 × 5
+  - cells:
+    - Total
+    - '12'
+    - (8 × 5 + 4 × 4) / 60 = 56 / 60 = 93.33% (Very good, 80–100%)

@@ -437,6 +437,67 @@ export default config({
       },
     }),
 
+    // System Analyst work samples (owner request 2026-11-30): real analysis
+    // artifacts from projects, linked from the Approach stages and shown on
+    // /work-samples. Tables keep them editable here; sensitive data stays masked.
+    workSamples: collection({
+      label: "Work samples",
+      slugField: "title",
+      path: "content/work-samples/*",
+      format: { data: "yaml" },
+      columns: ["title", "status"],
+      schema: {
+        title: fields.slug({ name: { label: "Title", description: "e.g. Gap analysis" } }),
+        status,
+        order: fields.integer({ label: "Order (lower first)", defaultValue: 10 }),
+        stage: fields.select({
+          label: "Approach stage",
+          description: "The Approach step this artifact is evidence for",
+          options: [
+            { label: "Understand", value: "understand" },
+            { label: "Map as-is", value: "map-as-is" },
+            { label: "Analyze", value: "analyze" },
+            { label: "Design to-be", value: "design-to-be" },
+            { label: "Build", value: "build" },
+            { label: "Verify", value: "verify" },
+          ],
+          defaultValue: "analyze",
+        }),
+        artifactType: fields.text({
+          label: "Artifact type",
+          description: "e.g. Use case scenario",
+        }),
+        project: fields.relationship({ label: "Source project", collection: "projects" }),
+        what: fields.text({ label: "What this is", multiline: true }),
+        why: fields.text({ label: "Why it was made", multiline: true }),
+        decision: fields.text({ label: "Decision it produced", multiline: true }),
+        caveat: fields.text({
+          label: "Caveat (optional)",
+          description: "Honest limits, e.g. sample size or simulated data",
+          multiline: true,
+        }),
+        tables: fields.array(
+          fields.object({
+            caption: fields.text({ label: "Caption" }),
+            columns: fields.array(fields.text({ label: "Column" }), {
+              label: "Columns",
+              itemLabel: (p) => p.value,
+            }),
+            rows: fields.array(
+              fields.object({
+                cells: fields.array(fields.text({ label: "Cell", multiline: true }), {
+                  label: "Cells (same order as the columns)",
+                  itemLabel: (p) => p.value,
+                }),
+              }),
+              { label: "Rows", itemLabel: (p) => p.fields.cells.elements[0]?.value ?? "row" },
+            ),
+          }),
+          { label: "Tables", itemLabel: (p) => p.fields.caption.value || "table" },
+        ),
+      },
+    }),
+
     skills: collection({
       label: "Skills",
       slugField: "name",

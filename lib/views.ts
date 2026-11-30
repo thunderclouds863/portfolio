@@ -12,6 +12,7 @@ import {
   SettingsSchema,
   RecommendationSchema,
   SkillSchema,
+  WorkSampleSchema,
   hasTodo,
   todoMessage,
 } from "./schema";
@@ -45,6 +46,8 @@ export type SkillView = Omit<Entry<Cfg["collections"]["skills"]>, "status"> &
   Draftable & { slug: string };
 export type RecommendationView = Omit<Entry<Cfg["collections"]["recommendations"]>, "status"> &
   Draftable & { slug: string };
+export type WorkSampleView = Omit<Entry<Cfg["collections"]["workSamples"]>, "status"> &
+  Draftable & { slug: string };
 
 export type HomeData = {
   profile: ProfileView | null;
@@ -57,6 +60,8 @@ export type HomeData = {
   skills: SkillView[];
   /** LinkedIn recommendations (testimonial source A, PRD 17), newest first. */
   recommendations: RecommendationView[];
+  /** System Analyst work samples (/work-samples, Approach evidence), by order. */
+  workSamples: WorkSampleView[];
 };
 
 /** Draft preview is on in `next dev` unless CONTENT_DRAFT_PREVIEW=0. Never in builds. */
@@ -240,10 +245,23 @@ export async function loadHomeData({ drafts }: { drafts: boolean }): Promise<Hom
       (b.date ?? "").localeCompare(a.date ?? ""),
   );
 
+  const workSamples = (
+    await visibleCollection(
+      reader.collections.workSamples.all(),
+      drafts,
+      (slug, { status: _s, ...data }) => {
+        parsePublished(WorkSampleSchema, { slug, ...data }, `content/work-samples/${slug}`);
+        return { slug, ...data, isDraft: false };
+      },
+      (slug, { status: _s, ...data }) => ({ slug, ...data, isDraft: true }),
+    )
+  ).sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || a.title.localeCompare(b.title));
+
   return {
     profile,
     settings,
     recommendations,
+    workSamples,
     experience,
     education,
     projects,

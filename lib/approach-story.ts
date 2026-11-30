@@ -1,4 +1,4 @@
-import type { ProjectView, SettingsView } from "./views";
+import type { ProjectView, SettingsView, WorkSampleView } from "./views";
 
 export type ApproachVisualKind =
   "understand" | "map-as-is" | "analyze" | "design-to-be" | "build" | "verify";
@@ -13,6 +13,8 @@ export type ResolvedApproachStage = {
   visualKind: ApproachVisualKind;
   visualCaption: string;
   projects: { slug: string; title: string }[];
+  /** Published work samples (artifacts) filed under this stage, by order. */
+  samples: { slug: string; title: string; artifactType: string }[];
 };
 
 const VISUAL_ORDER: readonly ApproachVisualKind[] = [
@@ -86,11 +88,14 @@ function inferVisualKind(slug: string, index: number): ApproachVisualKind {
  * - Uses CMS titles, descriptions, count, and order verbatim (no hardcoded duplicate copy).
  * - Filters out malformed/blank CMS entries gracefully.
  * - Resolves project evidence links strictly against published projects (`!p.isDraft`).
+ * - Attaches published work samples whose `stage` matches the stage's visual kind, and lists
+ *   their source projects first under "Applied in" (max 3 projects).
  * - Returns `[]` when CMS steps are missing so the caller can render the standard `<Missing />` fallback.
  */
 export function resolveApproachStages(
   cmsSteps: readonly CmsApproachStep[] | null | undefined,
   projects: readonly ProjectView[],
+  workSamples: readonly WorkSampleView[] = [],
 ): ResolvedApproachStage[] {
   if (!cmsSteps || cmsSteps.length === 0) return [];
 
@@ -114,6 +119,14 @@ export function resolveApproachStages(
 
     const visualKind = inferVisualKind(baseId, index);
     const presentation = STAGE_PRESENTATION[visualKind];
+    const stageSamples = workSamples.filter((w) => !w.isDraft && w.stage === visualKind);
+    // Source projects of this stage's artifacts come first, then the curated evidence.
+    const projectSlugs = [
+      ...new Set([
+        ...stageSamples.map((w) => w.project).filter((p): p is string => !!p),
+        ...presentation.projectSlugs,
+      ]),
+    ].slice(0, 3);
 
     resolved.push({
       id,
@@ -122,9 +135,14 @@ export function resolveApproachStages(
       description,
       visualKind,
       visualCaption: presentation.visualCaption,
-      projects: presentation.projectSlugs
+      projects: projectSlugs
         .filter((slug) => publishedBySlug.has(slug))
         .map((slug) => ({ slug, title: publishedBySlug.get(slug)! })),
+      samples: stageSamples.map((w) => ({
+        slug: w.slug,
+        title: w.title,
+        artifactType: w.artifactType,
+      })),
     });
   }
 

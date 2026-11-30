@@ -1,0 +1,55 @@
+title: 'Use case scenario: Receive notification'
+status: published
+order: 2
+stage: design-to-be
+artifactType: Use case scenario
+project: thermal-comfort-monitoring
+what: A detailed specification of the interaction between the actor and the system, with pre-conditions,
+  main flow, alternative (error) flows, and post-conditions, for the revised Receive notification use
+  case (iteration 2).
+why: To give developers and QA one reference so that both normal and failure paths, such as a failed sensor
+  read or an unreachable notification API, are handled without logic gaps.
+decision: Automatic error logging and retry were specified for failed notifications, and cooldown time,
+  delta threshold, and notification coalescing were added during implementation to prevent spam and the
+  risk of the WhatsApp number being blocked.
+caveat: ''
+tables:
+- caption: Use case scenario
+  columns:
+  - Component
+  - Description
+  rows:
+  - cells:
+    - Use case
+    - Receive notification (revised, iteration 2)
+  - cells:
+    - Actor
+    - User
+  - cells:
+    - Description
+    - The user receives an early warning when environmental conditions cross the thermal comfort limits
+      they have set.
+  - cells:
+    - Pre-conditions
+    - '1. The user is logged in.
+
+      2. The sensors are active and the user''s preferences are stored in the database.'
+  - cells:
+    - Main flow
+    - '1. The system reads environmental data from the sensors at a set interval.
+
+      2. The system compares the readings with the user''s limits.
+
+      3. If a limit is exceeded, the system shows a pop-up / sticky alert on the dashboard and sends a
+      notification by email (user***@example.com) and WhatsApp (+628xxxxxxxxxx).'
+  - cells:
+    - Alternative flows
+    - 'Sensor read fails: the system shows "Sensor data unavailable, try again later".
+
+      Notification fails (API or server down): the system logs the error and schedules a resend after
+      a set interval.'
+  - cells:
+    - Post-conditions
+    - 'Success: the user receives a real-time warning with a recommended action.
+
+      Failure: the error is logged and the warning is shown when the user opens the website.'

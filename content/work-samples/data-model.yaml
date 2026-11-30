@@ -1,0 +1,58 @@
+title: Data model (ERD)
+status: published
+order: 3
+stage: design-to-be
+artifactType: ERD / class diagram
+project: thermal-comfort-monitoring
+what: The relational MySQL model for 4 entities (user, sensor_readings, settings, alert_logs) with data
+  types, primary keys, foreign keys, and relationships.
+why: To protect data integrity, avoid duplicate high-frequency sensor records, and keep authentication,
+  preference settings, and the alert audit log in separate domains.
+decision: sensor_readings is kept without a direct link to user so the sensor data can be shared efficiently,
+  with a BIGINT primary key for long-term growth. At the class level, AuthController, SensorController,
+  and AlertController separate business logic from storage.
+caveat: The storage figure (about 2.5 MB for about 35,000 entries per week) comes from a 7-day simulation,
+  not from production use.
+tables:
+- caption: Entities
+  columns:
+  - Entity
+  - Key columns
+  - Purpose
+  rows:
+  - cells:
+    - user
+    - id INT PK · username, email, phone (unique) · password (hashed) · otp (6 digits) · is_verified ·
+      verification_token, token_expiry · apikey (masked) · created_at
+    - Accounts, verification, and WhatsApp notification key
+  - cells:
+    - settings
+    - id INT PK · user_id FK → user · temperature, humidity, wind speed min/max · air_quality_max · interval_update
+      · updated_at
+    - Each user's comfort limits and update interval
+  - cells:
+    - sensor_readings
+    - id BIGINT PK · temperature, humidity, wind_speed, air_quality (FLOAT) · reading_time
+    - High-frequency sensor data, shared
+  - cells:
+    - alert_logs
+    - id INT PK · user_id FK → user · sensor_id FK → sensor_readings · message · created_at
+    - Audit trail of every alert sent
+- caption: Relationships
+  columns:
+  - From
+  - To
+  - Cardinality
+  rows:
+  - cells:
+    - user
+    - settings
+    - '1 : 1 (has)'
+  - cells:
+    - user
+    - alert_logs
+    - '1 : N (receives)'
+  - cells:
+    - sensor_readings
+    - alert_logs
+    - '1 : N (triggers)'

@@ -1,0 +1,46 @@
+title: Gap analysis
+status: published
+order: 5
+stage: analyze
+artifactType: Gap analysis
+project: inventory-system-django
+what: A comparison of PT Tarindo's current (as-is) inventory recording with the target (to-be) state the
+  company needed.
+why: To validate the root causes found through field observation and interviews with administration staff,
+  so the system scope solves the main business problems.
+decision: Four priority capabilities were set for an integrated web application across the 3 branch warehouses,
+  built with Rapid Application Development (RAD).
+caveat: ''
+tables:
+- caption: Gap analysis
+  columns:
+  - '#'
+  - As-is
+  - To-be need
+  - Status
+  - Solution decided
+  rows:
+  - cells:
+    - '1'
+    - Stock recording and calculation is manual, in a notebook.
+    - Automate and integrate recording so stock is calculated automatically and can be edited.
+    - Not met
+    - A web-based inventory system.
+  - cells:
+    - '2'
+    - Stock reports are late because transactions pile up and depend on recaps from each branch.
+    - Integrate transactions from every branch in real time for fast, accurate reporting.
+    - Not met
+    - A central inventory system connected directly to the 3 branch warehouses.
+  - cells:
+    - '3'
+    - Customer orders do not match available stock because stock information arrives late.
+    - Give the teams real-time stock information.
+    - Not met
+    - Automatic real-time stock updates (issue and receive).
+  - cells:
+    - '4'
+    - Raw material orders to suppliers do not match the actual need in each warehouse.
+    - Provide accurate, real-time raw material needs.
+    - Not met
+    - Need monitoring with a reorder-level threshold.
