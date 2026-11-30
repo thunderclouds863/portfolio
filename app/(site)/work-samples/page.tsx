@@ -157,6 +157,15 @@ export default async function WorkSamplesPage() {
           The artifacts behind the projects: how requirements, process maps, data models, and tests
           turned into decisions. Sensitive details are masked.
         </p>
+        <p className="text-meta text-sm">
+          <a
+            href="/files/desi-armanda-sari-erp-qa-portfolio-brief.pdf"
+            download
+            className="text-amber hover:text-green underline underline-offset-4"
+          >
+            [ download ERP &amp; QA portfolio brief (PDF, 3 pages) ]
+          </a>
+        </p>
         {workSamples.length > 0 ? (
           <nav aria-label="Work samples">
             <ul className="text-meta flex flex-wrap gap-x-5 gap-y-2 text-sm">
