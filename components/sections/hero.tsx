@@ -6,6 +6,7 @@ import { joinOr, workModeLabel } from "@/lib/format";
 import { DEFAULT_AVAILABILITY_LABEL, DEFAULT_AVAILABILITY_SUMMARY } from "@/lib/schema";
 import type { ProfileView, SettingsView } from "@/lib/views";
 
+import { HeroDepthField } from "@/components/motion/hero-depth-field";
 import { TerminalSequence, type TerminalStep } from "@/components/motion/terminal-sequence";
 
 import { HeroVisual } from "./hero-visual";
@@ -28,7 +29,8 @@ function Hero({ profile, settings }: HeroProps) {
   const workModes = (availability?.workModes ?? []).map((m) => workModeLabel[m] ?? m);
 
   return (
-    <section id="top" aria-labelledby="hero-title" className="relative overflow-x-clip">
+    <section id="top" aria-labelledby="hero-title" className="relative isolate overflow-x-clip">
+      <HeroDepthField />
       <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-4 py-16 md:px-6 md:py-24 lg:grid-cols-12 lg:gap-12">
         <div className="flex flex-col gap-6 lg:col-span-7">
           <TerminalSequence steps={HERO_TERMINAL_STEPS} />

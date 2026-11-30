@@ -47,6 +47,26 @@ test.describe("full motion, desktop 1280px", () => {
     }
   });
 
+  test("hero depth field layers move by depth within 120px", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("[data-hero-depth]")).toBeVisible();
+    await scrollTo(page, 400);
+    await expect.poll(() => layerY(page, "hero-L0")).toBeGreaterThan(0);
+    const l0 = await layerY(page, "hero-L0");
+    const l1 = await layerY(page, "hero-L1");
+    const l1b = await layerY(page, "hero-L1b");
+    const l3 = await layerY(page, "hero-L3");
+    expect(l0).toBeGreaterThan(l1);
+    expect(l1).toBeGreaterThan(l1b);
+    expect(l1b).toBeGreaterThan(0);
+    expect(l3).toBeLessThan(0);
+    await scrollTo(page, 3000);
+    await expect.poll(() => layerY(page, "hero-L0")).toBeCloseTo(120, 0);
+    for (const layer of ["hero-L0", "hero-L1", "hero-L1b", "hero-L3"]) {
+      expect(Math.abs(await layerY(page, layer))).toBeLessThanOrEqual(120);
+    }
+  });
+
   test("sections below the fold reveal once when scrolled into view", async ({ page }) => {
     await page.goto("/");
     const header = page.locator("#contact-title").locator("xpath=..");

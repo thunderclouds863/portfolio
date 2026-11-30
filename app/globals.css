@@ -201,6 +201,20 @@
     0 0,
     0 0;
 }
+/* Hero depth field (hero-depth-field.tsx): mid-layer pixel particles twinkle (opacity only). */
+.hero-particle {
+  opacity: 0.35;
+  animation: hero-twinkle 4.8s steps(4, end) infinite alternate;
+}
+@keyframes hero-twinkle {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 0.75;
+  }
+}
+
 /* L1 at section dividers: lives in the section's empty top padding (section-glyphs.tsx). */
 .section-glyphs {
   position: absolute;
@@ -673,6 +687,9 @@ body:has([data-active-relationship="other"])
   .tilt-layer {
     transform: none;
   }
+  .hero-particle {
+    animation: none;
+  }
   [data-reveal="hidden"]:not([data-reveal-stagger]),
   [data-reveal="hidden"][data-reveal-stagger] > * {
     opacity: 1;
@@ -710,6 +727,7 @@ body:has([data-active-relationship="other"])
   .card-sweep,
   .typing-cover,
   .page-grid-frame,
+  [data-hero-depth],
   .section-glyphs,
   .sv-pulse {
     display: none !important;
