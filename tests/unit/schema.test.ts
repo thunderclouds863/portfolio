@@ -114,6 +114,15 @@ describe("ProjectSchema", () => {
     const result = ProjectSchema.safeParse({ ...validProject, demoUrl: "javascript:alert(1)" });
     expect(issuePaths(result)).toContain("demoUrl");
   });
+
+  it("accepts an https repository link and rejects anything else", () => {
+    expect(
+      ProjectSchema.safeParse({ ...validProject, repoUrl: "https://github.com/example/repo" })
+        .success,
+    ).toBe(true);
+    const result = ProjectSchema.safeParse({ ...validProject, repoUrl: "javascript:alert(1)" });
+    expect(issuePaths(result)).toContain("repoUrl");
+  });
 });
 
 describe("findDuplicateSlugs", () => {

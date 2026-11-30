@@ -4,7 +4,7 @@ import { isFilled } from "@/components/content/val";
 import { NewProjectBadge } from "@/components/projects/project-discovery";
 import { ProjectVisualCover } from "@/components/projects/project-visual-cover";
 import { Button } from "@/components/ui/button";
-import { DemoLink } from "@/components/ui/project-card";
+import { DemoLink, RepoLink } from "@/components/ui/project-card";
 import { Tag } from "@/components/ui/tag";
 import { capabilityLabel, projectTypeLabel } from "@/lib/format";
 import type { ProjectView } from "@/lib/views";
@@ -90,6 +90,7 @@ function LatestProjectSpotlight({ project }: { project: ProjectView | null }) {
                 </Link>
               </Button>
               {project.demoUrl ? <DemoLink href={project.demoUrl} title={project.title} /> : null}
+              {project.repoUrl ? <RepoLink href={project.repoUrl} title={project.title} /> : null}
             </div>
           </div>
         </div>

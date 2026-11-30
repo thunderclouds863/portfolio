@@ -1,4 +1,4 @@
-import { ExternalLink } from "lucide-react";
+import { Code2, ExternalLink } from "lucide-react";
 import Link from "next/link";
 
 import { Missing } from "@/components/content/missing";
@@ -145,6 +145,9 @@ function ProjectCard({
             // Sits above the card's stretched link so it opens the demo, not the case study.
             <DemoLink href={project.demoUrl} title={project.title} className="relative z-10" />
           ) : null}
+          {project.repoUrl ? (
+            <RepoLink href={project.repoUrl} title={project.title} className="relative z-10" />
+          ) : null}
         </div>
       </div>
     </article>
@@ -171,4 +174,24 @@ function DemoLink({ href, title, className }: { href: string; title: string; cla
   );
 }
 
-export { DemoLink, ProjectCard };
+/** "[ source code ]" link to the public repository, in a new tab. */
+function RepoLink({ href, title, className }: { href: string; title: string; className?: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-repo-link=""
+      className={cn(
+        "text-green hover:text-amber inline-flex min-h-11 items-center gap-2 self-start font-mono text-sm underline-offset-4 hover:underline",
+        className,
+      )}
+    >
+      [ source code
+      <Code2 aria-hidden="true" className="size-4" /> ]
+      <span className="sr-only"> of {title} (opens in a new tab)</span>
+    </a>
+  );
+}
+
+export { DemoLink, ProjectCard, RepoLink };

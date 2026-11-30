@@ -25,6 +25,7 @@ outcomes: []
 thumbnail: /images/projects/donation-distribution-system/thumbnail.png
 thumbnailAlt: homepage
 demoUrl: https://penyaluran-donasi-demo.vercel.app
+repoUrl: https://github.com/thunderclouds863/Sistem-Penyaluran-Donasi
 gallery: []
 ---
 ## Context
@@ -41,7 +42,7 @@ Owner: I designed the donation and distribution tracking workflow, built the web
 
 ## As-is analysis
 
-Donation management involves three stakeholder groups: donors who contribute, organizers who verify and allocate aid, and recipients who receive distributions. Structuring these interactions in one database improves accountability and reduces manual reconciliation.
+Three groups are involved: donors who contribute, organizers who verify and allocate aid, and recipients who receive distributions. When incoming donations and outgoing distributions are tracked in separate spreadsheets or messaging apps, organizers have to reconcile the two by hand. That reconciliation step is where recording errors and delays come from, and it leaves donors with little visibility into how their contribution was allocated.
 
 ## Requirements
 
@@ -52,7 +53,7 @@ Donation management involves three stakeholder groups: donors who contribute, or
 
 ## Solution design
 
-The platform models donation intake and distribution as linked records so organizers can track available aid and log disbursements cleanly without duplicating entries across multiple sheets.
+Instead of keeping donations and distributions as two separate lists, I modeled them as linked records in one MySQL database. Organizers log each disbursement against the available aid, so they can see what is still available without duplicating entries across sheets, and the distribution history can be traced for transparent reporting. The interface was kept simple so community volunteers and non-technical foundation staff can use it without training.
 
 ## Build
 

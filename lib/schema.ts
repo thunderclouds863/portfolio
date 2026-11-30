@@ -299,6 +299,8 @@ export const ProjectSchema = z
     thumbnailAlt: optionalText("thumbnail alt text"),
     // Link to the running demo app (opens in a new tab).
     demoUrl: optionalHttpsUrl("demo URL"),
+    // Link to the public source repository (opens in a new tab).
+    repoUrl: optionalHttpsUrl("repository URL"),
     gallery: z.array(GalleryImageSchema),
   })
   .superRefine((p, ctx) => {

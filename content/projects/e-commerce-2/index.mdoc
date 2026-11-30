@@ -21,6 +21,7 @@ outcomes: []
 thumbnail: /images/projects/e-commerce-2/thumbnail.png
 thumbnailAlt: login page
 demoUrl: https://ecommerce2-demo.vercel.app/login.php
+repoUrl: https://github.com/thunderclouds863/E-Commerce2
 gallery: []
 ---
 ## Context
@@ -37,22 +38,22 @@ Owner: I designed the relational data structure, implemented authentication and 
 
 ## As-is analysis
 
-Reviewing standard storefront fulfillment highlighted the need for clear boundaries between customer-facing order tracking and internal admin/courier order operations, along with self-service account recovery.
+This project focused on the parts of order fulfillment that become error-prone as order volume grows: managing user accounts, password resets, stock updates, and delivery handoffs. Reviewing a standard storefront flow showed two needs. First, a clear boundary between what customers see (tracking their own orders) and what admins and couriers handle internally. Second, self-service account recovery so users can reset a forgotten password themselves.
 
 ## Requirements
 
-- User authentication with login, logout, and forgot-password recovery (`login.php`, `forgot_password.php`).
-- Role-specific dashboards for Admin and Courier operations alongside customer checkout and order history.
-- Centralized user management and inventory management modules.
-- Dedicated order detail views tailored to admin administration (`order-details-admin.php`) versus customer tracking (`order-details.php`).
+- Login, logout, and forgot-password recovery.
+- Separate dashboards for admin and courier work, alongside customer checkout and order history.
+- Central user management and inventory management.
+- Different order detail views for admins (administration) and customers (tracking).
 
 ## Solution design
 
-The system routes authenticated sessions directly into role-appropriate interfaces (`admin_dashboard.php`, `courier_dashboard.php`, storefront checkout) backed by shared MySQL tables for users, products, and orders.
+After login, each session is routed straight to the interface for that role: the admin dashboard, the courier dashboard, or the storefront checkout. All roles share the same MySQL tables for users, products, and orders, but order details are rendered through two separate views, so customers get a tracking view while admins get the administrative one.
 
 ## Build
 
-Implemented with PHP, MySQL, HTML/CSS/JavaScript, and Docker, deployed at `ecommerce2-demo.vercel.app/login.php`. Core modules include authentication and recovery, `management-user.php`, `inventory_management.php`, `checkout.php`, `order-history.php`, `fetch_order_details.php`, and separate admin and customer order detail views. Source code: [github.com/thunderclouds863/E-Commerce2](https://github.com/thunderclouds863/E-Commerce2).
+Implemented with PHP, MySQL, HTML/CSS/JavaScript, and Docker, deployed at `ecommerce2-demo.vercel.app/login.php`. Core modules include authentication and recovery (`login.php`, `forgot_password.php`), role dashboards (`admin_dashboard.php`, `courier_dashboard.php`), `management-user.php`, `inventory_management.php`, `checkout.php`, `order-history.php`, `fetch_order_details.php`, and separate admin and customer order detail views (`order-details-admin.php`, `order-details.php`). Source code: [github.com/thunderclouds863/E-Commerce2](https://github.com/thunderclouds863/E-Commerce2).
 
 ## Verification
 

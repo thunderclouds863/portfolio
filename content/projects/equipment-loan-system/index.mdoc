@@ -25,6 +25,7 @@ outcomes: []
 thumbnail: /images/projects/equipment-loan-system/thumbnail.png
 thumbnailAlt: login-page
 demoUrl: https://peminjaman-alat-demo.vercel.app
+repoUrl: https://github.com/thunderclouds863/Peminjaman-Barang
 gallery: []
 ---
 ## Context
@@ -41,22 +42,22 @@ Owner: I mapped the borrowing and approval workflow across organizational roles,
 
 ## As-is analysis
 
-Equipment requests involve three distinct parties: borrowers who request items, division/operator staff who verify requests and returns, and administrators or treasurers who oversee inventory and reports. Handling these handoffs manually created bottlenecks and missing records.
+Each loan involves three parties: borrowers who request items, division/operator staff who verify requests and returns, and the treasurer/admin who oversees inventory and reports. When borrowing runs on paper or in chat groups, the handoffs between these parties are where it breaks down: coordinators cannot see real-time availability, the same item can be borrowed twice, and the record of who borrowed what, and in what condition it came back, ends up incomplete.
 
 ## Requirements
 
-- Multi-role access for Treasurer/Admin (`bendahara_dashboard.php`), Division/Operator (`divisi_dashboard.php`), and Borrower (`peminjam_dashboard.php`).
-- Cart-based equipment request workflow (`add_to_chart.php`, `shopping-cart.php`, `checkout.php`) so borrowers can request multiple items in one submission.
-- Approval verification, return tracking with item condition records, and per-user borrowing history.
-- Centralized inventory management and borrowing activity reports.
+- Separate access for Treasurer/Admin, Division/Operator, and Borrower.
+- Borrowers can request multiple items in one submission.
+- Requests are approved, returns are recorded with the item's condition, and each user has a borrowing history.
+- Central inventory management and borrowing activity reports.
 
 ## Solution design
 
-The system adapts a familiar cart-and-checkout interaction model to organizational equipment lending, pairing it with role-based approval dashboards and a shared MySQL inventory ledger so availability updates cleanly as requests move through approval and return.
+I reused the cart-and-checkout pattern from online shopping because it is already familiar: borrowers add items to a cart and submit one request. That request then moves through role-based approval dashboards, and every role works on one shared MySQL inventory ledger, so an item's availability updates as the request is approved and the item is returned.
 
 ## Build
 
-Built with PHP, MySQL, HTML/CSS/JavaScript, and Docker (Vercel deployment at `peminjaman-alat-demo.vercel.app`), including registration/login, inventory management (`inventory_management.php`), cart checkout, and order tracking (`order-management.php`, `order-details.php`, `order-history.php`). Source code: [github.com/thunderclouds863/Peminjaman-Barang](https://github.com/thunderclouds863/Peminjaman-Barang).
+Built with PHP, MySQL, HTML/CSS/JavaScript, and Docker (Vercel deployment at `peminjaman-alat-demo.vercel.app`), including registration/login, role dashboards (`bendahara_dashboard.php`, `divisi_dashboard.php`, `peminjam_dashboard.php`), the cart request flow (`add_to_chart.php`, `shopping-cart.php`, `checkout.php`), inventory management (`inventory_management.php`), and order tracking (`order-management.php`, `order-details.php`, `order-history.php`). Source code: [github.com/thunderclouds863/Peminjaman-Barang](https://github.com/thunderclouds863/Peminjaman-Barang).
 
 ## Verification
 

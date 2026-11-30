@@ -28,6 +28,7 @@ outcomes: []
 thumbnail: /images/projects/hmti-letter-generator/thumbnail.png
 thumbnailAlt: login-page
 demoUrl: https://generate-surat-demo.vercel.app
+repoUrl: https://github.com/thunderclouds863/Sistem-Generate-Surat
 gallery: []
 ---
 ## Context
@@ -44,22 +45,22 @@ Owner: I mapped the three most frequent HMTI letter workflows, designed the data
 
 ## As-is analysis
 
-Reviewing HMTI secretarial workflows showed that three standardized letter formats accounted for most recurring administrative requests: Surat Peminjaman (borrowing), Surat Permohonan (formal requests), and Surat Undangan (invitations), reviewed across Kahim (Chair) and Sekhim (Secretary) roles.
+Reviewing HMTI secretarial workflows showed that three standardized letter formats accounted for most recurring requests: Surat Peminjaman (borrowing), Surat Permohonan (formal requests), and Surat Undangan (invitations), handled across the Kahim (Chair) and Sekhim (Secretary) roles. Each letter was produced by editing a Word template by hand, which is where the inconsistent letterheads, shifted margins, and slow turnaround came from.
 
 ## Requirements
 
-- Role-specific entry views for organization leadership (`homepage-kahim.html`) and secretariat (`homepage-sekhim.html`).
-- Guided digital forms for Surat Peminjaman, Surat Permohonan, and Surat Undangan.
-- Automated rendering onto official HMTI letterhead templates (`bg-surat-peminjaman.png`, `bg-surat-permohonan.png`, `bg-surat-undangan.png`).
-- Structured record storage in MySQL (`hmti_system.sql`).
+- Separate entry views for organization leadership (Kahim) and the secretariat (Sekhim).
+- A guided digital form for each of the three letter types.
+- Output rendered on the official HMTI letterhead every time, regardless of who fills in the form.
+- Structured storage of letter records.
 
 ## Solution design
 
-The system pairs simple PHP input forms (`form-surat-peminjaman.php`, `form-surat-permohonan.php`, `form-surat-undangan.php`) with dedicated Python document generators (`generate_peminjaman.py`, `generate_permohonan.py`, `generate_undangan.py`) so layout formatting stays locked to official templates regardless of who fills out the form.
+I separated what changes from what must stay fixed. The details of each letter are captured through a PHP form per letter type (`form-surat-peminjaman.php`, `form-surat-permohonan.php`, `form-surat-undangan.php`), while the layout is owned by a dedicated Python generator per type (`generate_peminjaman.py`, `generate_permohonan.py`, `generate_undangan.py`) that places that content onto the official letterhead. Because users never edit the layout, formatting stays locked to the official templates no matter who fills out the form.
 
 ## Build
 
-Built with PHP, Python, MySQL, HTML/CSS/JavaScript, and Docker, deployed at `generate-surat-demo.vercel.app`. Source code: [github.com/thunderclouds863/Sistem-Generate-Surat](https://github.com/thunderclouds863/Sistem-Generate-Surat).
+Built with PHP, Python, MySQL (`hmti_system.sql`), HTML/CSS/JavaScript, and Docker, deployed at `generate-surat-demo.vercel.app`. Role entry views are `homepage-kahim.html` and `homepage-sekhim.html`, and the letterhead templates are `bg-surat-peminjaman.png`, `bg-surat-permohonan.png`, and `bg-surat-undangan.png`. Source code: [github.com/thunderclouds863/Sistem-Generate-Surat](https://github.com/thunderclouds863/Sistem-Generate-Surat).
 
 ## Verification
 

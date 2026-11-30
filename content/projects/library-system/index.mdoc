@@ -25,6 +25,7 @@ outcomes: []
 thumbnail: /images/projects/library-system/thumbnail.png
 thumbnailAlt: login-page
 demoUrl: https://perpustakaan-demo.vercel.app
+repoUrl: https://github.com/thunderclouds863/manajemen-perpustakaan
 gallery: []
 ---
 ## Context
@@ -41,22 +42,22 @@ Owner: I designed the dual-role workflow (Admin and Visitor), built the PHP back
 
 ## As-is analysis
 
-Library workflows split into two core journeys: back-office catalog and member administration by librarians, and self-service catalog discovery and borrowing inquiries by visitors. Separating these interfaces reduces clutter and prevents unauthorized catalog edits.
+The library serves two groups with different needs. Librarians maintain the catalog, approve new members, and monitor borrowing and returns. Visitors mainly want to find a book and know whether it is available. When these tasks are tracked manually, availability information falls behind the actual collection, and visitors have to ask staff instead of checking for themselves.
 
 ## Requirements
 
-- Role-based access separating Admin (`admin-login.php`, `admin_dashboard.php`) and Visitor (`index-visitor.php`, `katalog-pengguna.php`) portals.
-- Full book catalog management: add, edit, delete, and check book availability (`add_books.php`, `edit_book.php`, `delete_book.php`, `check_books.php`).
-- Member approval workflow (`approve_member.php`) and borrowing/return monitoring.
-- Book data export capability (`export_data_buku`) for administrative reporting.
+- Separate access for librarians (admin) and visitors, so only staff can change catalog data.
+- Catalog management: add, edit, and delete books, and check availability.
+- Member approval and monitoring of borrowing and returns.
+- Book data export for administrative reporting.
 
 ## Solution design
 
-The application separates public/member catalog browsing from protected administrative endpoints via `backend_api.php` and `db_connect.php`, keeping book availability queries fast and administrative actions auditable.
+I split the application into two portals that share one MySQL database: an admin portal for catalog and member administration, and a visitor portal for browsing the catalog. Because both portals read the same book records, the availability visitors see reflects the latest changes made by staff, while catalog edits stay behind the admin login. Database access is centralized in `db_connect.php` and `backend_api.php` instead of being repeated on every page.
 
 ## Build
 
-Implemented using PHP, MySQL, Composer dependencies, HTML/CSS/JavaScript, and Docker, deployed at `perpustakaan-demo.vercel.app`. Source code: [github.com/thunderclouds863/manajemen-perpustakaan](https://github.com/thunderclouds863/manajemen-perpustakaan).
+Implemented using PHP, MySQL, Composer dependencies, HTML/CSS/JavaScript, and Docker, deployed at `perpustakaan-demo.vercel.app`. The admin portal covers login and dashboard (`admin-login.php`, `admin_dashboard.php`), book management (`add_books.php`, `edit_book.php`, `delete_book.php`, `check_books.php`), member approval (`approve_member.php`), and data export (`export_data_buku`). The visitor portal is served by `index-visitor.php` and `katalog-pengguna.php`. Source code: [github.com/thunderclouds863/manajemen-perpustakaan](https://github.com/thunderclouds863/manajemen-perpustakaan).
 
 ## Verification
 

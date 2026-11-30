@@ -330,6 +330,11 @@ export default config({
           label: "Live demo link (optional)",
           description: "https://… — shown as a [ live demo ] button on the card and case study",
         }),
+        repoUrl: fields.url({
+          label: "Source code link (optional)",
+          description:
+            "https://github.com/… — shown as a [ source code ] link on the card and case study",
+        }),
         gallery: fields.array(
           fields.object({
             image: projectImage("Image"),

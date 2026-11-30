@@ -27,6 +27,7 @@ outcomes: []
 thumbnail: /images/projects/e-commerce-1/thumbnail.png
 thumbnailAlt: login-page
 demoUrl: https://ecommerce1-demo.vercel.app
+repoUrl: https://github.com/thunderclouds863/E-commerce1
 gallery: []
 ---
 ## Context
@@ -43,18 +44,18 @@ Owner: I designed the multi-role transaction flow, structured the MySQL relation
 
 ## As-is analysis
 
-Typical small-scale online selling splits product catalogs, payment proofs, delivery coordination, and sales recaps across disconnected tools. Unifying them into one transactional workflow prevents missed payment checks and stock discrepancies.
+In small-scale online selling, the product catalog, payment proofs, delivery coordination, and sales recaps usually live in different tools, so every order has to be followed by hand from one tool to the next. Those handoffs are where payment checks get missed and stock records drift away from what was actually sold.
 
 ## Requirements
 
-- Separate role-based dashboards for Admin, Employee, Courier, and Customer accounts.
-- Product browsing, shopping cart management, checkout, and payment confirmation.
-- Order management, order history, and detailed order status tracking.
-- Inventory management, user administration, and sales reporting for internal staff.
+- Four roles with their own dashboards: Admin, Employee, Courier, and Customer.
+- Customers can browse products, manage a cart, check out, and confirm payment.
+- Internal staff can manage orders, inventory, and users, and see sales reports.
+- Every order has a trackable status, detail view, and history.
 
 ## Solution design
 
-The application separates responsibilities by user role (`admin_dashboard.php`, `employee_dashboard.php`, `courier_dashboard.php`, `customer_dashboard.php`) backed by a shared MySQL database so every order state change updates inventory, payment verification, and delivery views consistently.
+I designed the system around the order rather than around separate tools. Each role has its own dashboard (`admin_dashboard.php`, `employee_dashboard.php`, `courier_dashboard.php`, `customer_dashboard.php`) showing only the actions that role is responsible for, but all four read and update the same MySQL records. When an order changes state, inventory, payment verification, and delivery views stay consistent without anyone re-entering the data.
 
 ## Build
 
