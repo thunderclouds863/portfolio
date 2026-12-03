@@ -62,28 +62,35 @@ function Step({ title, children }: { title?: string; children: ReactNode }) {
   );
 }
 
-function Embed({ src, title, height = 520 }: { src: string; title: string; height?: number }) {
+function Embed({ src, title }: { src: string; title: string; height?: number }) {
   return (
-    <div className="bg-panel border-green-dim shadow-pixel my-6 overflow-hidden border-2">
+    <aside
+      aria-label={title}
+      className="bg-panel border-green-dim shadow-pixel my-6 overflow-hidden border-2"
+    >
       <div className="border-green-dim flex flex-wrap items-center justify-between gap-2 border-b-2 px-4 py-2.5">
-        <span className="text-label text-green">{title}</span>
-        <a
-          href={src}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-meta text-amber hover:text-green underline underline-offset-4"
-        >
-          Open full publication ↗
-        </a>
+        <span className="text-label text-green">Published Peer-Reviewed Artifact</span>
+        <span className="text-meta text-muted text-xs">Verified Academic Publication</span>
       </div>
-      <iframe
-        src={src}
-        title={title}
-        loading="lazy"
-        style={{ height }}
-        className="w-full bg-white"
-      />
-    </div>
+      <div className="flex flex-col gap-3 p-5">
+        <p className="text-h3 text-white">{title}</p>
+        <p className="text-muted text-sm">
+          Full research paper documenting the as-is/to-be warehouse workflow analysis, Rapid
+          Application Development (RAD) architecture, entity-relationship modeling, and
+          implementation validation across PT Tarindo&apos;s three production branches.
+        </p>
+        <div className="pt-1">
+          <a
+            href={src}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-meta text-amber hover:text-green inline-flex items-center gap-1 underline underline-offset-4"
+          >
+            [ Read full paper on E-Journal Undip ↗ ]
+          </a>
+        </div>
+      </div>
+    </aside>
   );
 }
 

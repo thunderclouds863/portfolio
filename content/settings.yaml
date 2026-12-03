@@ -6,29 +6,29 @@ contactResponseTime: "Within 1–2 business days"
 showStatusChip: true
 capabilities:
   - key: system_analysis
-    title: System Analysis & Architecture
+    title: System Analyst
     summary: "I translate operational pain points into crisp BRD/FSD specifications, RBAC matrices, ERD/DFD/Sequence diagrams, and NFR/SLA targets so business and engineering stay aligned before a single line of code is shipped."
     activities:
       - "Author BRD, PRD/FSD, RBAC matrices, and measurable NFR/SLA pass-fail criteria."
       - "Design ERD, DFD (Level 0–1), UML/Sequence diagrams, and API contracts."
       - "Facilitate Agile Scrum ceremonies, User Stories, Acceptance Criteria, and MS Project WBS."
       - "Bridge stakeholders, developers, DBA, and infrastructure teams through Go-Live sign-off."
-  - key: system_development
-    title: QA, Performance Testing & DevOps
-    summary: "I verify that systems survive real-world peak traffic—building multi-role JMeter load tests, service simulators, monitoring correlation, Jira defect lifecycles, Dockerized stacks, and CI/CD quality gates."
-    activities:
-      - "Build JMeter scripts with CSRF/token correlation, CSV parameterization, assertions, and workload models (Little's Law)."
-      - "Correlate load-test metrics (p95, TPS, error rate) with server health (CPU, RAM, DB queries) to isolate bottlenecks."
-      - "Log structured Jira/ALM performance defects, verify tuning via retests, and enforce CI/CD quality gates."
-      - "Containerize staging/test environments with Docker Compose and GitHub Actions."
   - key: process_improvement
-    title: Business Process Improvement & Automation
+    title: Business Process Improvement
     summary: "Grounded in Industrial Engineering, I eliminate manual bottlenecks across operations, HR, and supply chain using root-cause analysis, data modeling, and targeted workflow automation."
     activities:
       - "Map as-is vs to-be workflows and diagnose operational bottlenecks with data."
       - "Automate repetitive reporting and document pipelines (Python, SQL, Excel VBA, Power Automate)."
       - "Build executive KPI dashboards and ERP prototypes (Django, Odoo, Power BI)."
       - "Measure tangible before-vs-after efficiency and latency gains."
+  - key: system_development
+    title: System Development & QA Performance
+    summary: "I build and verify that systems survive real-world peak traffic—combining full-stack development with multi-role JMeter load tests, service simulators, Jira defect lifecycles, Dockerized stacks, and CI/CD quality gates."
+    activities:
+      - "Build JMeter scripts with CSRF/token correlation, CSV parameterization, assertions, and workload models (Little's Law)."
+      - "Correlate load-test metrics (p95, TPS, error rate) with server health (CPU, RAM, DB queries) to isolate bottlenecks."
+      - "Log structured Jira/ALM performance defects, verify tuning via retests, and enforce CI/CD quality gates."
+      - "Containerize staging/test environments with Docker Compose and GitHub Actions."
 approach:
   - title: Understand
     description: "Understand the business context, stakeholder expectations, and actual problems before defining a solution."
