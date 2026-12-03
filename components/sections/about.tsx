@@ -28,7 +28,7 @@ function About({ profile, education }: AboutProps) {
       : null;
 
   return (
-    <Section id="about" number="01" title="About">
+    <Section id="about" number="02" title="Why Industrial Engineering + IT?">
       <Reveal stagger className="grid gap-10 lg:grid-cols-12 lg:gap-12">
         <div className="flex max-w-[68ch] flex-col gap-4 lg:col-span-7 [&_p+p]:mt-4">
           <DraftBadge show={!!profile?.isDraft} className="self-start" />

@@ -34,7 +34,7 @@ function Capabilities({ settings, projects }: CapabilitiesProps) {
   const items = settings?.capabilities ?? [];
 
   return (
-    <Section id="capabilities" number="02" title="Capabilities">
+    <Section id="capabilities" number="03" title="What I Deliver">
       <DraftBadge show={!!settings?.isDraft} className="mb-6" />
       {items.length === 0 ? (
         <Missing what="three capabilities in Site settings (FR-CAP-01)" />

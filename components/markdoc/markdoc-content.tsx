@@ -62,7 +62,32 @@ function Step({ title, children }: { title?: string; children: ReactNode }) {
   );
 }
 
-const components = { Heading, Callout, Figure, Diagram, Steps, Step, Missing };
+function Embed({ src, title, height = 520 }: { src: string; title: string; height?: number }) {
+  return (
+    <div className="bg-panel border-green-dim shadow-pixel my-6 overflow-hidden border-2">
+      <div className="border-green-dim flex flex-wrap items-center justify-between gap-2 border-b-2 px-4 py-2.5">
+        <span className="text-label text-green">{title}</span>
+        <a
+          href={src}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-meta text-amber hover:text-green underline underline-offset-4"
+        >
+          Open full publication ↗
+        </a>
+      </div>
+      <iframe
+        src={src}
+        title={title}
+        loading="lazy"
+        style={{ height }}
+        className="w-full bg-white"
+      />
+    </div>
+  );
+}
+
+const components = { Heading, Callout, Figure, Diagram, Steps, Step, Embed, Missing };
 
 /** Validates then renders a Markdoc document. Invalid content throws (never renders). */
 export function MarkdocContent({ node }: { node: Node }) {

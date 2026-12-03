@@ -1,34 +1,34 @@
 status: published
 seoTitle: Desi Armanda Sari
-seoDescription: "Industrial Engineering graduate focused on system analysis, business process improvement, data-driven decision-making, and digital solutions."
-ogText: "System Analyst · Business Process Improvement · Data Analysis & Reporting"
+seoDescription: "System Analyst & QA Performance Engineer turning messy business workflows into documented, load-tested, and scalable systems."
+ogText: "System Analyst (BRD/ERD/DFD) · QA & Performance Testing (JMeter/CI-CD) · Process Automation"
 contactResponseTime: "Within 1–2 business days"
 showStatusChip: true
 capabilities:
   - key: system_analysis
-    title: System Analyst
-    summary: "I translate business needs into structured system requirements, process logic, and practical solutions. My approach combines analytical thinking, stakeholder understanding, and technical awareness to bridge business operations with technology."
+    title: System Analysis & Architecture
+    summary: "I translate operational pain points into crisp BRD/FSD specifications, RBAC matrices, ERD/DFD/Sequence diagrams, and NFR/SLA targets so business and engineering stay aligned before a single line of code is shipped."
     activities:
-      - "Analyze business requirements and identify system gaps."
-      - "Translate operational needs into functional requirements."
-      - "Map workflows, business rules, and system interactions."
-      - "Validate system functionality through testing and user feedback."
-  - key: process_improvement
-    title: Business Process Improvement
-    summary: "I identify operational inefficiencies through process analysis, workload evaluation, and data-driven problem solving. I focus on designing improvements that make processes more effective, measurable, and sustainable."
-    activities:
-      - "Analyze existing workflows and identify process bottlenecks."
-      - "Evaluate operational performance through KPI and workload analysis."
-      - "Conduct root cause analysis and develop improvement proposals."
-      - "Design process improvements supported by data and automation."
+      - "Author BRD, PRD/FSD, RBAC matrices, and measurable NFR/SLA pass-fail criteria."
+      - "Design ERD, DFD (Level 0–1), UML/Sequence diagrams, and API contracts."
+      - "Facilitate Agile Scrum ceremonies, User Stories, Acceptance Criteria, and MS Project WBS."
+      - "Bridge stakeholders, developers, DBA, and infrastructure teams through Go-Live sign-off."
   - key: system_development
-    title: System Development
-    summary: "I develop digital solutions that address practical business problems, from application architecture and database design to implementation and performance testing. I leverage technology and automation to simplify workflows and improve operational efficiency."
+    title: QA, Performance Testing & DevOps
+    summary: "I verify that systems survive real-world peak traffic—building multi-role JMeter load tests, service simulators, monitoring correlation, Jira defect lifecycles, Dockerized stacks, and CI/CD quality gates."
     activities:
-      - "Develop web-based applications and internal business tools."
-      - "Design database structures and application workflows."
-      - "Integrate automation into repetitive operational processes."
-      - "Conduct functional, integration, and performance testing."
+      - "Build JMeter scripts with CSRF/token correlation, CSV parameterization, assertions, and workload models (Little's Law)."
+      - "Correlate load-test metrics (p95, TPS, error rate) with server health (CPU, RAM, DB queries) to isolate bottlenecks."
+      - "Log structured Jira/ALM performance defects, verify tuning via retests, and enforce CI/CD quality gates."
+      - "Containerize staging/test environments with Docker Compose and GitHub Actions."
+  - key: process_improvement
+    title: Business Process Improvement & Automation
+    summary: "Grounded in Industrial Engineering, I eliminate manual bottlenecks across operations, HR, and supply chain using root-cause analysis, data modeling, and targeted workflow automation."
+    activities:
+      - "Map as-is vs to-be workflows and diagnose operational bottlenecks with data."
+      - "Automate repetitive reporting and document pipelines (Python, SQL, Excel VBA, Power Automate)."
+      - "Build executive KPI dashboards and ERP prototypes (Django, Odoo, Power BI)."
+      - "Measure tangible before-vs-after efficiency and latency gains."
 approach:
   - title: Understand
     description: "Understand the business context, stakeholder expectations, and actual problems before defining a solution."

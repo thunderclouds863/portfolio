@@ -151,6 +151,28 @@ export const markdocConfig: Config = {
     },
     Steps: { render: "Steps" },
     Step: { render: "Step", attributes: { title: { type: String } } },
+    Embed: {
+      render: "Embed",
+      selfClosing: true,
+      attributes: {
+        src: { type: String, required: true },
+        title: { type: String, required: true },
+        height: { type: Number, default: 520 },
+      },
+      validate(node) {
+        const src = node.attributes.src;
+        if (typeof src !== "string" || !/^https?:\/\//i.test(src.trim())) {
+          return [
+            {
+              id: "invalid-embed-src",
+              level: "error",
+              message: "Embed 'src' must be a valid http(s) URL",
+            },
+          ];
+        }
+        return nonEmptyAttribute("title")(node);
+      },
+    },
   },
 };
 

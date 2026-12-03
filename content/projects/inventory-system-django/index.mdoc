@@ -1,13 +1,13 @@
 ---
-title: Inventory System (Django)
+title: Inventory System (Django) — System Analysis & Performance Engineering
 status: published
 featured: true
-order: 5
+order: 1
 type: work
 capabilities:
   - system_analysis
   - system_development
-role: System analyst & developer (internship prototype)
+role: System Analyst, Developer & QA Performance Engineer
 contribution: owner
 period: 2024-01 - 2024-02
 stack:
@@ -15,70 +15,114 @@ stack:
   - Django
   - HTML/CSS/JavaScript
   - SQLite
+  - PostgreSQL
+  - Apache JMeter
+  - GitHub Actions CI/CD
   - Docker
 summary: >-
-  Centralized web-based inventory management prototype built with Django using
-  Rapid Application Development (RAD) for PT Tarindo's 3 production branches.
+  End-to-end System Analysis (BRD/FSD, RBAC, 8-table ERD, DFD, NFR) and
+  Performance Engineering (+470% TPS, -97.3% latency) on a centralized
+  multi-branch inventory system for PT Tarindo, published in Diponegoro
+  University's E-Journal.
 problem: >-
-  Inventory tracking across 3 production branches suffered from stock
-  mismatches, delayed reporting, and lack of real-time visibility between
-  warehouse and purchasing.
+  Three production branches relied on fragmented manual stock tracking (causing
+  stock mismatches and late reporting), and under production-like volume (1,508
+  orders), unpaginated views hit 9.68s p95 latency and 1.38 MB HTML payloads.
 outcomes:
   - statement: >-
-      Built a centralized RAD web prototype connecting raw material,
-      work-in-progress, and finished goods tracking, later published in
-      Diponegoro University's E-Journal (Jun 2025).
+      Built a centralized RAD web system connecting raw material,
+      work-in-progress, and finished goods tracking, published in Diponegoro
+      University's E-Journal (Jun 2025).
     verified: true
     evidence: >-
       Published in E-Journal Universitas Diponegoro (Industrial Engineering
       Online Journal, Jun 2025), "Perancangan Sistem Informasi Manajemen
       Inventory Berbasis Web dengan Metode Rapid Application Development (Studi
       Kasus PT Tarindo Juwana)".
+  - statement: >-
+      Executed multi-role authenticated performance testing (15 VUs, CSRF
+      correlation, CSV parameterization) and eliminated duplicate/unbounded
+      queries—cutting /SI/order-list/ avg latency by 97.3% (4,353 ms to 119.7
+      ms) and boosting throughput by +470% (4.4 to 25.1 TPS) with 0.00% errors
+      and 17/17 Django unit tests passing.
+    verified: true
+    evidence: >-
+      Verified via baseline vs tuned JMeter-compatible .jtl runs, Jira defect
+      tracking (INV-PERF-01 to 03), Docker Gunicorn stack, and GitHub Actions
+      CI/CD workflow.
 thumbnail: /images/projects/inventory-system-django/thumbnail.png
-thumbnailAlt: login page
+thumbnailAlt: PT Tarindo centralized inventory login and dashboard interface
 demoUrl: https://inventory-demo-woad.vercel.app
 repoUrl: https://github.com/thunderclouds863/Sistem-Informasi-Manajemen-Inventory
 gallery: []
 ---
-## Context
+## 1. Context & Business Problem (BRD Summary)
 
-This project started as an internship system analysis and design assignment for PT Tarindo, a manufacturer of brass and PVC faucets under the AMICO brand. The scope covered inventory workflows across three production branches spanning raw material, work-in-progress (WIP), and finished goods warehouses.
+PT Tarindo manufactures brass and PVC faucets (AMICO brand) across three warehouse stages: **Raw Material**, **Work-in-Progress (WIP)**, and **Finished Goods**. Operational records previously relied on manual local spreadsheets, causing recurring stock mismatches between physical inventory and administrative records, delayed purchasing decisions, and zero real-time visibility across branches.
 
-## Problem
+{% Callout tone="note" %}
+This single page contains the complete **System Analyst** deliverables (BRD/FSD, RBAC, ERD, DFD, NFR) and **QA Performance Engineering** proof (JMeter multi-role load test, Before vs After tuning, Jira defects, CI/CD, and embedded E-Journal publication) so you can evaluate the entire end-to-end engineering lifecycle in one read.
+{% /Callout %}
 
-Operational records across the three branches relied on manual tracking and fragmented reporting. As a result, administration and purchasing teams faced frequent stock mismatches between physical inventory and administrative records, delayed reporting cycles, and limited real-time stock visibility.
+## 2. Functional Spec & Role-Based Access Control (RBAC Matrix)
 
-## My role
+Derived directly from `users/models.py` (`AbstractUser`) and `SI/permissions.py`:
 
-Owner: I analyzed the warehouse-to-purchasing data flow across the three branches, identified the root causes of stock mismatches and late reporting, designed the centralized inventory workflow, and implemented the Django web prototype.
+| Module | Endpoint | Admin (`is_admin`) | Supplier (`is_supplier`) | Buyer (`is_buyer`) |
+| --- | --- | --- | --- | --- |
+| **Auth & Approvals** | `/users/login/`, `/users/approvals/` | Full + Approve/Reject | Login / Profile | Login / Profile |
+| **Dashboard KPI** | `/` | All branches & stock | Own orders & deliveries | Own orders & deliveries |
+| **Master Data** | `/SI/product-list/`, `supplier`, `buyer`, `season`, `drop` | Full CRUD | Read-only | Read-only |
+| **Order Ops** | `/SI/order-list/`, `/SI/create-order/`, `/status/` | CRUD + 6-state lifecycle | Read (filtered) | Read (filtered) |
+| **Delivery Tracking** | `/SI/delivery-list/`, `/SI/create-delivery/` | Full CRUD | Read (filtered) | Read (filtered) |
 
-## As-is analysis
+## 3. System Architecture: ERD & DFD Diagrams
 
-Mapping the existing workflow across raw material, WIP, and finished goods storage showed that stock updates were recorded locally and reconciled manually afterward. That lag made cross-branch coordination difficult and prevented administrative staff from seeing accurate stock positions when planning purchases.
+{% Diagram src="/images/projects/inventory-system-django/erd-8-tables.svg" alt="Entity Relationship Diagram of 8 Django tables for PT Tarindo Inventory System" caption="Figure 1 — Entity Relationship Diagram (ERD): 8 normalized relational tables connecting User RBAC, Master Data, Orders, and Deliveries. Click to zoom." /%}
 
-## Requirements
+{% Diagram src="/images/projects/inventory-system-django/dfd-context-level1.svg" alt="Data Flow Diagram Level 1 showing Admin, Supplier, and Buyer flows into Django processes and data stores" caption="Figure 2 — Data Flow Diagram (DFD Level 1): Multi-role access flows, CSRF-protected authentication, operational data stores, and CI/CD quality gates. Click to zoom." /%}
 
-- Centralized browser-based inventory records accessible across production branches.
-- Role-aware user authentication and structured access for administrative and warehouse staff.
-- Clear tracking of stock-in, stock-out, and item balances across raw materials, WIP, and finished goods.
-- Faster, more consistent reporting to align physical stock with administrative records.
+## 4. Non-Functional Requirements (NFR / SLA)
 
-## Solution design
+Before executing performance testing, clear pass/fail criteria were established:
 
-The prototype was developed using Rapid Application Development (RAD) so stakeholders could review working screens early and validate workflow fit before full rollout. Django's modular app structure (`Inventory_Project`, `SI`, and `users`) separated user management from inventory operations while keeping data models consistent.
+- **Response Time (p95):** `/SI/order-list/`, `/SI/product-list/`, `/SI/delivery-list/` `<= 500 ms`; Dashboard `/` `<= 600 ms`.
+- **Reliability:** Error rate `<= 1.0%` under 15 concurrent multi-role Virtual Users.
+- **Security:** 100% of POST endpoints enforce valid Django `csrfmiddlewaretoken` + authenticated `sessionid` cookie.
+- **Scalability:** Must remain responsive under production-like data volume (**1,508 Orders & 502 Deliveries**).
 
-## Build
+## 5. Performance Engineering & Bottleneck Tuning (Before vs After)
 
-Built with Python, Django, HTML/CSS/JavaScript, and containerized with Docker for live demo deployment on Vercel (`inventory-demo-woad.vercel.app`). Source code: [github.com/thunderclouds863/Sistem-Informasi-Manajemen-Inventory](https://github.com/thunderclouds863/Sistem-Informasi-Manajemen-Inventory).
+Using a multi-role JMeter test plan (`perf/tarindo_inventory_loadtest.jmx`) with **HTTP Cookie Manager**, **CSV Parameterization** (`demo_admin`, `supplier1–3`, `buyer1–2`), and **Regex Correlation** (`csrfmiddlewaretoken`), the system was tested under 15 concurrent VUs (5s ramp-up).
 
-## Verification
+{% Diagram src="/images/projects/inventory-system-django/perf-before-after.svg" alt="Before vs After performance chart showing 97.3 percent latency reduction on order list and 470 percent throughput gain" caption="Figure 3 — Measured Before vs After Performance Gains on 1,508 Orders & 502 Deliveries (15 VU Multi-Role). Click to zoom." /%}
 
-Validated the end-to-end prototype flows (user login, item record entry, and stock movement updates) in the deployed web environment and documented the analysis and design in an academic journal paper.
+| Endpoint / Metric | Baseline Avg | Tuned Avg | Baseline p95 | Tuned p95 | Payload Change | Improvement |
+| --- | --- | --- | --- | --- | --- | --- |
+| **`GET /SI/order-list/`** | 4,353.7 ms | **119.7 ms** | 9,684.5 ms | **394.9 ms** (PASS) | 1,381 KB to **87.9 KB** | **-97.3% avg (36x faster)** |
+| **`GET /` (Dashboard)** | 1,428.7 ms | **177.0 ms** | 4,316.4 ms | **602.7 ms** | 30.7 KB | **-87.6% avg (8x faster)** |
+| **`GET /SI/delivery-list/`** | 1,139.3 ms | **100.5 ms** | 1,613.8 ms | **339.8 ms** (PASS) | 176.2 KB to **51.4 KB** | **-91.2% avg (11x faster)** |
+| **`GET /SI/product-list/`** | 341.4 ms | **69.8 ms** | 420.7 ms | **357.4 ms** (PASS) | 13.5 KB | **-79.6% avg** |
+| **Overall Throughput** | **4.4 TPS** | **25.1 TPS** | — | — | **0.00% Error** | **+470% capacity (5.7x)** |
 
-## Outcome
+### Logged Jira Performance Defects & Verified Fixes
 
-Delivered a working centralized inventory web prototype that addressed cross-branch stock visibility gaps, and published the study in Diponegoro University's E-Journal (June 2025).
+{% Steps %}
+{% Step title="INV-PERF-01 (S1 Critical — CLOSED): OrderListView Duplicate Query & 1.38 MB Payload" %}
+`OrderListView` rendered all 1,508 orders without pagination and invoked `self.get_queryset()` a second time inside `get_context_data()`. Capping the queryset to the latest 50 rows and reusing `context['object_list']` reduced latency by **97.3%** and payload size by **93.6%**.
+{% /Step %}
+{% Step title="INV-PERF-02 (S2 High — CLOSED): Unbounded orders_qs on Executive Dashboard" %}
+`dashboard()` loaded the full `orders_qs` table on every hit (4,316 ms p95). Slicing `'orders': orders_qs[:20]` cut Dashboard average latency by **87.6%**.
+{% /Step %}
+{% Step title="INV-PERF-03 (S3 Medium — CLOSED): Unbounded DeliveryListView & Gunicorn Workers" %}
+Capped `DeliveryListView` to the latest 50 deliveries (-91.2% latency), verified **17/17 Django unit tests passing**, containerized the stack with **Docker (Gunicorn 4 workers + PostgreSQL 16)**, and automated regression + load tests in **GitHub Actions CI/CD**.
+{% /Step %}
+{% /Steps %}
 
-## Reflection
+## 6. Published Academic Paper (E-Journal Universitas Diponegoro)
 
-Starting with the physical warehouse-to-purchasing data flow before writing code ensured the prototype targeted the real causes of stock discrepancies rather than simply digitizing broken spreadsheets.
+{% Embed src="https://ejournal3.undip.ac.id/index.php/ieoj/article/view/51957/33938" title="Published Paper — Industrial Engineering Online Journal, Diponegoro University (Jun 2025)" height=540 /%}
+
+## 7. Reflection
+
+Combining **System Analysis** (getting the business flow, RBAC, and ERD right before coding) with **Performance Engineering** (testing under realistic multi-role load and fixing real query/rendering bottlenecks) ensures a system is not only academically sound, but genuinely ready for production operations.
