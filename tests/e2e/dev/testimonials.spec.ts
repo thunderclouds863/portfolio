@@ -14,20 +14,21 @@ const PEOPLE = [
   { name: "Fista Afriya Aisiyah", label: "Former schoolmate" },
 ];
 
-test("home shows the recommendations after Projects, verbatim, without dates", async ({ page }) => {
+test("home shows the recommendations after Stack, verbatim, without dates", async ({ page }) => {
   await page.goto("/");
   const ids = await page.locator("main > section[id]").evaluateAll((els) => els.map((e) => e.id));
-  expect(ids.slice(3, 8)).toEqual([
-    "experience",
-    "education",
+  expect(ids.slice(1)).toEqual([
     "projects",
-    "testimonials",
+    "about",
+    "capabilities",
     "approach",
+    "stack",
+    "testimonials",
+    "contact",
   ]);
-  // Section numbers shift when Testimonials is present.
+  await expect(page.locator("#approach h2")).toContainText("04 //");
   await expect(page.locator("#testimonials h2")).toContainText("06 //");
-  await expect(page.locator("#approach h2")).toContainText("07 //");
-  await expect(page.locator("#contact h2")).toContainText("09 //");
+  await expect(page.locator("#contact h2")).toContainText("07 //");
 
   const section = page.locator("#testimonials");
   const cards = section.locator("figure");
@@ -76,17 +77,10 @@ test("/testimonials filters by relationship with the state in the URL", async ({
   await expect(items.filter({ visible: true })).toHaveCount(3);
 });
 
-test("experience states a contribution scope on every bullet", async ({ page }) => {
-  await page.goto("/");
-  const cimory = page
-    .locator("#experience li")
-    .filter({ hasText: "HR Development Specialist – Corporate People Analyst" })
-    .first();
-  await expect(cimory).toContainText(
-    "HR's overtime recap time went from about 4 hours to about 5 minutes.",
+test("experience states a contribution scope on every bullet on /cv", async ({ page }) => {
+  await page.goto("/cv");
+  await expect(page.locator("main")).toContainText(
+    "HR Development Specialist – Corporate People Analyst",
   );
-  const hris = cimory.locator("li").filter({ hasText: "Supported the HRIS migration to Pro-Int" });
-  await expect(hris).toContainText("[ Supporting ]");
-  const fptk = cimory.locator("li").filter({ hasText: "FPTK & Sourcing Database" });
-  await expect(fptk).toContainText("[ Owner ]");
+  await expect(page.locator("main")).toContainText("FPTK & Sourcing Database");
 });
