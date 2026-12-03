@@ -1,0 +1,51 @@
+title: 'Corporate approval matrix & business rules (sanitized)'
+status: published
+order: 8
+stage: design-to-be
+artifactType: Approval matrix & business rules
+project: overtime-management-system
+what: A sanitized governance specification from the corporate Overtime Management System, defining
+  multi-level org-structure approval routing, office geofence validation, and automated HR recap rules.
+why: Manual overtime forms and email threads required ~4 hours per HR recap cycle and created
+  inconsistent approval trails across departments.
+decision: Embedded org-structure approval routing and location verification directly into the submission
+  workflow so approvals happen via one-click email actions and HR recaps generate automatically in ~5
+  minutes (~95% cycle-time reduction).
+caveat: Department names, employee identities, and internal policy thresholds have been generalized
+  for confidentiality.
+tables:
+- caption: Multi-level approval routing matrix (sanitized)
+  columns:
+  - Requestor Tier
+  - Level 1 Approver
+  - Level 2 Approver
+  - Final Validation
+  rows:
+  - cells:
+    - Staff / Operator
+    - Direct Supervisor
+    - Department Manager
+    - HR Operations (auto-recap)
+  - cells:
+    - Supervisor / Lead
+    - Department Manager
+    - Division Head
+    - HR Operations (auto-recap)
+- caption: Core business rules enforced by the system
+  columns:
+  - Rule ID
+  - Business Rule
+  - Failure Handling
+  rows:
+  - cells:
+    - BR-01
+    - Submission requires verified office/site location check-in.
+    - Block submission and prompt location verification.
+  - cells:
+    - BR-02
+    - Requests route automatically based on active org-structure hierarchy.
+    - Escalate unmapped supervisor to HR Admin queue.
+  - cells:
+    - BR-03
+    - Only fully approved requests enter the monthly HR payroll recap export.
+    - Pending or rejected items remain flagged in audit log.

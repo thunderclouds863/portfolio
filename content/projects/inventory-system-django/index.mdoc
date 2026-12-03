@@ -1,13 +1,13 @@
 ---
-title: Inventory System (Django) — Flagship End-to-End Case Study
+title: Inventory System (Django)
 status: published
 featured: true
-order: 0
+order: 5
 type: work
 capabilities:
   - system_analysis
   - system_development
-role: System Analyst, Developer & QA Performance Engineer
+role: Administrative Intern (System Analysis & Design)
 contribution: owner
 period: 2024-01 - 2024-02
 stack:
@@ -15,15 +15,11 @@ stack:
   - Django
   - HTML/CSS/JavaScript
   - SQLite
-  - PostgreSQL
-  - Apache JMeter
-  - GitHub Actions CI/CD
   - Docker
 summary: >-
-  Pinned flagship case study covering the complete lifecycle for PT Tarindo's
-  3-branch inventory system: BRD, User Stories, UML Use Case, Swimlane Activity,
-  Crow's Foot ERD, Django build, JMeter load tuning (+470% TPS, -97.3% latency),
-  and E-Journal Undip publication.
+  Centralized 3-branch inventory management system built with Django (RAD) for
+  PT Tarindo (Jan-Feb 2024 internship, published in E-Journal Undip Jun 2025),
+  later extended in 2026 with a personal performance-tuning lab.
 problem: >-
   Three production branches relied on manual local stock tracking (causing
   stock mismatches and late reporting), and under production-like volume (1,508
@@ -61,7 +57,7 @@ gallery: []
 PT Tarindo manufactures brass and PVC faucets (AMICO brand) across three warehouse stages: **Raw Material**, **Work-in-Progress (WIP)**, and **Finished Goods**. Operational records previously relied on manual local spreadsheets, causing recurring stock mismatches between physical inventory and administrative records, delayed purchasing decisions, and limited real-time visibility across branches.
 
 {% Callout tone="note" %}
-**Flagship Case Study:** This single page presents the complete end-to-end engineering lifecycle in one read, covering Business Analysis (BRD, User Stories, RBAC), formal UML 2.5 & Crow's Foot Data Modeling, Django implementation, JMeter performance testing & tuning, CI/CD, and the published E-Journal paper.
+**Scope & Timeline Transparency:** Phase 1 (Jan–Feb 2024 internship, published in E-Journal Undip Jun 2025) covered the 3-branch operational analysis (4 operational roles: Raw Material, WIP, Finished Goods warehouses + Admin/Purchasing), PIECES gap analysis, UML/ERD modeling, Django RAD prototype (implemented with 3 login roles: Admin, Supplier, Buyer), and black-box testing (16/16 scenarios passed). Phase 2 (Section 5 below) was added later in 2026 as a personal technical lab extension to practice query optimization and load testing on the existing prototype.
 {% /Callout %}
 
 ## 2. User Stories & Acceptance Criteria (Scrum Backlog)
