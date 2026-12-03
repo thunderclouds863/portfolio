@@ -7,15 +7,14 @@ type: work
 capabilities:
   - system_analysis
   - system_development
-role: Administrative Intern (System Analysis & Design)
+role: Administrative Intern (System Analysis & Prototype); Personal Rebuild (2026)
 contribution: owner
-period: 2024-01 - 2024-02
+period: Jan-Feb 2024 (internship); 2026 (rebuild + perf lab)
 stack:
   - Python
   - Django
   - HTML/CSS/JavaScript
   - SQLite
-  - Docker
 summary: >-
   Centralized 3-branch inventory management system built with Django (RAD) for
   PT Tarindo (Jan-Feb 2024 internship, published in E-Journal Undip Jun 2025),
@@ -57,7 +56,9 @@ gallery: []
 PT Tarindo manufactures brass and PVC faucets (AMICO brand) across three warehouse stages: **Raw Material**, **Work-in-Progress (WIP)**, and **Finished Goods**. Operational records previously relied on manual local spreadsheets, causing recurring stock mismatches between physical inventory and administrative records, delayed purchasing decisions, and limited real-time visibility across branches.
 
 {% Callout tone="note" %}
-**Scope & Timeline Transparency:** Phase 1 (Jan–Feb 2024 internship, published in E-Journal Undip Jun 2025) covered the 3-branch operational analysis (4 operational roles: Raw Material, WIP, Finished Goods warehouses + Admin/Purchasing), PIECES gap analysis, UML/ERD modeling, Django RAD prototype (implemented with 3 login roles: Admin, Supplier, Buyer), and black-box testing (16/16 scenarios passed). Phase 2 (Section 5 below) was added later in 2026 as a personal technical lab extension to practice query optimization and load testing on the existing prototype.
+**Scope, Timeline & Model Reconciliation:**
+- **Phase 1 (Jan-Feb 2024 internship, published in E-Journal Undip Jun 2025):** Covered the 3-branch faucet-manufacturing operational analysis (modeled with **4 operational actors**: Purchasing, Warehouse, Administration, and Sales & Marketing, across **9 use cases** in `/work-samples`), PIECES gap analysis, RAD Django prototype, and black-box testing (16/16 scenarios passed).
+- **Prototype Implementation & Phase 2 (2026 personal lab extension):** The Django prototype adapted a reusable inventory template whose authentication layer consolidates internal operational staff under **Admin** alongside external **Supplier** and **Buyer** accounts (3 login roles), and reuses generic catalog-grouping tables (`Season` and `Drop`) to categorize product batches. Section 5 (query optimization and load testing) was added later in 2026 as a personal technical lab on this prototype.
 {% /Callout %}
 
 ## 2. User Stories & Acceptance Criteria (Scrum Backlog)
@@ -96,7 +97,7 @@ Using a multi-role JMeter test plan (`perf/tarindo_inventory_loadtest.jmx`) with
 | Endpoint / Metric | Baseline Avg | Tuned Avg | Baseline p95 | Tuned p95 | Payload Change | Improvement |
 | --- | --- | --- | --- | --- | --- | --- |
 | **`GET /SI/order-list/`** | 4,353.7 ms | **119.7 ms** | 9,684.5 ms | **394.9 ms** (PASS) | 1,381 KB to **87.9 KB** | **-97.3% avg (36x faster)** |
-| **`GET /` (Dashboard)** | 1,428.7 ms | **177.0 ms** | 4,316.4 ms | **602.7 ms** | 30.7 KB | **-87.6% avg (8x faster)** |
+| **`GET /` (Dashboard)** | 1,428.7 ms | **177.0 ms** | 4,316.4 ms | **602.7 ms** (slightly above 600 ms target) | 30.7 KB | **-87.6% avg (8x faster)** |
 | **`GET /SI/delivery-list/`** | 1,139.3 ms | **100.5 ms** | 1,613.8 ms | **339.8 ms** (PASS) | 176.2 KB to **51.4 KB** | **-91.2% avg (11x faster)** |
 | **`GET /SI/product-list/`** | 341.4 ms | **69.8 ms** | 420.7 ms | **357.4 ms** (PASS) | 13.5 KB | **-79.6% avg** |
 | **Overall Throughput** | **4.4 TPS** | **25.1 TPS** | — | — | **0.00% Error** | **+470% capacity (5.7x)** |

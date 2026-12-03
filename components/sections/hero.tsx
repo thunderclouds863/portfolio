@@ -14,11 +14,14 @@ import { HeroVisual } from "./hero-visual";
 const HERO_TERMINAL_STEPS: readonly TerminalStep[] = [
   { command: "> diagnose --operation=as-is", output: "Mapping real business bottlenecks..." },
   {
-    command: "> architect --brd --uml --erd",
-    output: "Defining business rules, RBAC & data model...",
+    command: "> architect --uml --erd --rules",
+    output: "Defining business rules, workflows & data model...",
   },
   { command: "> build --system=end-to-end", output: "Shipping working tools teams adopt..." },
-  { command: "> validate --uat --jmeter", output: "Verifying quality & load performance..." },
+  {
+    command: "> validate --uat --blackbox",
+    output: "Verifying user flows & system reliability...",
+  },
   { command: "> deliver --impact", output: "Operational improvement proven in production." },
 ];
 
