@@ -163,7 +163,7 @@ test("/projects lists every draft project and the filter hides non-matching ones
   await filters.getByRole("link", { name: /Analysis/ }).click();
   await expect(page).toHaveURL(/capability=analysis/);
   await expect(items.filter({ visible: true })).toHaveCount(expectedAnalysis);
-  await expect(items.filter({ visible: true }).first()).toContainText("FPTK & Sourcing Database");
+  await expect(items.filter({ visible: true }).first()).toContainText("Inventory System (Django)");
   await filters.getByRole("link", { name: /Process/ }).click();
   await expect(page).toHaveURL(/capability=process/);
   await expect(items.filter({ visible: true })).toHaveCount(expectedProcess);
