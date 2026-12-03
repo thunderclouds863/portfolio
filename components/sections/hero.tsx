@@ -12,27 +12,24 @@ import { TerminalSequence, type TerminalStep } from "@/components/motion/termina
 import { HeroVisual } from "./hero-visual";
 
 const HERO_TERMINAL_STEPS: readonly TerminalStep[] = [
-  { command: "> analyze --brd --erd --dfd", output: "Mapping 3-branch process, RBAC & NFR SLA..." },
   {
-    command: "> build --stack=django,docker",
-    output: "Shipping full-stack inventory & ERP systems...",
+    command: "> diagnose --operation=as-is",
+    output: "Pinpointing real business bottlenecks (IE)...",
   },
-  { command: "> jmeter -n -t loadtest.jmx", output: "15 VUs | CSRF correlation | 1,508 orders..." },
+  { command: "> architect --brd --erd --dfd", output: "Defining rules, RBAC, data model & NFR..." },
   {
-    command: "> tune --query --pagination",
-    output: "Latency -97.3% (4,353ms -> 119ms) | +470% TPS!",
+    command: "> build --system=end-to-end",
+    output: "Shipping working tools users actually adopt...",
   },
-  {
-    command: "> verify --ci-cd --signoff",
-    output: "17/17 unit tests PASS | Published Undip Journal ✓",
-  },
+  { command: "> validate --qa --jmeter", output: "Load-tested: -97.3% latency | +470% TPS!" },
+  { command: "> deliver --impact", output: "~95% faster ops | 17+ verified systems ✓" },
 ];
 
 const HERO_EVIDENCE = [
-  { metric: "17+", label: "Shipped Systems & Tools" },
-  { metric: "-97.3%", label: "Latency Tuned (JMeter)" },
-  { metric: "+470%", label: "Throughput Gain (TPS)" },
-  { metric: "E-Journal", label: "Published (Undip 2025)" },
+  { metric: "~95%", label: "Faster HR Ops (4h → 5m)" },
+  { metric: "1,000+/mo", label: "QA Reviews Automated" },
+  { metric: "+470%", label: "System TPS Tuned" },
+  { metric: "17+", label: "Working Systems Built" },
 ] as const;
 
 type HeroProps = { profile: ProfileView | null; settings: SettingsView | null };

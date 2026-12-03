@@ -134,7 +134,7 @@ test.describe("Phase 1 — navigation consistency & cross-route routing (1280px)
 
     const nav = page.getByRole("navigation", { name: "Main" });
 
-    // From /projects -> ./education (waitUntil: "networkidle" lets background RSC
+    // From /projects -> ./approach (waitUntil: "networkidle" lets background RSC
     // prefetches settle so WebKit does not log aborted-fetch console errors on leave).
     await page.goto("/projects", { waitUntil: "networkidle" });
     await page.evaluate(() => {
@@ -145,12 +145,12 @@ test.describe("Phase 1 — navigation consistency & cross-route routing (1280px)
       "aria-current",
       "page",
     );
-    await nav.getByRole("link", { name: "./education" }).click();
-    await expect(page).toHaveURL(/\/#education$/);
+    await nav.getByRole("link", { name: "./approach" }).click();
+    await expect(page).toHaveURL(/\/#approach$/);
     await expect
-      .poll(() => headingTop(page, "education"), { timeout: 5000 })
+      .poll(() => headingTop(page, "approach"), { timeout: 5000 })
       .toBeGreaterThanOrEqual(stickyH);
-    await expect(nav.getByRole("link", { name: "./education" })).toHaveAttribute(
+    await expect(nav.getByRole("link", { name: "./approach" })).toHaveAttribute(
       "aria-current",
       "true",
     );
@@ -161,7 +161,7 @@ test.describe("Phase 1 — navigation consistency & cross-route routing (1280px)
     // Let background RSC prefetches on `/` settle before hard navigation (WebKit aborts in-flight fetch on unload).
     await page.waitForLoadState("networkidle");
 
-    // From /projects/[slug] -> ./experience
+    // From /projects/[slug] -> ./capabilities
     await page.goto("/projects/overtime-management-system", { waitUntil: "networkidle" });
     await page.evaluate(() => {
       (window as unknown as { __spaCanary?: string }).__spaCanary = "alive";
@@ -170,12 +170,12 @@ test.describe("Phase 1 — navigation consistency & cross-route routing (1280px)
       "aria-current",
       "page",
     );
-    await nav.getByRole("link", { name: "./experience" }).click();
-    await expect(page).toHaveURL(/\/#experience$/);
+    await nav.getByRole("link", { name: "./capabilities" }).click();
+    await expect(page).toHaveURL(/\/#capabilities$/);
     await expect
-      .poll(() => headingTop(page, "experience"), { timeout: 5000 })
+      .poll(() => headingTop(page, "capabilities"), { timeout: 5000 })
       .toBeGreaterThanOrEqual(stickyH);
-    await expect(nav.getByRole("link", { name: "./experience" })).toHaveAttribute(
+    await expect(nav.getByRole("link", { name: "./capabilities" })).toHaveAttribute(
       "aria-current",
       "true",
     );
@@ -193,21 +193,21 @@ test.describe("Phase 1 — navigation consistency & cross-route routing (1280px)
     expect(errors).toEqual([]);
   });
 
-  test("direct URL with hash /#education and reduced-motion preference position heading cleanly below sticky nav", async ({
+  test("direct URL with hash /#approach and reduced-motion preference position heading cleanly below sticky nav", async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/#education");
+    await page.goto("/#approach");
     const stickyH = await headerHeight(page);
     await expect
-      .poll(() => headingTop(page, "education"), { timeout: 5000 })
+      .poll(() => headingTop(page, "approach"), { timeout: 5000 })
       .toBeGreaterThanOrEqual(stickyH);
     await expect(
-      page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "./education" }),
+      page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "./approach" }),
     ).toHaveAttribute("aria-current", "true");
     await expect
       .poll(() => page.evaluate(() => document.documentElement.dataset.activeSection))
-      .toBe("education");
+      .toBe("approach");
 
     // Under reduced motion, same-page nav click scrolls immediately without error.
     await page

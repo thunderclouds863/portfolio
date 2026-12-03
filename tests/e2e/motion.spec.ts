@@ -301,22 +301,22 @@ test.describe("decorative motion, desktop 1280px", () => {
     await expect
       .poll(() => page.locator('[data-layer="page-L0"]').getAttribute("style"))
       .toMatch(/translate3d/);
-    const glyphs = page.locator("#experience .section-glyphs");
+    const glyphs = page.locator("#capabilities .section-glyphs");
     await expect(glyphs).toHaveAttribute("aria-hidden", "true");
     // The strip moves while it crosses the viewport: sample it near the bottom,
     // then near the top of the screen.
     const stripTop = await glyphs.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
     await scrollTo(page, stripTop - 650);
     await page.waitForTimeout(200);
-    const a = (await translate(page, '#experience [data-layer="section-L1"]')).x;
+    const a = (await translate(page, '#capabilities [data-layer="section-L1"]')).x;
     await scrollTo(page, stripTop - 150);
-    const glyphX = async () => (await translate(page, '#experience [data-layer="section-L1"]')).x;
+    const glyphX = async () => (await translate(page, '#capabilities [data-layer="section-L1"]')).x;
     await expect.poll(glyphX).not.toBe(a);
     const b = await glyphX();
     for (const x of [a, b]) expect(Math.abs(x)).toBeLessThanOrEqual(60);
     // Never behind text: the strip ends before the section heading starts.
     const strip = await glyphs.boundingBox();
-    const heading = await page.locator("#experience-title").boundingBox();
+    const heading = await page.locator("#capabilities-title").boundingBox();
     expect(strip!.y + strip!.height).toBeLessThanOrEqual(heading!.y);
   });
 
@@ -391,7 +391,7 @@ test.describe("decorative motion, desktop 1280px", () => {
     await expect
       .poll(() => page.locator('[data-layer="page-L0"]').getAttribute("style"))
       .toMatch(/translate3d/);
-    const strip = page.locator('#experience [data-layer="section-L1"]');
+    const strip = page.locator('#capabilities [data-layer="section-L1"]');
     const shown = () =>
       strip.evaluate(
         (el) => [...el.children].filter((c) => getComputedStyle(c).opacity !== "0").length,

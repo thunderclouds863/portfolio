@@ -4,14 +4,12 @@ import { expect, test, type Page } from "@playwright/test";
 import { revealAll } from "./helpers";
 
 const SECTION_LABELS = [
+  "./projects",
   "./about",
   "./capabilities",
-  "./experience",
-  "./education",
-  "./projects",
-  "./recommendations",
   "./approach",
   "./stack",
+  "./recommendations",
   "./contact",
 ];
 
