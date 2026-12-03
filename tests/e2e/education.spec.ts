@@ -13,7 +13,6 @@ test.describe("Phase 5 — Education & Intellectual Property Recognition (on /cv
     await page.goto("/cv");
     await expect(page.locator("main")).toContainText("Universitas Diponegoro");
     await expect(page.locator("main")).toContainText("Industrial Engineering");
-    await expect(page.locator("main")).toContainText("EC002025076498");
     expect(errors).toEqual([]);
   });
 

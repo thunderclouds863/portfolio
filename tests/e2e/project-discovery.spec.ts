@@ -13,8 +13,8 @@ test.describe("Featured Project Discovery System", () => {
     const href = await firstLink.getAttribute("href");
     expect(href).toBeTruthy();
 
-    await firstLink.click();
-    await expect(page).toHaveURL(new RegExp(`${href}$`));
+    await firstLink.scrollIntoViewIfNeeded();
+    await Promise.all([page.waitForURL(new RegExp(`${href}$`)), firstLink.click()]);
     await expect(page.locator("h1")).toHaveCount(1);
   });
 

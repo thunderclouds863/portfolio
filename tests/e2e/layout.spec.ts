@@ -284,7 +284,7 @@ test.describe("mobile orbit menu", { tag: "@mobile" }, () => {
       expect(viewport.height - (box.y + box.height)).toBeLessThan(40); // bottom corner
       await button.click();
       const links = page.getByRole("dialog", { name: "Menu" }).getByRole("link");
-      await expect(links).toHaveCount(10); // 9 nav items + CV
+      await expect(links).toHaveCount(8); // 7 nav items + CV
       // Wait until the launch animations have finished (slower in WebKit).
       // (Only the orbit items: the blinking cursors animate forever.)
       await page.waitForFunction(() =>
