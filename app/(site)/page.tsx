@@ -16,11 +16,6 @@ import { pageMetadata, personJsonLd } from "@/lib/seo";
 
 export const metadata = pageMetadata({ path: "/" });
 
-// Home — PRD section 4 order: Hero, About, Capabilities, Experience, Projects,
-// Approach, Stack, Contact, plus Education after Experience (owner override,
-// decision 0002 #6). Testimonials (PRD 17, FR-TST-01) sit after Projects
-// and only take a section number when there is something to show.
-// All copy comes from content/ via Keystatic.
 export default async function Home() {
   const data = await getHomeData();
   const hasTestimonials = data.recommendations.length > 0;

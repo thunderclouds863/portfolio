@@ -62,7 +62,39 @@ function Step({ title, children }: { title?: string; children: ReactNode }) {
   );
 }
 
-const components = { Heading, Callout, Figure, Diagram, Steps, Step, Missing };
+function Embed({ src, title }: { src: string; title: string; height?: number }) {
+  return (
+    <aside
+      aria-label={title}
+      className="bg-panel border-green-dim shadow-pixel my-6 overflow-hidden border-2"
+    >
+      <div className="border-green-dim flex flex-wrap items-center justify-between gap-2 border-b-2 px-4 py-2.5">
+        <span className="text-label text-green">Published Peer-Reviewed Artifact</span>
+        <span className="text-meta text-muted text-xs">Verified Academic Publication</span>
+      </div>
+      <div className="flex flex-col gap-3 p-5">
+        <p className="text-h3 text-white">{title}</p>
+        <p className="text-muted text-sm">
+          Full research paper documenting the as-is/to-be warehouse workflow analysis, Rapid
+          Application Development (RAD) architecture, entity-relationship modeling, and
+          implementation validation across PT Tarindo&apos;s three production branches.
+        </p>
+        <div className="pt-1">
+          <a
+            href={src}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-meta text-amber hover:text-green inline-flex items-center gap-1 underline underline-offset-4"
+          >
+            [ Read full paper on E-Journal Undip ↗ ]
+          </a>
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+const components = { Heading, Callout, Figure, Diagram, Steps, Step, Embed, Missing };
 
 /** Validates then renders a Markdoc document. Invalid content throws (never renders). */
 export function MarkdocContent({ node }: { node: Node }) {
