@@ -21,12 +21,12 @@ async function Nav() {
     .filter((p) => !p.isDraft && p.publishedAt)
     .map((p) => ({ slug: p.slug, publishedAt: p.publishedAt, isDraft: false }));
   return (
-    <header className="bg-bg/90 border-green-dim sticky top-0 z-100 h-(--nav-height) border-b-2 backdrop-blur-md print:hidden">
-      <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between gap-3 px-3 min-[390px]:px-4 sm:gap-4 lg:px-6">
+    <header className="bg-bg border-green-dim sticky top-0 z-100 h-(--nav-height) border-b-2 print:hidden">
+      <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between gap-2 px-3 min-[390px]:px-4 sm:gap-3 lg:px-5">
         {/* Prominent owner identity anchor across all viewports (WCAG 2.5.3). */}
         <Link
           href="/"
-          className="text-label hover:text-amber flex min-h-11 shrink-0 items-center text-white transition-colors duration-(--dur-fast) max-[374px]:text-[9px] max-[374px]:tracking-normal"
+          className="text-label hover:text-amber flex min-h-11 shrink-0 items-center text-white max-[374px]:text-[9px] max-[374px]:tracking-normal lg:text-[10px] xl:text-[11px]"
         >
           <span className="truncate">DESI ARMANDA SARI</span>
           <span className="sr-only">, home</span>
@@ -36,30 +36,26 @@ async function Nav() {
         </Link>
 
         {/* Interactive Command-Dock Pill Bar */}
-        <nav aria-label="Main" className="hidden lg:block">
-          <ul className="bg-panel/85 border-green-dim/60 shadow-pixel flex items-center gap-1 border px-1.5 py-1 xl:gap-1.5 xl:px-2">
+        <nav aria-label="Main" className="hidden min-w-0 lg:block">
+          <ul className="bg-panel/90 border-green-dim/60 shadow-pixel flex items-center gap-0.5 border px-1 py-1 xl:gap-1 xl:px-1.5">
             {sectionNav.map((item) => {
               const isProjects = item.id === "projects";
               const linkClass =
-                "group relative flex min-h-9 items-center gap-1.5 border border-transparent px-2.5 py-1.5 font-mono text-xs whitespace-nowrap text-muted transition-all duration-(--dur-fast) hover:-translate-y-0.5 hover:border-green/60 hover:bg-green/10 hover:text-white motion-reduce:hover:translate-y-0 aria-[current=true]:border-amber aria-[current=true]:bg-amber/15 aria-[current=true]:text-amber aria-[current=true]:shadow-[0_0_12px_rgba(251,191,36,0.22)] aria-[current=page]:border-amber aria-[current=page]:bg-amber/15 aria-[current=page]:text-amber xl:px-3";
+                "group relative flex min-h-9 items-center border border-transparent px-1.5 py-1 font-mono text-[11px] whitespace-nowrap text-muted hover:-translate-y-0.5 hover:border-green/60 hover:bg-green/10 hover:text-white motion-reduce:hover:translate-y-0 aria-[current=true]:border-amber aria-[current=true]:bg-amber/15 aria-[current=true]:text-amber aria-[current=true]:shadow-[0_0_10px_rgba(251,191,36,0.22)] aria-[current=page]:border-amber aria-[current=page]:bg-amber/15 aria-[current=page]:text-amber xl:px-2 xl:text-xs";
               const labelNode = item.label.startsWith("./") ? (
-                <span className="inline-flex items-center gap-1">
-                  <span
-                    aria-hidden="true"
-                    className="bg-green-dim/50 group-hover:bg-green group-aria-[current=true]:bg-amber group-aria-[current=page]:bg-amber inline-block size-1.5 transition-colors duration-(--dur-fast)"
-                  />
+                <>
                   <span
                     aria-hidden={isProjects ? undefined : true}
                     className={
                       isProjects
-                        ? "text-green-dim/70 group-hover:text-green group-aria-[current=true]:text-amber/80 group-aria-[current=page]:text-amber/80 sr-only xl:not-sr-only"
-                        : "text-green-dim/70 group-hover:text-green group-aria-[current=true]:text-amber/80 group-aria-[current=page]:text-amber/80 hidden xl:inline"
+                        ? "text-green-dim/75 group-hover:text-green group-aria-[current=true]:text-amber/80 group-aria-[current=page]:text-amber/80 sr-only xl:not-sr-only"
+                        : "text-green-dim/75 group-hover:text-green group-aria-[current=true]:text-amber/80 group-aria-[current=page]:text-amber/80 hidden xl:inline"
                     }
                   >
                     ./
                   </span>
-                  <span>{item.label.slice(2)}</span>
-                </span>
+                  {item.label.slice(2)}
+                </>
               ) : (
                 item.label
               );
@@ -82,7 +78,7 @@ async function Nav() {
           </ul>
         </nav>
 
-        <div className="flex shrink-0 items-center gap-3">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <Button asChild size="compact">
             <Link href={navCta.href} prefetch={false}>
               {navCta.label}
