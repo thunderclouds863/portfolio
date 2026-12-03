@@ -76,41 +76,41 @@
   <text x="734" y="364" fill="#e2e8f0" font-family="Consolas, monospace" font-size="11">UK name (3 depots)</text>
 
   <!-- Crow's Foot Relationships -->
-  <!-- USER ||--o| SUPPLIER -->
+  <!-- USER 1 to 0..1 SUPPLIER -->
   <line x1="190" y1="110" x2="245" y2="110" stroke="#38bdf8" stroke-width="1.6"/>
   <line x1="198" y1="103" x2="198" y2="117" stroke="#38bdf8" stroke-width="1.6"/>
   <line x1="204" y1="103" x2="204" y2="117" stroke="#38bdf8" stroke-width="1.6"/>
   <circle cx="231" cy="110" r="4" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
   <line x1="239" y1="103" x2="239" y2="117" stroke="#38bdf8" stroke-width="1.6"/>
 
-  <!-- USER ||--o| BUYER -->
+  <!-- USER 1 to 0..1 BUYER -->
   <polyline points="190,170 218,170 218,220 245,220" fill="none" stroke="#38bdf8" stroke-width="1.6"/>
   <line x1="198" y1="163" x2="198" y2="177" stroke="#38bdf8" stroke-width="1.6"/>
   <circle cx="231" cy="220" r="4" fill="#0b1120" stroke="#38bdf8" stroke-width="1.6"/>
   <line x1="239" y1="213" x2="239" y2="227" stroke="#38bdf8" stroke-width="1.6"/>
 
-  <!-- SUPPLIER ||--o< ORDER -->
+  <!-- SUPPLIER 1 to 0..N ORDER -->
   <polyline points="400,110 434,110 434,164 468,164" fill="none" stroke="#94a3b8" stroke-width="1.6"/>
   <line x1="408" y1="103" x2="408" y2="117" stroke="#94a3b8" stroke-width="1.6"/>
   <circle cx="452" cy="164" r="3.5" fill="#0b1120" stroke="#94a3b8" stroke-width="1.5"/>
   <line x1="456" y1="164" x2="468" y2="157" stroke="#94a3b8" stroke-width="1.6"/>
   <line x1="456" y1="164" x2="468" y2="171" stroke="#94a3b8" stroke-width="1.6"/>
 
-  <!-- BUYER ||--o< ORDER -->
+  <!-- BUYER 1 to 0..N ORDER -->
   <polyline points="400,220 434,220 434,198 468,198" fill="none" stroke="#94a3b8" stroke-width="1.6"/>
   <line x1="408" y1="213" x2="408" y2="227" stroke="#94a3b8" stroke-width="1.6"/>
   <circle cx="452" cy="198" r="3.5" fill="#0b1120" stroke="#94a3b8" stroke-width="1.5"/>
   <line x1="456" y1="198" x2="468" y2="191" stroke="#94a3b8" stroke-width="1.6"/>
   <line x1="456" y1="198" x2="468" y2="205" stroke="#94a3b8" stroke-width="1.6"/>
 
-  <!-- PRODUCT ||--o< ORDER -->
+  <!-- PRODUCT 1 to 0..N ORDER -->
   <polyline points="400,335 434,335 434,232 468,232" fill="none" stroke="#94a3b8" stroke-width="1.6"/>
   <line x1="408" y1="328" x2="408" y2="342" stroke="#94a3b8" stroke-width="1.6"/>
   <circle cx="452" cy="232" r="3.5" fill="#0b1120" stroke="#94a3b8" stroke-width="1.5"/>
   <line x1="456" y1="232" x2="468" y2="225" stroke="#94a3b8" stroke-width="1.6"/>
   <line x1="456" y1="232" x2="468" y2="239" stroke="#94a3b8" stroke-width="1.6"/>
 
-  <!-- ORDER ||--o< DELIVERY -->
+  <!-- ORDER 1 to 0..N DELIVERY -->
   <line x1="656" y1="130" x2="724" y2="130" stroke="#fbbf24" stroke-width="1.6"/>
   <line x1="664" y1="123" x2="664" y2="137" stroke="#fbbf24" stroke-width="1.6"/>
   <line x1="670" y1="123" x2="670" y2="137" stroke="#fbbf24" stroke-width="1.6"/>
@@ -118,14 +118,14 @@
   <line x1="712" y1="130" x2="724" y2="123" stroke="#fbbf24" stroke-width="1.6"/>
   <line x1="712" y1="130" x2="724" y2="137" stroke="#fbbf24" stroke-width="1.6"/>
 
-  <!-- SEASON ||--o< ORDER -->
+  <!-- SEASON 1 to 0..N ORDER -->
   <line x1="656" y1="230" x2="724" y2="230" stroke="#94a3b8" stroke-width="1.6"/>
   <line x1="716" y1="223" x2="716" y2="237" stroke="#94a3b8" stroke-width="1.6"/>
   <circle cx="672" cy="230" r="3.5" fill="#0b1120" stroke="#94a3b8" stroke-width="1.5"/>
   <line x1="668" y1="230" x2="656" y2="223" stroke="#94a3b8" stroke-width="1.6"/>
   <line x1="668" y1="230" x2="656" y2="237" stroke="#94a3b8" stroke-width="1.6"/>
 
-  <!-- DROP ||--o< ORDER -->
+  <!-- DROP 1 to 0..N ORDER -->
   <polyline points="724,340 690,340 690,265 656,265" fill="none" stroke="#94a3b8" stroke-width="1.6"/>
   <line x1="716" y1="333" x2="716" y2="347" stroke="#94a3b8" stroke-width="1.6"/>
   <circle cx="672" cy="265" r="3.5" fill="#0b1120" stroke="#94a3b8" stroke-width="1.5"/>
