@@ -113,7 +113,7 @@ test.describe("case-study layout (1280px)", () => {
       "href",
       "/projects/hospital-erp-prototype",
     );
-    await page.goto("/projects/fptk-sourcing-database");
+    await page.goto("/projects/inventory-system-django");
     await expect(more.locator('a[rel="prev"]')).toHaveCount(0);
   });
 

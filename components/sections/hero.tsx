@@ -12,25 +12,15 @@ import { TerminalSequence, type TerminalStep } from "@/components/motion/termina
 import { HeroVisual } from "./hero-visual";
 
 const HERO_TERMINAL_STEPS: readonly TerminalStep[] = [
+  { command: "> diagnose --operation=as-is", output: "Mapping real business bottlenecks..." },
   {
-    command: "> diagnose --operation=as-is",
-    output: "Pinpointing real business bottlenecks (IE)...",
+    command: "> architect --brd --uml --erd",
+    output: "Defining business rules, RBAC & data model...",
   },
-  { command: "> architect --brd --erd --dfd", output: "Defining rules, RBAC, data model & NFR..." },
-  {
-    command: "> build --system=end-to-end",
-    output: "Shipping working tools users actually adopt...",
-  },
-  { command: "> validate --qa --jmeter", output: "Load-tested: -97.3% latency | +470% TPS!" },
-  { command: "> deliver --impact", output: "~95% faster ops | 17+ verified systems ✓" },
+  { command: "> build --system=end-to-end", output: "Shipping working tools teams adopt..." },
+  { command: "> validate --uat --jmeter", output: "Verifying quality & load performance..." },
+  { command: "> deliver --impact", output: "Operational improvement proven in production." },
 ];
-
-const HERO_EVIDENCE = [
-  { metric: "~95%", label: "Faster HR Ops (4h → 5m)" },
-  { metric: "1,000+/mo", label: "QA Reviews Automated" },
-  { metric: "+470%", label: "System TPS Tuned" },
-  { metric: "17+", label: "Working Systems Built" },
-] as const;
 
 type HeroProps = { profile: ProfileView | null; settings: SettingsView | null };
 
@@ -57,21 +47,6 @@ function Hero({ profile, settings }: HeroProps) {
           <p className="max-w-[60ch] text-lg">
             <Val value={profile?.subheadline} what="sub-headline (IN-01)" />
           </p>
-
-          <dl
-            aria-label="Verified evidence highlights"
-            className="grid grid-cols-2 gap-3 pt-1 sm:grid-cols-4"
-          >
-            {HERO_EVIDENCE.map((item) => (
-              <div
-                key={item.label}
-                className="bg-panel border-green-dim flex flex-col gap-0.5 border px-3 py-2.5"
-              >
-                <dt className="text-h3 text-green font-bold">{item.metric}</dt>
-                <dd className="text-meta text-muted text-[11px] leading-tight">{item.label}</dd>
-              </div>
-            ))}
-          </dl>
 
           {showChip ? (
             <StatusChip className="self-start">

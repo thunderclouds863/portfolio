@@ -79,7 +79,7 @@ export const TAXONOMY_CATEGORIES: readonly {
   {
     key: "analysis_process",
     label: "Business Analysis & Process Improvement",
-    description: "Requirements, process mapping, modeling, root-cause analysis, and testing",
+    description: "Requirements, process mapping, UML/ERD modeling, and root-cause analysis",
   },
   {
     key: "languages_frameworks",
@@ -98,12 +98,12 @@ export const TAXONOMY_CATEGORIES: readonly {
   },
   {
     key: "testing_performance",
-    label: "Testing & Performance",
-    description: "Load, stress, and soak verification for web backends",
+    label: "QA, Performance Testing & Delivery",
+    description: "Functional UAT, black-box testing, load/performance tuning, Docker, and CI/CD",
   },
   {
     key: "platforms_iot_simulation",
-    label: "Platforms, IoT & Simulation",
+    label: "Enterprise Platforms, IoT & Simulation",
     description: "ERP, HRIS, workflow automation, industrial simulation, and IoT hardware",
   },
 ];
@@ -183,8 +183,8 @@ const CANONICAL_RULES: readonly CanonicalRule[] = [
   {
     id: "uat",
     name: "User Acceptance Testing (UAT)",
-    kind: "methodology",
-    category: "analysis_process",
+    kind: "testing",
+    category: "testing_performance",
     icon: "uat",
     defaultLevel: "daily",
     matchSlugs: ["uat"],
@@ -228,8 +228,8 @@ const CANONICAL_RULES: readonly CanonicalRule[] = [
   {
     id: "black-box-testing",
     name: "Black-Box Testing",
-    kind: "methodology",
-    category: "analysis_process",
+    kind: "testing",
+    category: "testing_performance",
     icon: "uat",
     defaultLevel: "project",
     matchSlugs: ["black-box-testing"],
@@ -412,7 +412,17 @@ const CANONICAL_RULES: readonly CanonicalRule[] = [
     matchStackTokens: ["cloudflare r2"],
   },
 
-  // Testing & Performance
+  // QA, Performance Testing & Delivery
+  {
+    id: "apache-jmeter",
+    name: "Apache JMeter (Load & Correlation Testing)",
+    kind: "testing",
+    category: "testing_performance",
+    icon: "k6",
+    defaultLevel: "project",
+    matchSlugs: ["apache-jmeter"],
+    matchStackTokens: ["apache jmeter"],
+  },
   {
     id: "k6",
     name: "k6 (Load & Soak Testing)",
@@ -421,6 +431,34 @@ const CANONICAL_RULES: readonly CanonicalRule[] = [
     icon: "k6",
     defaultLevel: "project",
     matchStackTokens: ["k6"],
+  },
+  {
+    id: "performance-testing",
+    name: "Performance Testing & Bottleneck Analysis",
+    kind: "testing",
+    category: "testing_performance",
+    icon: "analytics",
+    defaultLevel: "project",
+    matchSlugs: ["performance-testing"],
+  },
+  {
+    id: "docker-cicd",
+    name: "Docker & GitHub Actions CI/CD",
+    kind: "platform",
+    category: "testing_performance",
+    icon: "workflow",
+    defaultLevel: "project",
+    matchSlugs: ["docker-cicd"],
+    matchStackTokens: ["docker", "github actions ci/cd"],
+  },
+  {
+    id: "jira-scrum",
+    name: "Jira / ALM Defect Management & Scrum",
+    kind: "methodology",
+    category: "analysis_process",
+    icon: "requirements",
+    defaultLevel: "daily",
+    matchSlugs: ["jira-scrum"],
   },
 
   // Platforms, IoT & Simulation
