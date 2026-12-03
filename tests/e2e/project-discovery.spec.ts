@@ -15,7 +15,7 @@ test.describe("Featured Project Discovery System", () => {
 
     await firstLink.scrollIntoViewIfNeeded();
     await Promise.all([page.waitForURL(new RegExp(`${href}$`)), firstLink.click()]);
-    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.locator("article h1")).toBeVisible();
   });
 
   test("no false NEW badges or nav indicators appear when no project has a recent publishedAt", async ({
