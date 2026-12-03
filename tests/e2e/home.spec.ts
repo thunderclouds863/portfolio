@@ -6,11 +6,9 @@ import { expect, test, type Page } from "@playwright/test";
 // conditional section (FR-TST-01: shown only when something is published).
 
 const SECTIONS = [
+  { id: "projects", label: "./projects" },
   { id: "about", label: "./about" },
   { id: "capabilities", label: "./capabilities" },
-  { id: "experience", label: "./experience" },
-  { id: "education", label: "./education" },
-  { id: "projects", label: "./projects" },
   { id: "approach", label: "./approach" },
   { id: "stack", label: "./stack" },
   { id: "contact", label: "./contact" },
@@ -30,10 +28,9 @@ test.describe("home sections (1280px)", () => {
     await page.goto("/");
     await expect(page.locator("h1")).toHaveCount(1);
     const ids = await page.locator("main > section[id]").evaluateAll((els) => els.map((e) => e.id));
-    // PRD order; Testimonials, when present, sits right after Projects.
     const expected = SECTIONS.map((s) => s.id);
     if (ids.includes("testimonials"))
-      expected.splice(expected.indexOf("projects") + 1, 0, "testimonials");
+      expected.splice(expected.indexOf("stack") + 1, 0, "testimonials");
     expect(ids).toEqual(["top", ...expected]);
     // Section numbers follow the rendered order (01 // …), with no gaps.
     for (const [i, id] of expected.entries()) {
@@ -69,11 +66,11 @@ test.describe("home sections (1280px)", () => {
     await expect(nav.locator('[aria-current="true"]')).toHaveCount(0);
     await page.evaluate(() => {
       // Put the middle of the section on the viewport centre line (sections can be short).
-      const el = document.getElementById("experience")!;
+      const el = document.getElementById("capabilities")!;
       const top = el.offsetTop + el.offsetHeight / 2 - window.innerHeight / 2;
       window.scrollTo({ top, behavior: "instant" });
     });
-    await expect(nav.getByRole("link", { name: "./experience" })).toHaveAttribute(
+    await expect(nav.getByRole("link", { name: "./capabilities" })).toHaveAttribute(
       "aria-current",
       "true",
     );
@@ -94,27 +91,8 @@ test.describe("home sections (1280px)", () => {
     await expect(visual).toContainText("| INPUT |--->| PROCESS |--->| OUTPUT |");
   });
 
-  // Decision 0002 #6/#7 + Phase 9 Workstream B: education integrates awards inside its school entry.
-  test("education integrates high-school awards inside the school entry, not a detached timeline or box", async ({
-    page,
-  }) => {
+  test("hero shows availability status and links to /cv for full timeline", async ({ page }) => {
     await page.goto("/");
-    const education = page.locator("#education");
-    const schools = education.locator("[data-education-list] > li");
-    await expect(schools).toHaveCount(2);
-    await expect(schools.first()).toContainText("Universitas Diponegoro");
-    await expect(schools.first()).toContainText("Industrial Engineering");
-    await expect(schools.last()).toContainText("SMA Negeri 2 Purworejo");
-    await expect(schools.last()).toContainText("Mathematics and Natural Sciences (MIPA)");
-    await expect(schools.last()).toContainText("2018 – 2021");
-    const awards = schools.last().locator("[data-education-awards]");
-    await expect(awards).toContainText("Competitions & awards");
-    await expect(awards.locator("li")).toHaveCount(3);
-    await expect(
-      education.getByRole("complementary", { name: "Competitions & awards" }),
-    ).toHaveCount(0);
-    // The degree is no longer a timeline entry (the DSS Lab roles still name the university).
-    await expect(page.locator("#experience")).not.toContainText("S.T. Industrial Engineering");
     await expect(page.locator("#top")).toContainText("Open to Opportunities & Collaboration");
     await expect(page.locator("#top")).toContainText(
       "Open to full-time employment, freelance opportunities, and project collaborations",
