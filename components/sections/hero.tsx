@@ -13,10 +13,19 @@ import { HeroVisual } from "./hero-visual";
 
 const HERO_TERMINAL_STEPS: readonly TerminalStep[] = [
   { command: "> analyze --brd --erd --dfd", output: "Mapping 3-branch process, RBAC & NFR SLA..." },
-  { command: "> build --stack=django,docker", output: "Shipping full-stack inventory & ERP systems..." },
+  {
+    command: "> build --stack=django,docker",
+    output: "Shipping full-stack inventory & ERP systems...",
+  },
   { command: "> jmeter -n -t loadtest.jmx", output: "15 VUs | CSRF correlation | 1,508 orders..." },
-  { command: "> tune --query --pagination", output: "Latency -97.3% (4,353ms -> 119ms) | +470% TPS!" },
-  { command: "> verify --ci-cd --signoff", output: "17/17 unit tests PASS | Published Undip Journal ✓" },
+  {
+    command: "> tune --query --pagination",
+    output: "Latency -97.3% (4,353ms -> 119ms) | +470% TPS!",
+  },
+  {
+    command: "> verify --ci-cd --signoff",
+    output: "17/17 unit tests PASS | Published Undip Journal ✓",
+  },
 ];
 
 const HERO_EVIDENCE = [
@@ -115,11 +124,17 @@ function Hero({ profile, settings }: HeroProps) {
 
           <div className="mt-2 flex flex-wrap items-center gap-4">
             <Button asChild>
-              <a href="#projects">[ Explore Case Studies ]</a>
+              <a href="#projects">[ View projects ]</a>
             </Button>
-            <Button asChild variant="secondary">
-              <a href="/cv">[ Full CV &amp; Timeline ]</a>
-            </Button>
+            {profile?.cvPdf ? (
+              <Button asChild variant="secondary">
+                <a href={profile.cvPdf} download="desi-armanda-sari-cv.pdf">
+                  [ Download CV ]
+                </a>
+              </Button>
+            ) : (
+              <Missing what="CV PDF for the Download CV button (IN-11)" />
+            )}
           </div>
         </div>
 
