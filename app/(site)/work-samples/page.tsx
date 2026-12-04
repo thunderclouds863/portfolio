@@ -114,8 +114,26 @@ function Sample({ sample, projectTitle }: { sample: WorkSampleView; projectTitle
             <div className="flex flex-col gap-6">{diagram()}</div>
             {sample.tables.length > 0 ? (
               <details className="group flex flex-col gap-4">
-                <summary className="text-meta text-green hover:text-amber cursor-pointer text-xs">
-                  [ view source table ]
+                <summary className="border-green/60 bg-green/10 text-meta text-green hover:border-amber hover:bg-amber/15 hover:text-amber group-open:border-amber group-open:bg-amber/15 group-open:text-amber inline-flex cursor-pointer list-none items-center gap-2.5 self-start border px-3.5 py-2 text-xs select-none [&::-webkit-details-marker]:hidden">
+                  <span aria-hidden="true" className="relative flex size-2 shrink-0">
+                    <span className="bg-amber absolute inline-flex h-full w-full animate-ping opacity-75 group-open:hidden motion-reduce:animate-none" />
+                    <span className="bg-amber relative inline-flex size-2" />
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="inline-block transition-transform duration-150 group-open:rotate-90"
+                  >
+                    ▸
+                  </span>
+                  <span className="font-semibold group-open:hidden">
+                    [ View source table · click to expand ]
+                  </span>
+                  <span className="hidden font-semibold group-open:inline">
+                    [ Hide source table ]
+                  </span>
+                  <span className="border-green-dim/60 bg-bg/70 text-muted border px-1.5 py-0.5 text-[10px]">
+                    {sample.tables.length} {sample.tables.length === 1 ? "table" : "tables"}
+                  </span>
                 </summary>
                 <div className="mt-4 flex flex-col gap-6">
                   {sample.tables.map((table, i) => (

@@ -68,7 +68,10 @@ test.describe("desktop (1280px)", () => {
       await hasVisibleFocusRing(page);
     }
     await page.keyboard.press("Tab");
-    await expect(page.getByRole("banner").getByRole("link", { name: "[ CV ]" })).toBeFocused();
+    await expect(
+      page.getByRole("banner").getByRole("button", { name: /Toggle color theme/i }),
+    ).toBeFocused();
+    await hasVisibleFocusRing(page);
   });
 
   test("nav is sticky, 64px tall and the mobile toggle is hidden", async ({ page }) => {
