@@ -240,10 +240,10 @@ test.describe("Phase 1 — navigation consistency & cross-route routing (1280px)
     const stickyH = await headerHeight(page);
     await page
       .locator("#projects")
-      .getByRole("link", { name: "Overtime Management System" })
+      .getByRole("link", { name: "Inventory System (Django)" })
       .first()
       .click();
-    await expect(page).toHaveURL(/\/projects\/overtime-management-system$/);
+    await expect(page).toHaveURL(/\/projects\/inventory-system-django$/);
     const nav = page.getByRole("navigation", { name: "Main" });
     await nav.getByRole("link", { name: "./about" }).click();
     await expect(page).toHaveURL(/\/#about$/);
@@ -263,10 +263,10 @@ test.describe("Phase 1 — navigation consistency & cross-route routing (1280px)
     const mobileStickyH = await headerHeight(page);
     await page
       .locator("#projects")
-      .getByRole("link", { name: "Overtime Management System" })
+      .getByRole("link", { name: "Inventory System (Django)" })
       .first()
       .click();
-    await expect(page).toHaveURL(/\/projects\/overtime-management-system$/);
+    await expect(page).toHaveURL(/\/projects\/inventory-system-django$/);
 
     await page.getByRole("button", { name: "Open menu" }).click();
     await page

@@ -1,12 +1,14 @@
 import Markdoc, { type Node } from "@markdoc/markdoc";
+import dynamic from "next/dynamic";
 import React, { type ReactNode } from "react";
 
 import { Missing } from "@/components/content/missing";
 import { markdocConfig, validateMarkdoc } from "@/lib/markdoc";
 import { cn } from "@/lib/utils";
 
-import { ArtifactModal } from "./artifact-modal";
 import { ZoomableFigure } from "./zoomable-figure";
+
+const ArtifactModal = dynamic(() => import("./artifact-modal").then((m) => m.ArtifactModal));
 
 // React components for the whitelisted Markdoc tags (PRD 18.3).
 // Body typography (p, lists, links) is styled by the .case-body rules in globals.css.
