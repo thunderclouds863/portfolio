@@ -9,20 +9,31 @@ import type { ProjectView } from "@/lib/views";
 
 import { Section } from "./section";
 
-// FR-PRJ-01: featured case studies with Odoo ERP & Published Study badges + link to /projects.
+// FR-PRJ-01: featured case studies with pinned complete end-to-end study on top + Odoo ERP badge.
+const HOMEPAGE_PIN_ORDER: Record<string, number> = {
+  "inventory-system-django": 0,
+  "hospital-erp-prototype": 1,
+};
+
 function Projects({ projects, number }: { projects: ProjectView[]; number: string }) {
+  const orderedProjects = [...projects].sort((a, b) => {
+    const pinA = HOMEPAGE_PIN_ORDER[a.slug] ?? 99;
+    const pinB = HOMEPAGE_PIN_ORDER[b.slug] ?? 99;
+    return pinA - pinB;
+  });
+
   return (
     <Section id="projects" number={number} title="Featured Case Studies">
-      {projects.length === 0 ? (
+      {orderedProjects.length === 0 ? (
         <Missing what="three featured projects (IN-05)" />
       ) : (
         <Reveal as="ul" stagger className="flex flex-col gap-10 md:gap-14">
-          {projects.map((project, index) => {
+          {orderedProjects.map((project, index) => {
             const badge =
-              project.slug === "hospital-erp-prototype"
-                ? "★ FEATURED ODOO 18 ERP PROTOTYPE · Procurement, Inventory, Pharmacy & Custom Finance Modules"
-                : project.slug === "inventory-system-django"
-                  ? "★ PUBLISHED CASE STUDY · E-Journal Undip (Jun 2025) + UML 2.5 & Crow's Foot ERD"
+              project.slug === "inventory-system-django"
+                ? "★ PINNED COMPLETE CASE STUDY · E-Journal Undip (Jun 2025) + UML 2.5 & Crow's Foot ERD"
+                : project.slug === "hospital-erp-prototype"
+                  ? "★ FEATURED ODOO ERP PROTOTYPE · Procurement, Inventory, Pharmacy & Custom Finance Modules"
                   : null;
             return (
               <li key={project.slug} className={cn("md:w-[92%]", index % 2 === 1 && "md:ml-auto")}>
