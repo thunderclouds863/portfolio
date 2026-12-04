@@ -12,6 +12,21 @@ type ApproachStoryProps = {
 
 type RevealState = "idle" | "pending" | "revealed" | "reduced";
 
+const STAGE_CHECKPOINTS: Record<ApproachVisualKind, string> = {
+  understand:
+    "Stakeholders agree on the exact problem, target KPI, and what stays out of scope before any design begins.",
+  "map-as-is":
+    "Every actor, handoff delay, manual spreadsheet, and silent exception is visible on one shared map.",
+  analyze:
+    "Root causes are ranked by operational impact and hidden data-integrity risks are documented upfront.",
+  "design-to-be":
+    "Data model, approval routing, RBAC rules, and negative/boundary states are signed off with zero guesswork.",
+  build:
+    "Working modules run end-to-end with realistic seeded data, passing unit and smoke checks each iteration.",
+  verify:
+    "UAT scripts pass, before-and-after metrics are verified honestly, and clear handover docs are delivered.",
+};
+
 /**
  * Interactive CMS-driven visual storytelling experience (Phase 6 / 7C / 9 / 10).
  * Renders a connected horizontal process path on desktop (lg+) with:
@@ -226,34 +241,32 @@ function ApproachStory({ stages }: ApproachStoryProps) {
             <p className="max-w-[62ch] text-base leading-relaxed">{active.description}</p>
           ) : null}
 
+          <div className="bg-bg border-amber border-l-3 px-3.5 py-2.5 text-sm">
+            <p className="text-meta text-amber mb-0.5 text-[11px] font-semibold tracking-wider uppercase">
+              Exit Checkpoint
+            </p>
+            <p className="text-muted text-xs leading-relaxed">
+              {STAGE_CHECKPOINTS[active.visualKind]}
+            </p>
+          </div>
+
           {active.samples.length > 0 ? (
             <div
               data-approach-samples=""
-              className="border-green-dim/50 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-dashed pt-4 text-xs"
+              className="border-green-dim/50 flex flex-wrap items-center gap-2.5 border-t border-dashed pt-4 text-xs"
             >
-              <span className="text-meta text-green-dim">Artifact:</span>
+              <span className="text-meta text-green-dim">Real artifact:</span>
               {active.samples.map((w) => (
                 <Link
                   key={w.slug}
                   href={`/work-samples#${w.slug}`}
-                  className="text-meta text-amber hover:text-yellow underline underline-offset-4 transition-colors duration-(--dur-fast)"
+                  className="border-green/60 bg-green/10 text-meta text-green hover:border-amber hover:bg-amber/15 hover:text-amber inline-flex items-center gap-2 border px-2.5 py-1 text-xs font-semibold transition-colors duration-(--dur-fast)"
                 >
-                  {`[ ${w.title} ]`}
-                </Link>
-              ))}
-            </div>
-          ) : null}
-
-          {active.projects.length > 0 ? (
-            <div className="border-green-dim/50 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-dashed pt-4 text-xs">
-              <span className="text-meta text-green-dim">Applied in:</span>
-              {active.projects.map((p) => (
-                <Link
-                  key={p.slug}
-                  href={`/projects/${p.slug}`}
-                  className="text-meta text-green hover:text-amber underline underline-offset-4 transition-colors duration-(--dur-fast)"
-                >
-                  {p.title}
+                  <span aria-hidden="true" className="relative flex size-2 shrink-0">
+                    <span className="bg-amber absolute inline-flex h-full w-full animate-ping opacity-75 motion-reduce:animate-none" />
+                    <span className="bg-amber relative inline-flex size-2" />
+                  </span>
+                  <span>{`[ ${w.title} ↗ ]`}</span>
                 </Link>
               ))}
             </div>
@@ -282,8 +295,11 @@ function ApproachStory({ stages }: ApproachStoryProps) {
         {/* Central system diagram adapting meaningfully to the active CMS stage */}
         <figure className="bg-bg border-green-dim/70 flex flex-col gap-3 border-2 p-4 lg:col-span-5">
           <div className="border-green-dim/50 text-meta text-green-dim flex items-center justify-between border-b border-dashed pb-2 text-[10px]">
-            <span>system-view.svg</span>
-            <span className="text-amber">STAGE_{active.number}</span>
+            <span className="inline-flex items-center gap-1.5">
+              <span aria-hidden="true" className="bg-green inline-block size-1.5 animate-pulse" />
+              <span>{`live-flow-${active.visualKind}.svg`}</span>
+            </span>
+            <span className="text-amber">{`LIVE · STAGE_${active.number}`}</span>
           </div>
           <div key={`svg-${active.id}`} className="animate-rise-in motion-reduce:animate-none">
             <StageDiagram visualKind={active.visualKind} title={active.title} />
