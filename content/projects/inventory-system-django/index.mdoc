@@ -51,111 +51,143 @@ demoUrl: https://inventory-demo-woad.vercel.app
 repoUrl: https://github.com/thunderclouds863/Sistem-Informasi-Manajemen-Inventory
 gallery: []
 ---
-This case study is structured across three perspectives (**System Analyst**, **Developer**, and **QA Engineer**) so you can follow the complete decision chain from operational diagnosis to working code and verified performance. Whenever you want to inspect the underlying documentation in full detail, click any artifact card below to open the full document reader without losing your place in the story.
+This case study walks through all **9 operational modules and 38 endpoints** of the system across three perspectives (**System Analyst**, **Developer**, and **QA Engineer**). The main page gives you the complete decision-making story; whenever you want to inspect the full specification, click any artifact card to open the full document reader in a modal without losing your place.
 
 {% Callout tone="note" %}
 **Scope, Timeline & Model Reconciliation:**
 - **Phase 1 (Jan-Feb 2024 internship, published in E-Journal Undip Jun 2025):** Covered the 3-branch faucet-manufacturing operational analysis (modeled with **4 operational actors**: Purchasing, Warehouse, Administration, and Sales & Marketing, across **9 use cases** in `/work-samples`), PIECES gap analysis, RAD Django prototype, and black-box testing (16/16 scenarios passed).
-- **Prototype Implementation & Phase 2 (2026 personal lab extension):** The Django prototype adapted a reusable inventory template whose authentication layer consolidates internal operational staff under **Admin** alongside external **Supplier** and **Buyer** accounts (3 login roles), and reuses generic catalog-grouping tables (`Season` and `Drop`) to categorize product batches. Part 2 optimization and Part 3 load testing were added in 2026 as a personal technical lab on this prototype.
+- **Prototype Implementation & Phase 2 (2026 personal lab extension):** The Django prototype adapted a reusable inventory template whose authentication layer consolidates internal operational staff under **Admin** alongside external **Supplier** and **Buyer** accounts (3 login roles), and reuses catalog-grouping tables (`Season` and `Drop`) to categorize production quarters and warehouse/batch drops. Part 2 query optimization, 17 automated unit tests, and Part 3 load testing were added in 2026 as a personal engineering lab on this prototype.
 {% /Callout %}
 
-## 1. System Analyst Perspective: From 3-Branch Bottlenecks to Formal Specification
+## 1. System Analyst Perspective: Operational Diagnosis, Trade-Offs & Full 9-Module Spec
 
-PT Tarindo manufactures brass and PVC faucets (AMICO brand) across three warehouse stages: **Raw Material**, **Work-in-Progress (WIP)**, and **Finished Goods**. Before this project, each branch tracked stock locally in spreadsheets and paper slips. That created three compounding operational failures: physical stock drifted out of sync with administrative records, purchasing decisions lagged behind real consumption, and management had no single view of cross-branch order fulfillment.
+### As-Is Factory Floor Breakdown (Why Spreadsheets Failed)
 
-As the System Analyst, my first job was not writing code. It was separating symptoms from root causes using **PIECES analysis**, defining clear scope boundaries so the prototype would stay deliverable within a two-month internship, and turning operational rules into unambiguous specifications (BRD, PRD/FSD, RBAC, and RTM) that a developer and QA engineer could execute without guessing.
+PT Tarindo manufactures brass and PVC faucets (AMICO brand) across three warehouse stages: **Raw Material** (brass rods, PVC resin, O-rings), **Work-in-Progress (WIP)** (castings and semi-assembled bodies), and **Finished Goods** (boxed faucets ready for distribution). In the As-Is operation, each stage maintained its own local spreadsheet and paper transfer slips:
 
-{% ArtifactModal title="Full Business Requirements Document (BRD)" summary="Why the project exists, PIECES diagnosis of the 3 warehouses, KPI targets, in/out scope boundaries, stakeholder RACI, and numbered business requirements (BR-01 to BR-06)." perspective="sa" phase="Phase 1 · Jan-Feb 2024" ctaLabel="Read full BRD" %}
-**Document ID:** `BRD-TARINDO-INV-01` | **Status:** Approved Academic & Prototype Baseline | **Author:** Desi Armanda Sari
+1. **Broken Handoff 1 (Warehouse -> Purchasing):** When raw material ran low, warehouse staff manually tallied stock and informed purchasing late, causing reactive rush orders or production stalls.
+2. **Broken Handoff 2 (Production -> Administration):** Completed orders moved to finished goods faster than administrative spreadsheets were updated, creating recurring discrepancies between physical shelves and book stock.
+3. **Broken Handoff 3 (Administration -> Partners):** Suppliers and buyers had zero self-service visibility into order status or delivery courier assignments, forcing constant phone/WhatsApp follow-ups.
 
-**1. Business Context & As-Is Pain Points (PIECES Diagnosis)**
-- **Performance:** Cross-branch stock reconciliation required manual sheet consolidation before purchasing could verify reorder needs.
-- **Information & Data:** Stock figures differed between physical warehouse counts and administrative spreadsheets due to delayed handoffs and duplicate entry.
-- **Economics:** Late visibility triggered reactive rush purchases and occasional overstocking of slow-moving fittings.
-- **Control & Security:** Shared local files lacked role-based access control, approval trails, and isolation between internal staff and external partners.
-- **Efficiency:** Staff re-keyed identical item and order data across receiving, production WIP, and delivery logs.
-- **Service:** Sales and administration could not answer branch stock availability inquiries in real time.
+### Key System Analyst Design Decisions & Trade-Offs
 
-**2. Business Objectives & Success KPIs**
-- Centralize Raw Material, WIP, and Finished Goods order/delivery tracking into one relational web database.
-- Enforce role-scoped access so internal operations govern master data while external suppliers/buyers only see their own orders.
-- Eliminate unbounded list queries under 1,500+ historical order records (target `/SI/order-list/` p95 `<= 500 ms`, `<= 1%` error rate in Phase 2 lab).
+Before writing code, every architectural shortcut and constraint was evaluated explicitly:
+
+| Design Question | Decision Taken | Trade-Off & Production Migration Path |
+| --- | --- | --- |
+| **Methodology:** Waterfall vs RAD? | **Rapid Application Development (RAD)** | A 2-month internship leaves no time for 6-month specs before user feedback. RAD let staff test screens early and validate 16 black-box flows. |
+| **Role Granularity:** 4 operational roles vs 3 login roles? | Consolidated internal staff into `is_admin` + external `is_supplier` / `is_buyer` | Accelerated prototype delivery while keeping strict internal vs external isolation. Production rollout splits `is_admin` back into Purchasing, Warehouse, Admin, and Sales groups. |
+| **Partner Onboarding:** Open signup vs Approval Gate? | **Self-registration with `is_active = False` until Admin approves** | Prevents unauthorized partners from entering the system while reducing manual Admin data entry for partner registration. |
+| **Atomic Partner Account Creation:** Separate User & Supplier forms vs Atomic? | **Single atomic form** creating/updating/deleting `User` + `Supplier`/`Buyer` together | Eliminates orphaned `User` records when passwords mismatch or a partner is deleted (verified in automated tests). |
+| **Delete Safety:** GET links vs POST-only deletes? | **POST-only delete endpoints** (GET returns HTTP `405 Method Not Allowed`) | Prevents accidental deletion from browser prefetchers, crawlers, or CSRF-less links. |
+
+{% ArtifactModal title="Full Business Requirements Document (BRD)" summary="Complete PIECES diagnosis across 3 branches, measurable KPIs, In/Out Scope, Stakeholder RACI, 10 numbered Business Requirements (BR-01 to BR-10), and 2024 vs 2026 reconciliation." perspective="sa" phase="Phase 1 · Jan-Feb 2024" ctaLabel="Read full BRD" %}
+**Document ID:** `BRD-TARINDO-INV-01` | **Author:** Desi Armanda Sari (System Analyst) | **Baseline:** E-Journal Undip (Jun 2025) + 2026 Lab
+
+**1. As-Is PIECES Problem Analysis**
+- **Performance:** Cross-branch stock and order status checks required manual sheet consolidation before purchasing or management could act.
+- **Information & Data:** Physical stock counts drifted from administrative spreadsheets due to delayed handoffs, inconsistent naming, and duplicate manual entry.
+- **Economics:** Delayed visibility caused reactive rush purchases of raw brass/PVC components and occasional overstocking of slow-moving SKUs.
+- **Control & Security:** Shared spreadsheets had no authentication, no account approval gate, no partner isolation, and no protection against accidental overwrites.
+- **Efficiency:** Staff re-keyed identical product, supplier, buyer, and order details across receiving, WIP, and delivery logs.
+- **Service:** External buyers and suppliers lacked real-time visibility into whether an order was pending, approved, in processing, or dispatched with a courier.
+
+**2. Measurable Business Objectives (KPIs)**
+- Consolidate all 9 operational modules (Auth/Approvals, Dashboard, Suppliers, Buyers, Seasons, Drops, Products, Orders, Deliveries) into one normalized relational system.
+- Enforce 100% Admin approval before any self-registered external partner can log in.
+- Guarantee 0 cross-party data leaks between different Supplier or Buyer accounts.
+- (Phase 2 Lab) Keep high-volume list endpoints (`/SI/order-list/`, `/SI/delivery-list/`, `/SI/product-list/`) below `500 ms` p95 latency with `0.00%` error rate under 15 concurrent multi-role users across 1,508 orders.
 
 **3. Scope Boundaries**
-- **In-Scope:** Account approval workflow, master data CRUD (Product, Supplier, Buyer, batch categories), 6-state order lifecycle, delivery tracking, KPI dashboard, black-box validation, and (Phase 2) query optimization & load testing.
-- **Out-of-Scope:** Barcode scanner hardware integration, automated accounting journal posting, and multi-currency ERP billing (deferred to future phases).
+- **In-Scope:** Partner self-registration & Admin approval/rejection queue, login/logout with remember-me, profile password change, secure token password reset, executive KPI dashboard, full CRUD for Supplier/Buyer/Season/Drop/Product/Order/Delivery, 6-state order lifecycle, role-scoped visibility, black-box + unit testing, and Phase 2 load testing.
+- **Out-of-Scope:** Barcode/RFID scanner hardware, automated accounting journal entries, multi-currency invoicing, and WhatsApp/ERP webhook integrations (deferred to future phases).
 
 **4. Stakeholder RACI Matrix**
 
-| Activity | Branch Manager | Warehouse & Admin Staff | System Analyst (Desi) | External Supplier / Buyer |
+| Deliverable / Activity | Branch Manager | Warehouse & Admin Staff | System Analyst (Desi) | Suppliers & Buyers |
 | --- | --- | --- | --- | --- |
-| As-Is Operational Discovery | C | R | A / R | I |
+| As-Is Factory Floor Discovery & PIECES | C | R | A / R | I |
 | Business Requirements & Scope Sign-Off | A | C | R | I |
-| RAD Prototype & Data Modeling | I | C | A / R | I |
-| Black-Box Verification & UAT | A | R | R | I |
+| Data Modeling (ERD), UML & RAD Prototype | I | C | A / R | I |
+| Functional Black-Box & UAT Sign-Off | A | R | R | I |
 
-**5. Numbered Business Requirements**
-- **BR-01 (Centralized Stock & Order Ledger):** All orders and deliveries across branches must write to one normalized relational database.
-- **BR-02 (Account Governance):** New external accounts remain inactive until explicitly approved by an authorized Admin.
-- **BR-03 (Order State Control):** Every order must follow a controlled 6-state lifecycle (`pending`, `approved`, `processing`, `complete`, `decline`, `bulk`).
-- **BR-04 (Cross-Party Data Isolation):** Suppliers and Buyers must never view or mutate orders belonging to another partner.
-- **BR-05 (Auditability & Input Integrity):** All state-changing POST requests must validate CSRF tokens and required fields before committing.
-- **BR-06 (Scalable List Performance, Phase 2 Lab):** Paginated operational views must sustain concurrent multi-role load without timing out.
-
-**6. Assumptions, Constraints & Model Reconciliation**
-- The internship analysis modeled **4 operational actors** (Purchasing, Warehouse, Administration, Sales & Marketing) across **9 use cases**.
-- For rapid 2-month RAD delivery, the Django prototype consolidated internal staff under `is_admin` alongside `is_supplier` and `is_buyer`, and mapped product batch groupings onto template tables (`Season`, `Drop`). Moving to full factory production would split `is_admin` back into the 4 operational roles.
+**5. Complete Numbered Business Requirements (`BR-01` to `BR-10`)**
+- **BR-01 (Authentication Gate):** Unauthenticated visitors must be redirected to login from every dashboard, list, profile, and write route.
+- **BR-02 (Partner Self-Registration & Approval Queue):** External Suppliers and Buyers may self-register, but accounts remain inactive (`is_active = False`) with a clear pending notice until approved or rejected by an Admin.
+- **BR-03 (Self-Service Credential Recovery):** Users must be able to change their password from Profile (without losing their active session) and reset forgotten passwords via single-use signed tokens.
+- **BR-04 (Atomic Partner Master Data):** Creating, editing, or deleting a Supplier or Buyer must stay 100% synchronized with its linked `User` account so zero orphaned accounts exist.
+- **BR-05 (Catalog & Batch Master Data):** Admins must govern unique Product (`name`, `sortno`), Season (`name`, `description`), and Drop (`name`) master records.
+- **BR-06 (Order Creation & 6-State Lifecycle):** Every new order must default to `pending` and transition only across six valid statuses (`pending`, `decline`, `approved`, `processing`, `complete`, `bulk`); invalid status payloads must be rejected without mutating the database.
+- **BR-07 (Delivery Dispatch Tracking):** Admins must link courier dispatches (`courier_name`) directly to existing orders so fulfillment is traceable end-to-end.
+- **BR-08 (Strict Role-Scoped Isolation & RBAC):** Non-admin users must receive HTTP `403 Forbidden` on all Admin write endpoints and must only see orders and deliveries linked to their own account.
+- **BR-09 (Mutation Safety & CSRF):** All delete endpoints must reject `GET` requests with HTTP `405 Method Not Allowed`, and all state-changing `POST` requests must pass CSRF validation.
+- **BR-10 (Scalable Query Performance, Phase 2 Lab):** Operational list views and dashboard summaries must bound returned rows and avoid duplicate queries under 1,500+ order history.
 {% /ArtifactModal %}
 
-{% ArtifactModal title="Full PRD & Functional Specification (FSD)" summary="Detailed User Stories with Gherkin Acceptance Criteria, Field Validation Rules, 6-State Order Transition Table, and Full RBAC Matrix." perspective="sa" phase="Phase 1 + Phase 2 Spec" ctaLabel="Read full PRD / FSD" %}
-**Document ID:** `FSD-TARINDO-INV-02` | **Covers:** User Stories, Field Validation, State Machine & RBAC
+{% ArtifactModal title="Full PRD & Functional Specification (All 9 Modules & 38 Endpoints)" summary="Complete module-by-module functional spec, User Stories with Gherkin AC, full Field Validation Matrix for all 8 tables, 6-State Order Machine, Edge Cases, and RBAC Matrix." perspective="sa" phase="Full 9-Module Specification" ctaLabel="Read full PRD / FSD" %}
+**Document ID:** `FSD-TARINDO-INV-02` | **Scope:** All 9 Modules, 8 Database Tables, 38 URL Routes
 
-**1. User Stories & Gherkin Acceptance Criteria**
-- **US-01 (Account Approval & Master Data Governance):** As an Admin, I want to approve pending accounts and manage master data so inventory records stay governed.
-  - *Given* a newly registered Supplier account with `is_approved = False`, *When* the user attempts to log in, *Then* login is denied until an Admin approves the account.
-- **US-02 (Order Creation & 6-State Transitions):** As an Admin, I want to create orders and transition statuses so fulfillment progress is visible in real time.
-  - *Given* a valid Admin session and CSRF token, *When* a new order is submitted, *Then* the order defaults to `pending` and rejects any status outside the 6 allowed enum values.
-- **US-03 (Strict Role-Scoped Isolation):** As a Supplier or Buyer, I want to view only orders and deliveries tied to my account so partner data stays confidential.
-  - *Given* `supplier1` is logged in, *When* `GET /SI/order-list/` is requested, *Then* only rows where `order.supplier.user == request.user` are returned.
-- **US-04 (Scalable Dashboard & List Views, Phase 2):** As an Operations Manager, I want order and delivery lists to load under 500 ms p95 even with 1,500+ historical orders.
-  - *Given* 1,508 historical orders under 15 concurrent VUs, *When* users browse `/SI/order-list/`, *Then* p95 stays `<= 500 ms` with `0.00%` error rate.
+**1. Complete 9-Module Feature Inventory**
 
-**2. Core Field Validation Matrix (`Order` & `Delivery`)**
+| Module | Real Endpoints | Core Functional Behavior |
+| --- | --- | --- |
+| **M1. Auth, Register & Approval Queue** | `/users/login/`, `/register/`, `/logout/`, `/profile/`, `/approvals/`, `/approvals/<id>/approve/`, `/approvals/<id>/reject/` | Login with `remember_me`, self-registration creating inactive `User` + `Supplier`/`Buyer`, Admin approval/rejection queue, profile password change keeping session active. |
+| **M2. Password Reset Flow** | `/users/password-reset/`, `/done/`, `/reset/<uidb64>/<token>/`, `/reset/done/` | Single-use Django cryptographic token email flow with custom `TarindoPasswordResetForm` and `TarindoSetPasswordForm`. |
+| **M3. Executive Dashboard** | `/` | Displays KPI counters (Products, Suppliers, Buyers, Orders) and latest 20 orders; dynamically filtered to own records for Supplier/Buyer roles. |
+| **M4. Supplier Master Data** | `/SI/supplier-list/`, `/create-supplier/`, `/supplier/<pk>/edit/`, `/delete/` | Atomic `User` (`is_supplier=True`) + `Supplier` CRUD; password mismatch aborts both writes; deleting Supplier cascades cleanly to User. |
+| **M5. Buyer Master Data** | `/SI/buyer-list/`, `/create-buyer/`, `/buyer/<pk>/edit/`, `/delete/` | Atomic `User` (`is_buyer=True`) + `Buyer` CRUD with identical rollback protection. |
+| **M6. Season Catalog Grouping** | `/SI/season-list/`, `/create-season/`, `/season/<pk>/edit/`, `/delete/` | Manages production quarters/seasons (`name` unique, `description`). |
+| **M7. Drop Batch / Warehouse Grouping** | `/SI/drop-list/`, `/create-drop/`, `/drop/<pk>/edit/`, `/delete/` | Manages warehouse/batch drop categories (`name` unique, e.g., Raw Material / Finished Goods batch). |
+| **M8. Product Master Data** | `/SI/product-list/`, `/create-product/`, `/product/<pk>/edit/`, `/delete/` | Manages SKU catalog (`name` unique max 120, `sortno` positive integer). |
+| **M9. Order & Delivery Operations** | `/SI/order-list/`, `/create-order/`, `/order/<pk>/edit/`, `/order/<pk>/status/`, `/delete/`; `/SI/delivery-list/`, `/create-delivery/`, `/delivery/<pk>/edit/`, `/delete/` | Full order lifecycle (6 statuses), quick status endpoint, courier delivery linkage, and strict per-partner queryset filtering. |
 
-| Field | Type | Mandatory | Validation Rule | Error Behavior |
+**2. Key User Stories & Gherkin Acceptance Criteria**
+- **US-01 (Partner Onboarding Gate):** *Given* a buyer submits `/users/register/`, *When* they immediately attempt `/users/login/`, *Then* login is blocked with `"pending administrator approval"` until an Admin POSTs `/users/approvals/<id>/approve/`.
+- **US-02 (Atomic Partner Provisioning):** *Given* an Admin creates a Supplier with mismatched `password` and `retype_password`, *When* submitted, *Then* the form returns `"Passwords do not match."` and neither `User` nor `Supplier` is persisted.
+- **US-03 (Order Creation & Quick Status Transition):** *Given* an Admin creates an order, *Then* `status` defaults to `pending`; *When* Admin POSTs `/SI/order/<pk>/status/` with `complete`, *Then* status updates; *When* an invalid status (`invalid_status`) is posted, *Then* DB state remains unchanged.
+- **US-04 (Strict Partner Isolation):** *Given* `sup1` owns `D-101` (`JNE Cargo`) and `sup2` owns `D-202` (`Lalamove`), *When* `sup1` opens `/SI/order-list/` and `/SI/delivery-list/`, *Then* `D-101`/`JNE Cargo` are rendered and `D-202`/`Lalamove` are completely excluded.
+- **US-05 (Write Protection & POST-Only Deletes):** *Given* a Buyer requests `/SI/create-product/` or POSTs `/SI/order/<pk>/status/`, *Then* HTTP `403` is returned; *Given* an Admin sends `GET /SI/product/<pk>/delete/`, *Then* HTTP `405` is returned.
+
+**3. Complete Field Specification & Database Constraints (All 8 Models)**
+
+| Table | Field | Type / Constraint | Mandatory | Business Rule |
 | --- | --- | --- | --- | --- |
-| `product` | FK (`Product`) | Yes | Must reference an existing active product | Form validation error, no commit |
-| `supplier` | FK (`Supplier`) | Yes | Must reference an approved supplier record | Form validation error |
-| `buyer` | FK (`Buyer`) | Yes | Must reference an approved buyer record | Form validation error |
-| `status` | Enum (String) | Yes | Restricted to `pending`, `approved`, `processing`, `complete`, `decline`, `bulk` | Reject invalid choice |
-| `csrfmiddlewaretoken` | Hidden Token | Yes (POST) | Must match active Django session token | HTTP `403 Forbidden` |
+| `User` | `username`, `email`, `is_admin`, `is_supplier`, `is_buyer`, `is_active` | Custom `AbstractUser` | Yes | Pending self-registrants start with `is_active=False`. |
+| `Supplier` / `Buyer` | `user`, `name`, `address`, `created_date` | `OneToOne(User)`, `Char(120, unique)`, `Char(220)`, `Date` | Yes | Unique partner name; cascading atomic lifecycle with `User`. |
+| `Season` | `name`, `description`, `created_date` | `Char(120, unique)`, `Char(220)`, `Date` | Yes | Unique production quarter/period label. |
+| `Drop` | `name`, `created_date` | `Char(120, unique)`, `Date` | Yes | Unique warehouse/batch drop label. |
+| `Product` | `name`, `sortno`, `created_date` | `Char(120, unique)`, `PositiveIntegerField`, `Date` | Yes | Unique SKU name; `sortno` must be `>= 0`. |
+| `Order` | `supplier`, `product`, `design`, `color`, `buyer`, `season`, `drop`, `status` | FKs + `Char(50)` + `Char(10, choices)` | `buyer/season/drop` nullable | `status` defaults to `pending`; restricted to 6 enum choices. |
+| `Delivery` | `order`, `courier_name`, `created_date` | `FK(Order)`, `Char(120)`, `Date` | Yes | Must link to an existing `Order`. |
 
-**3. Order State Lifecycle**
-- `pending` (default on create) -> `approved` -> `processing` -> `complete`
-- Alternate terminal/batch paths: `pending` -> `decline`, or `approved` -> `bulk` (grouped shipment).
+**4. Full Role-Based Access Control (RBAC Matrix)**
 
-**4. Role-Based Access Control (RBAC Matrix)**
-
-| Module | Endpoint | Admin (`is_admin`) | Supplier (`is_supplier`) | Buyer (`is_buyer`) |
-| --- | --- | --- | --- | --- |
-| Auth & Approvals | `/users/login/`, `/users/approvals/` | Full + Approve/Reject | Login / Own Profile | Login / Own Profile |
-| Dashboard KPI | `/` | All branches & totals | Own orders & deliveries | Own orders & deliveries |
-| Master Data | `/SI/product-list/`, `supplier`, `buyer`, `season`, `drop` | Full CRUD | Read-only | Read-only |
-| Order Operations | `/SI/order-list/`, `/SI/create-order/`, `/status/` | CRUD + 6-state lifecycle | Read (filtered to own) | Read (filtered to own) |
-| Delivery Tracking | `/SI/delivery-list/`, `/SI/create-delivery/` | Full CRUD | Read (filtered to own) | Read (filtered to own) |
-{% /ArtifactModal %}
-
-{% ArtifactModal title="Requirements Traceability Matrix (RTM)" summary="End-to-end audit table connecting every Business Requirement (BR) to Functional Rules (FR), Use Cases, Django Views, and Test Case IDs." perspective="sa" phase="SA -> Dev -> QA Trace" ctaLabel="Open RTM Table" %}
-**Purpose:** Proves 100% coverage so no business requirement was dropped between analysis, code, and QA verification.
-
-| BR ID | Requirement Summary | Functional / Story Ref | Django Implementation | Test Case Coverage | Status |
+| Module | Endpoint Group | Anonymous | Admin (`is_admin`) | Supplier (`is_supplier`) | Buyer (`is_buyer`) |
 | --- | --- | --- | --- | --- | --- |
-| **BR-01** | Centralized 3-branch order & stock ledger | `US-01`, `US-02` | `SI/models.py` (8 tables), `OrderCreateView` | `BB-01..06`, `UT-01..05` | PASS |
-| **BR-02** | Admin approval before partner login | `US-01` | `users/views.py` (`approvals`) | `BB-07..08`, `UT-06..08` | PASS |
-| **BR-03** | Controlled 6-state order lifecycle | `US-02` | `SI/models.py` (`STATUS_CHOICE`), status update view | `BB-09..11`, `UT-09..11` | PASS |
-| **BR-04** | Cross-party Supplier/Buyer data isolation | `US-03` | `OrderListView.get_queryset()`, `DeliveryListView` | `BB-12..14`, `UT-12..14` | PASS |
-| **BR-05** | CSRF & input validation on mutations | `US-02`, `US-03` | Django CSRF middleware + ModelForms | `BB-15..16`, `UT-15..17` | PASS |
-| **BR-06** | Multi-role list performance under 1,508 orders | `US-04` (Phase 2) | `SI/views.py` & `Inventory_Project/views.py` slicing | `INV-PERF-01..03` (JMeter) | PASS (Order/Delivery/Product); Dashboard p95 `602.7 ms` |
+| Auth & Reset | `/users/login/`, `/register/`, `/password-reset/` | Allowed | Allowed | Allowed | Allowed |
+| Approvals Queue | `/users/approvals/*` | 302 Login | Full Approve/Reject | 403 Forbidden | 403 Forbidden |
+| Profile | `/users/profile/` | 302 Login | Own Profile & Password | Own Profile & Password | Own Profile & Password |
+| Dashboard KPI | `/` | 302 Login | All branches (latest 20 orders) | Own KPIs & orders | Own KPIs & orders |
+| Master Data Lists | `/SI/product-list/`, `supplier`, `buyer`, `season`, `drop` | 302 Login | Full Read + CRUD | Read-only (403 on write) | Read-only (403 on write) |
+| Order Operations | `/SI/order-list/`, `create`, `edit`, `status`, `delete` | 302 Login | Full CRUD + Status (POST delete) | Read Own Only (403 write) | Read Own Only (403 write) |
+| Delivery Tracking | `/SI/delivery-list/`, `create`, `edit`, `delete` | 302 Login | Full CRUD (POST delete) | Read Own Only (403 write) | Read Own Only (403 write) |
+{% /ArtifactModal %}
+
+{% ArtifactModal title="Requirements Traceability Matrix (RTM: 100% Coverage)" summary="Complete audit table tracing BR-01..BR-10 to Modules, Endpoints, Django Views, and exact Unit + Black-Box Test IDs." perspective="sa" phase="SA -> Dev -> QA Audit" ctaLabel="Open Full RTM" %}
+**Purpose:** Guarantees every business requirement is implemented in code and verified by named test cases.
+
+| BR ID | Business Requirement | Module & Endpoints | Automated Unit Test / Verification Proof | Status |
+| --- | --- | --- | --- | --- |
+| **BR-01** | Auth gate on all internal routes | M1-M9 (`dashboard`, all `*-list`, `profile`) | `test_anonymous_cannot_access_any_list_or_dashboard`, `test_profile_requires_authentication` | PASS |
+| **BR-02** | Partner self-registration & approval queue | M1 (`/users/register/`, `/approvals/*`) | `test_buyer_self_registration_requires_admin_approval`, `test_admin_can_reject_pending_supplier` | PASS |
+| **BR-03** | Profile password change & token reset | M1, M2 (`/profile/`, `/password-reset/*`) | `test_profile_password_change_succeeds_and_keeps_session`, `test_password_reset_full_token_workflow` | PASS |
+| **BR-04** | Atomic Supplier/Buyer + User CRUD | M4, M5 (`/SI/create-supplier/`, `edit`, `delete`) | `test_supplier_password_mismatch_does_not_create_orphaned_user`, `test_supplier_create_edit_delete_atomic` | PASS |
+| **BR-05** | Master data uniqueness & CRUD | M6, M7, M8 (`/SI/product-*`, `season-*`, `drop-*`) | `test_product_create_edit_delete`, `test_seed_demo_command_is_idempotent` | PASS |
+| **BR-06** | 6-state order lifecycle & invalid rejection | M9 (`/SI/create-order/`, `edit`, `status`, `delete`) | `test_order_lifecycle_create_status_update_edit_delete` | PASS |
+| **BR-07** | Delivery dispatch tracking linked to Order | M9 (`/SI/delivery-list/`, `create`, `edit`, `delete`) | `BB-13..16` + `test_supplier_and_buyer_only_see_scoped_orders_and_deliveries` | PASS |
+| **BR-08** | Role-scoped isolation & HTTP 403 writes | M3, M9 (`OrderListView`, `DeliveryListView`) | `test_non_admin_forbidden_from_admin_write_endpoints`, `test_supplier_and_buyer_only_see_scoped_orders_and_deliveries` | PASS |
+| **BR-09** | POST-only deletes (HTTP 405) & CSRF | All `/delete/` & `POST` endpoints | `test_delete_endpoints_require_post` + JMeter CSRF correlation verification | PASS |
+| **BR-10** | Multi-role list performance (1,508 orders) | M3, M9 (`OrderListView`, `dashboard`, `DeliveryListView`) | `INV-PERF-01..03` (`baseline.jtl` vs `tuned.jtl`, 0.00% error) | PASS (Order/Delivery/Product); Dashboard p95 `602.7 ms` |
 {% /ArtifactModal %}
 
 ### Formal UML 2.5 & Crow's Foot Architecture Diagrams
@@ -168,18 +200,19 @@ To keep business stakeholders and engineering aligned on exact system boundaries
 
 {% Diagram src="/images/projects/inventory-system-django/erd-8-tables.svg" alt="Crow's Foot Entity Relationship Diagram of 8 normalized Django tables with PK, FK, one-to-one, and one-to-many cardinalities" caption="Figure 3: Crow's Foot ERD of the 8 normalized relational tables (User, Supplier, Buyer, Product, Season, Drop, Order, Delivery). Click to zoom." /%}
 
-## 2. Developer Perspective: Implementation, Role Isolation & Code Optimization
+## 2. Developer Perspective: Translating SA Specs into Code & Fixing Bottlenecks
 
-Translating the SA specification into Django required two disciplines: enforcing **role-scoped querysets** at the view layer (never trusting client-side hiding) and ensuring the ORM stayed fast as historical order rows grew.
+Translating the 9-module SA spec into Django meant enforcing three engineering invariants:
+1. **Server-Side Role Isolation:** `OrderListView` and `DeliveryListView` filter querysets by `supplier__user` or `buyer__user` at the database query layer, while all Admin write routes enforce `is_admin` checks returning HTTP `403`.
+2. **Data Integrity & Idempotency:** Partner creation validates password confirmation before writing either `User` or `Supplier`, delete endpoints reject `GET` with HTTP `405`, and `manage.py seed_demo` is idempotent (safe to re-run without duplicating rows).
+3. **Query Efficiency Under Scale (2026 Lab):** Seeding **1,508 Orders and 502 Deliveries** immediately exposed classic ORM bottlenecks: `OrderListView` had zero pagination **and** invoked `self.get_queryset()` a second time inside `get_context_data()`, generating **1.38 MB HTML responses** and **9.68s p95 latency** at 15 VUs.
 
-During the 2026 personal engineering lab, I seeded the prototype with **1,508 Orders and 502 Deliveries** to simulate realistic multi-branch history. Immediately, a classic prototype anti-pattern surfaced: `OrderListView` rendered every single historical row with zero pagination **and** called `self.get_queryset()` a second time inside `get_context_data()`. That single mistake produced **1.38 MB HTML responses** and **9.68s p95 latency** under just 15 concurrent users.
-
-{% ArtifactModal title="Technical Architecture & Code Diff (Before vs After)" summary="Exact Django view bottlenecks found in OrderListView, dashboard(), and DeliveryListView, plus the code fixes and Phase 2 Docker/CI setup." perspective="dev" phase="Phase 2 · 2026 Engineering Lab" ctaLabel="Inspect Code Diff" %}
-**1. Root Cause #1: Duplicate Unbounded Query in `SI/views.py` (`OrderListView`)**
-Before the fix, `OrderListView` fetched all 1,508 rows for `object_list` and then executed `self.get_queryset()` again in `get_context_data()`, doubling database work and shipping a 1,381 KB HTML table per hit.
+{% ArtifactModal title="Technical Architecture & Code Diff (Before vs After Optimization)" summary="Exact Django ORM fixes in OrderListView, dashboard(), and DeliveryListView, plus Phase 2 Docker (Gunicorn + PostgreSQL 16) and GitHub Actions CI setup." perspective="dev" phase="Phase 2 · 2026 Engineering Lab" ctaLabel="Inspect Code Diff" %}
+**1. Root Cause #1 (`INV-PERF-01`): Duplicate Unbounded Query in `SI/views.py`**
+`OrderListView` fetched all 1,508 rows for `object_list` and then re-executed `self.get_queryset()` in `get_context_data()`, doubling database work and serializing 1,381 KB of HTML per request.
 
 ```python
-# BEFORE (Unbounded + Duplicate Query -> 4,353.7 ms avg, 1,381 KB payload)
+# BEFORE (Unbounded + Duplicate Query -> 4,353.7 ms avg, 9,684.5 ms p95, 1,381 KB)
 class OrderListView(ListView):
     model = Order
     def get_queryset(self):
@@ -189,7 +222,7 @@ class OrderListView(ListView):
         context["order"] = self.get_queryset()  # Duplicate full-table query!
         return context
 
-# AFTER (Single Scoped Slice -> 119.7 ms avg, 87.9 KB payload, -97.3% latency)
+# AFTER (Single Scoped Slice -> 119.7 ms avg, 394.9 ms p95, 87.9 KB, -97.3%)
 class OrderListView(ListView):
     model = Order
     def get_queryset(self):
@@ -198,23 +231,24 @@ class OrderListView(ListView):
         ).order_by("-id")[:50]
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["order"] = context["object_list"]  # Reuse evaluated queryset
+        context["order"] = context["object_list"]  # Reuse already-sliced queryset
         return context
 ```
 
-**2. Root Cause #2: Unbounded Dashboard & Delivery Queries**
-- `Inventory_Project/views.py` (`dashboard()`): Replaced full-table `orders_qs` rendering with `'orders': orders_qs[:20]`, cutting Dashboard average latency by **87.6%** (`1,428.7 ms` to `177.0 ms`).
-- `SI/views.py` (`DeliveryListView`): Capped delivery list to latest 50 rows with `select_related`, cutting average latency by **91.2%** (`1,139.3 ms` to `100.5 ms`) and payload from `176.2 KB` to `51.4 KB`.
+**2. Root Cause #2 & #3 (`INV-PERF-02`, `INV-PERF-03`)**
+- `Inventory_Project/views.py` (`dashboard()`): Sliced `'orders': orders_qs[:20]` instead of rendering all 1,508 rows, cutting Dashboard avg latency by **87.6%** (`1,428.7 ms` to `177.0 ms`).
+- `SI/views.py` (`DeliveryListView`): Sliced to latest 50 deliveries with `select_related`, cutting avg latency by **91.2%** (`1,139.3 ms` to `100.5 ms`) and payload from `176.2 KB` to `51.4 KB`.
 
 **3. Phase 2 Lab Packaging (2026 Extension)**
-- Added `Dockerfile` + `docker-compose.yml` (Gunicorn 4 workers + PostgreSQL 16) and `.github/workflows/perf-ci.yml` to run the 17 Django unit tests and load regression checks automatically on every Pull Request.
+- `Dockerfile` + `docker-compose.yml`: Gunicorn (4 workers) + PostgreSQL 16 service definition.
+- `.github/workflows/perf-ci.yml`: Runs `python manage.py test` (all 17 unit tests) and regression load checks automatically on every Pull Request.
 {% /ArtifactModal %}
 
-## 3. QA Engineer Perspective: Functional Suite, Load Testing & Honest Limits
+## 3. QA Engineer Perspective: 33 Verified Test Cases, Load Benchmarks & Honest Limits
 
-Shipping a fix without proving it under both functional and load conditions is guesswork. From the QA perspective, verification ran in two layers:
-1. **Functional & Security QA:** Validated all business rules, negative inputs, CSRF enforcement, and cross-role data isolation (**16/16 black-box scenarios** in Phase 1 + **17/17 automated Django unit tests** in Phase 2).
-2. **Multi-Role Authenticated Load Testing:** Built a realistic JMeter test plan (`perf/tarindo_inventory_loadtest.jmx`) using **HTTP Cookie Manager**, **CSV Parameterization** (`demo_admin`, `supplier1-3`, `buyer1-2`), and **Regex Correlation** (`csrfmiddlewaretoken`) at 15 concurrent VUs (5s ramp-up) against 1,508 orders and 502 deliveries.
+From the QA perspective, every requirement in the RTM had to be proven in two layers:
+1. **Functional & Security Verification:** **16/16 manual black-box scenarios** (Phase 1 E-Journal Undip baseline) plus **17/17 automated Django unit tests** (`SI/tests.py` + `users/tests.py`, covering Auth, Approval Queue, Password Reset tokens, Atomic Supplier CRUD, Order 6-state lifecycle, RBAC `403`, POST-only `405`, and idempotent seeding).
+2. **Multi-Role Authenticated Load Testing (Phase 2 Lab):** JMeter test plan (`perf/tarindo_inventory_loadtest.jmx`) using **HTTP Cookie Manager**, **CSV Parameterization** (`demo_admin`, `supplier1-3`, `buyer1-2`), and **Regex Correlation** (`csrfmiddlewaretoken`) at 15 VUs (5s ramp-up) against 1,508 orders and 502 deliveries.
 
 {% Diagram src="/images/projects/inventory-system-django/perf-before-after.svg" alt="Before vs After performance chart showing 97.3 percent latency reduction on order list and 470 percent throughput gain" caption="Figure 4: Measured Before vs After Performance Gains on 1,508 Orders & 502 Deliveries (15 VU Multi-Role). Click to zoom." /%}
 
@@ -226,16 +260,36 @@ Shipping a fix without proving it under both functional and load conditions is g
 | **`GET /SI/product-list/`** | 341.4 ms | **69.8 ms** | 420.7 ms | **357.4 ms** (PASS) | 13.5 KB | **-79.6% avg** |
 | **Overall Throughput** | **4.4 TPS** | **25.1 TPS** | N/A | N/A | **0.00% Error** | **+470% capacity (5.7x)** |
 
-{% ArtifactModal title="Full Functional Test Suite (16 Black-Box + 17 Unit Tests)" summary="Structured test matrix covering Positive flows, Negative validation, RBAC cross-party isolation, account approval gates, and CSRF enforcement." perspective="qa" phase="Phase 1 (2024) + Phase 2 (2026)" ctaLabel="Open Test Suite" %}
-**Coverage Summary:** 16/16 Black-Box functional scenarios passed (Phase 1 E-Journal Undip baseline) + 17/17 automated Django `TestCase` assertions passed (Phase 2 regression suite).
+{% ArtifactModal title="Complete Automated Test Suite (All 17 Unit Tests + 16 Black-Box Flows)" summary="Every single automated Django TestCase method from SI/tests.py and users/tests.py with exact assertions, plus the Phase 1 black-box coverage summary." perspective="qa" phase="Phase 1 (16 BB) + Phase 2 (17 Unit)" ctaLabel="Open All 17 Unit Tests" %}
+**1. Automated Django Unit Tests (`SI/tests.py`: 9 Tests, 100% PASS)**
 
-| Test Group | Sample Test Cases | Test Type | Expected Result | Outcome |
-| --- | --- | --- | --- | --- |
-| **Auth & Approval (`BB-01..04`, `UT-01..05`)** | Unapproved user login blocked; Admin approves pending account; approved user logs in cleanly | Positive / Negative | Unapproved returns error; approved enters role dashboard | PASS |
-| **Master Data CRUD (`BB-05..08`, `UT-06..08`)** | Admin creates/edits Product, Supplier, Buyer; Supplier attempts POST to create Product | Positive / Security | Admin succeeds; Supplier denied (`403` / redirect) | PASS |
-| **Order Lifecycle (`BB-09..12`, `UT-09..11`)** | New order defaults to `pending`; valid transitions across 6 states; invalid enum rejected | Positive / Negative / BVA | Only valid enum values persist; invalid input rejected | PASS |
-| **Cross-Party Isolation (`BB-13..14`, `UT-12..14`)** | `supplier1` requests `/SI/order-list/` and `/SI/delivery-list/`; verify `supplier2` rows never appear | Security / RBAC | Strict queryset filtering by `supplier__user` / `buyer__user` | PASS |
-| **CSRF & Regression (`BB-15..16`, `UT-15..17`)** | POST without valid `csrfmiddlewaretoken`; list views return `<= 50` rows and `200 OK` | Security / Regression | Missing CSRF returns `403`; paginated views render cleanly | PASS |
+| # | Test Method (`SI/tests.py`) | Category | Exact Assertion Verified |
+| --- | --- | --- | --- |
+| 1 | `test_anonymous_cannot_access_any_list_or_dashboard` | Security / Auth | All 8 protected routes return `302` redirect to `/users/login/`. |
+| 2 | `test_non_admin_forbidden_from_admin_write_endpoints` | RBAC / Security | Buyer gets HTTP `403` on all 8 create/edit URLs and `/order/<pk>/status/`. |
+| 3 | `test_supplier_and_buyer_only_see_scoped_orders_and_deliveries` | Data Isolation | `sup1` sees `D-101`/`JNE Cargo` only (never `D-202`/`Lalamove`); `buy2` sees `D-202` only. |
+| 4 | `test_delete_endpoints_require_post` | Mutation Safety | `GET /SI/product/<pk>/delete/` returns HTTP `405 Method Not Allowed`. |
+| 5 | `test_product_create_edit_delete` | Functional CRUD | Creates `Shower Brass` (`sortno=120`), edits to `Shower Brass Pro` (`95`), deletes cleanly. |
+| 6 | `test_order_lifecycle_create_status_update_edit_delete` | State Machine + Negative | Defaults to `pending`; transitions to `complete`; rejects `invalid_status` without DB mutation; edits & deletes. |
+| 7 | `test_supplier_password_mismatch_does_not_create_orphaned_user` | Negative / Atomicity | Mismatched passwords show error and leave 0 orphaned `User` or `Supplier` rows. |
+| 8 | `test_supplier_create_edit_delete_atomic` | Atomicity CRUD | Creates `User` + `Supplier`, syncs email on edit, cascades deletion of both records. |
+| 9 | `test_seed_demo_command_is_idempotent` | Idempotency | Running `manage.py seed_demo` twice preserves exact product count with zero duplicates. |
+
+**2. Automated User & Approval Tests (`users/tests.py`: 8 Tests, 100% PASS)**
+
+| # | Test Method (`users/tests.py`) | Category | Exact Assertion Verified |
+| --- | --- | --- | --- |
+| 10 | `test_login_valid_credentials_redirects_to_dashboard` | Auth Positive | Valid login with `remember_me=1` redirects to Dashboard. |
+| 11 | `test_login_invalid_credentials_shows_error` | Auth Negative | Wrong password stays `200` with `"Invalid username or password"`. |
+| 12 | `test_logout_redirects_to_login` | Auth Session | Logout redirects cleanly to `/users/login/`. |
+| 13 | `test_profile_requires_authentication` | Auth Gate | Anonymous `/users/profile/` redirects to `/users/login/?next=/users/profile/`. |
+| 14 | `test_profile_password_change_succeeds_and_keeps_session` | Session Continuity | Password hash updates and user remains authenticated on Dashboard (`200`). |
+| 15 | `test_buyer_self_registration_requires_admin_approval` | Governance Workflow | New buyer starts `is_active=False`, blocked on login until Admin approves at `/users/approvals/`, then logs in cleanly. |
+| 16 | `test_admin_can_reject_pending_supplier` | Governance Reject | Admin rejection deletes pending supplier account cleanly. |
+| 17 | `test_password_reset_full_token_workflow` | Security Token Flow | Sends 1 email with `uidb64`/`token`, validates confirm link, persists new password. |
+
+**3. Phase 1 Manual Black-Box Suite (16/16 Scenarios Passed, E-Journal Undip Baseline)**
+Covered end-to-end user walkthroughs across login, master data entry (Raw Material/WIP/Finished Goods products, suppliers, buyers), order creation, status transitions, delivery dispatch recording, and form validation errors.
 {% /ArtifactModal %}
 
 {% ArtifactModal title="Performance Test Plan & Jira Defect Log (INV-PERF-01 to 03)" summary="JMeter load profile, CSRF correlation setup, full Jira defect cards with verified before/after numbers, and honest analysis of Dashboard p95 602.7 ms." perspective="qa" phase="Phase 2 · 2026 Performance Lab" ctaLabel="Open Defect Log" %}
