@@ -265,7 +265,17 @@ export async function loadHomeData({ drafts }: { drafts: boolean }): Promise<Hom
     experience,
     education,
     projects,
-    featuredProjects: projects.filter((p) => p.featured).slice(0, 3),
+    featuredProjects: projects
+      .filter((p) => p.featured)
+      .sort((a, b) => {
+        const pin: Record<string, number> = {
+          "inventory-system-django": 0,
+          "hospital-erp-prototype": 1,
+          "fptk-sourcing-database": 2,
+        };
+        return (pin[a.slug] ?? 99) - (pin[b.slug] ?? 99);
+      })
+      .slice(0, 3),
     skills,
   };
 }
