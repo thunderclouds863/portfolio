@@ -113,7 +113,7 @@ test.describe("case-study layout (1280px)", () => {
       "href",
       "/projects/hospital-erp-prototype",
     );
-    await page.goto("/projects/inventory-system-django");
+    await page.goto("/projects/fptk-sourcing-database");
     await expect(more.locator('a[rel="prev"]')).toHaveCount(0);
   });
 
@@ -163,7 +163,7 @@ test("/projects lists every draft project and the filter hides non-matching ones
   await filters.getByRole("link", { name: /Analysis/ }).click();
   await expect(page).toHaveURL(/capability=analysis/);
   await expect(items.filter({ visible: true })).toHaveCount(expectedAnalysis);
-  await expect(items.filter({ visible: true }).first()).toContainText("Inventory System (Django)");
+  await expect(items.filter({ visible: true }).first()).toContainText("FPTK & Sourcing Database");
   await filters.getByRole("link", { name: /Process/ }).click();
   await expect(page).toHaveURL(/capability=process/);
   await expect(items.filter({ visible: true })).toHaveCount(expectedProcess);

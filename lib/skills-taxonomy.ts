@@ -98,8 +98,8 @@ export const TAXONOMY_CATEGORIES: readonly {
   },
   {
     key: "testing_performance",
-    label: "QA, Performance Testing & Delivery",
-    description: "Functional UAT, black-box testing, load/performance tuning, Docker, and CI/CD",
+    label: "Testing & Quality Verification",
+    description: "UAT, black-box validation, and k6 load testing",
   },
   {
     key: "platforms_iot_simulation",
@@ -412,17 +412,7 @@ const CANONICAL_RULES: readonly CanonicalRule[] = [
     matchStackTokens: ["cloudflare r2"],
   },
 
-  // QA, Performance Testing & Delivery
-  {
-    id: "apache-jmeter",
-    name: "Apache JMeter (Load & Correlation Testing)",
-    kind: "testing",
-    category: "testing_performance",
-    icon: "k6",
-    defaultLevel: "project",
-    matchSlugs: ["apache-jmeter"],
-    matchStackTokens: ["apache jmeter"],
-  },
+  // Testing & Quality Verification (lean, interview-defensible)
   {
     id: "k6",
     name: "k6 (Load & Soak Testing)",
@@ -431,34 +421,6 @@ const CANONICAL_RULES: readonly CanonicalRule[] = [
     icon: "k6",
     defaultLevel: "project",
     matchStackTokens: ["k6"],
-  },
-  {
-    id: "performance-testing",
-    name: "Performance Testing & Bottleneck Analysis",
-    kind: "testing",
-    category: "testing_performance",
-    icon: "analytics",
-    defaultLevel: "project",
-    matchSlugs: ["performance-testing"],
-  },
-  {
-    id: "docker-cicd",
-    name: "Docker & GitHub Actions CI/CD",
-    kind: "platform",
-    category: "testing_performance",
-    icon: "workflow",
-    defaultLevel: "project",
-    matchSlugs: ["docker-cicd"],
-    matchStackTokens: ["docker", "github actions ci/cd"],
-  },
-  {
-    id: "jira-scrum",
-    name: "Jira / ALM Defect Management & Scrum",
-    kind: "methodology",
-    category: "analysis_process",
-    icon: "requirements",
-    defaultLevel: "daily",
-    matchSlugs: ["jira-scrum"],
   },
 
   // Platforms, IoT & Simulation

@@ -62,16 +62,21 @@ function ProjectCard({
       </div>
 
       <div className="flex flex-col gap-3.5 p-5 md:col-span-6 md:p-6 lg:p-7">
-        <div className="flex flex-wrap items-center gap-2">
-          <ul aria-label="Tags" className="flex flex-wrap gap-2">
-            {tags.map((t) => (
-              <li key={t}>
-                <Tag>{t}</Tag>
-              </li>
-            ))}
-          </ul>
-          <NewProjectBadge publishedAt={project.publishedAt} isDraft={project.isDraft} />
-          <DraftBadge show={project.isDraft} />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <ul aria-label="Tags" className="flex flex-wrap gap-2">
+              {tags.map((t) => (
+                <li key={t}>
+                  <Tag>{t}</Tag>
+                </li>
+              ))}
+            </ul>
+            <NewProjectBadge publishedAt={project.publishedAt} isDraft={project.isDraft} />
+            <DraftBadge show={project.isDraft} />
+          </div>
+          {isFilled(project.period) ? (
+            <span className="text-meta text-muted text-xs">{project.period}</span>
+          ) : null}
         </div>
 
         <H className="text-h3 text-green">
@@ -95,6 +100,13 @@ function ProjectCard({
           <p className="max-w-[60ch]">
             <span className="text-meta text-green-dim">problem: </span>
             <Val value={project.problem} what="one-line problem (IN-05)" />
+          </p>
+        ) : null}
+
+        {project.outcomes.length > 0 && isFilled(project.outcomes[0]?.statement) ? (
+          <p className="border-green/50 bg-bg/60 max-w-[60ch] border-l-2 px-3 py-1.5 text-sm">
+            <span className="text-meta text-green font-semibold">outcome: </span>
+            <span className="text-white">{project.outcomes[0]!.statement}</span>
           </p>
         ) : null}
 
