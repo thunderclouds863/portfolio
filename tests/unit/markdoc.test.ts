@@ -30,6 +30,10 @@ Careful.
 Do this.
 {% /Step %}
 {% /Steps %}
+
+{% ArtifactModal title="Full BRD" summary="Why this project exists." perspective="sa" %}
+Detailed BRD content.
+{% /ArtifactModal %}
 `);
     expect(validateMarkdoc(doc)).toEqual([]);
   });

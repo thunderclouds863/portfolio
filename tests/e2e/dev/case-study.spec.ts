@@ -207,12 +207,12 @@ test("a featured card on the home page opens its case study", async ({ page }) =
   await expect(async () => {
     await page
       .locator("#projects")
-      .getByRole("link", { name: "Overtime Management System" })
+      .getByRole("link", { name: "Inventory System (Django)" })
       .first()
       .click();
-    await expect(page).toHaveURL(/\/projects\/overtime-management-system$/, { timeout: 15_000 });
+    await expect(page).toHaveURL(/\/projects\/inventory-system-django$/, { timeout: 15_000 });
   }).toPass({ timeout: 60_000 });
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Overtime Management System");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Inventory System (Django)");
   await page.goBack();
   await expect(page).toHaveURL(/\/#projects$|\/$/);
 });

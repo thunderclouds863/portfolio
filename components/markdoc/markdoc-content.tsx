@@ -1,4 +1,5 @@
 import Markdoc, { type Node } from "@markdoc/markdoc";
+import dynamic from "next/dynamic";
 import React, { type ReactNode } from "react";
 
 import { Missing } from "@/components/content/missing";
@@ -6,6 +7,8 @@ import { markdocConfig, validateMarkdoc } from "@/lib/markdoc";
 import { cn } from "@/lib/utils";
 
 import { ZoomableFigure } from "./zoomable-figure";
+
+const ArtifactModal = dynamic(() => import("./artifact-modal").then((m) => m.ArtifactModal));
 
 // React components for the whitelisted Markdoc tags (PRD 18.3).
 // Body typography (p, lists, links) is styled by the .case-body rules in globals.css.
@@ -94,7 +97,17 @@ function Embed({ src, title }: { src: string; title: string; height?: number }) 
   );
 }
 
-const components = { Heading, Callout, Figure, Diagram, Steps, Step, Embed, Missing };
+const components = {
+  Heading,
+  Callout,
+  Figure,
+  Diagram,
+  Steps,
+  Step,
+  ArtifactModal,
+  Embed,
+  Missing,
+};
 
 /** Validates then renders a Markdoc document. Invalid content throws (never renders). */
 export function MarkdocContent({ node }: { node: Node }) {
