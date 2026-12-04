@@ -151,6 +151,19 @@ export const markdocConfig: Config = {
     },
     Steps: { render: "Steps" },
     Step: { render: "Step", attributes: { title: { type: String } } },
+    ArtifactModal: {
+      render: "ArtifactModal",
+      attributes: {
+        title: { type: String, required: true },
+        summary: { type: String, required: true },
+        perspective: { type: String, default: "sa", matches: ["sa", "dev", "qa"] },
+        phase: { type: String },
+        ctaLabel: { type: String },
+      },
+      validate(node) {
+        return [...nonEmptyAttribute("title")(node), ...nonEmptyAttribute("summary")(node)];
+      },
+    },
     Embed: {
       render: "Embed",
       selfClosing: true,

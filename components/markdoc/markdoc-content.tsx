@@ -5,6 +5,7 @@ import { Missing } from "@/components/content/missing";
 import { markdocConfig, validateMarkdoc } from "@/lib/markdoc";
 import { cn } from "@/lib/utils";
 
+import { ArtifactModal } from "./artifact-modal";
 import { ZoomableFigure } from "./zoomable-figure";
 
 // React components for the whitelisted Markdoc tags (PRD 18.3).
@@ -94,7 +95,17 @@ function Embed({ src, title }: { src: string; title: string; height?: number }) 
   );
 }
 
-const components = { Heading, Callout, Figure, Diagram, Steps, Step, Embed, Missing };
+const components = {
+  Heading,
+  Callout,
+  Figure,
+  Diagram,
+  Steps,
+  Step,
+  ArtifactModal,
+  Embed,
+  Missing,
+};
 
 /** Validates then renders a Markdoc document. Invalid content throws (never renders). */
 export function MarkdocContent({ node }: { node: Node }) {
