@@ -31,14 +31,14 @@ capabilities:
       - "Verify system readiness with black-box test scenarios, UAT, and k6 load testing."
 approach:
   - title: Understand
-    description: "Understand the business context, stakeholder expectations, and actual problems before defining a solution."
+    description: "Every system starts on the operational floor, never in a code editor. I sit with the people doing the work, trace where spreadsheets and handoffs break, and turn vague wishes into measurable targets we can actually test."
   - title: Map as-is
-    description: "Document existing workflows, system interactions, and operational constraints to establish the current state."
+    description: "I document how work truly moves across teams today, not just the tidy SOP in a binder. Exposing real waiting queues, copy-paste habits, and silent bypasses immediately reveals the edge cases the future system must handle."
   - title: Analyze
-    description: "Identify gaps, bottlenecks, root causes, and opportunities through structured analysis and available data."
+    description: "I diagnose what is actually broken using PIECES, Toyota Business Practices (5 Whys), or Fit-Gap analysis while auditing source data for duplicates, missing keys, and integrity risks before designing the schema."
   - title: Design to-be
-    description: "Develop an improved process or system design that addresses the identified problems while considering feasibility and business needs."
+    description: "I turn business rules into normalized ERDs, state transitions, field validations, and explicit role-based access matrices, co-writing clear acceptance criteria and forbidden cross-role checks so developers never guess."
   - title: Build
-    description: "Translate the proposed solution into practical implementation through process changes, system development, or automation."
+    description: "Instead of disappearing for months, I ship working prototypes, Odoo ERP configurations, or automations in short RAD loops, checking every increment with unit tests, realistic seeded data, and user feedback."
   - title: Verify
-    description: "Validate the outcome against defined requirements and performance indicators, then identify opportunities for further improvement."
+    description: "A system is only done when real users confirm it removes the daily bottleneck. I run black-box, UAT, and load checks across happy paths and failure cases, reporting both verified gains and remaining limits honestly."

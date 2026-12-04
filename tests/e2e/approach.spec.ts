@@ -21,7 +21,7 @@ test.describe("Phase 6 / 7C — Approach CMS-driven interactive visual storytell
     await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
     await expect(section.locator('[data-approach-visual="understand"]')).toBeVisible();
     await expect(section.getByRole("tabpanel")).toContainText(
-      "Understand the business context, stakeholder expectations, and actual problems before defining a solution.",
+      "Every system starts on the operational floor, never in a code editor.",
     );
 
     // Pointer click selects Stage 04 (Design to-be).
@@ -43,13 +43,11 @@ test.describe("Phase 6 / 7C — Approach CMS-driven interactive visual storytell
     await expect(section.locator('[data-approach-visual="verify"]')).toBeVisible();
     await expect(section.getByRole("tabpanel")).toContainText("Verify");
 
-    // Verified project evidence link navigates cleanly.
-    const projectLink = section
-      .getByRole("tabpanel")
-      .getByRole("link", { name: "Overtime Management System" });
-    await expect(projectLink).toHaveAttribute("href", "/projects/overtime-management-system");
-    await projectLink.click();
-    await expect(page).toHaveURL(/\/projects\/overtime-management-system$/);
+    // Real work-sample artifact link navigates cleanly without duplicating #projects.
+    const artifactLink = section.getByRole("tabpanel").locator("[data-approach-samples] a").first();
+    await expect(artifactLink).toHaveAttribute("href", /^\/work-samples#/);
+    await artifactLink.click();
+    await expect(page).toHaveURL(/\/work-samples#/);
 
     expect(errors).toEqual([]);
   });
