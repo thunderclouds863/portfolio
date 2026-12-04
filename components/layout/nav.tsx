@@ -43,7 +43,7 @@ async function Nav() {
               const linkClass =
                 "group relative flex min-h-9 items-center border border-transparent px-1.5 py-1 font-mono text-[11px] whitespace-nowrap text-muted hover:-translate-y-0.5 hover:border-green/60 hover:bg-green/10 hover:text-white motion-reduce:hover:translate-y-0 aria-[current=true]:border-amber aria-[current=true]:bg-amber/15 aria-[current=true]:text-amber aria-[current=true]:shadow-[0_0_10px_rgba(251,191,36,0.22)] aria-[current=page]:border-amber aria-[current=page]:bg-amber/15 aria-[current=page]:text-amber xl:px-2 xl:text-xs";
               const labelNode = item.label.startsWith("./") ? (
-                <>
+                <span className="inline">
                   <span
                     aria-hidden={isProjects ? undefined : true}
                     className={
@@ -55,7 +55,7 @@ async function Nav() {
                     ./
                   </span>
                   {item.label.slice(2)}
-                </>
+                </span>
               ) : (
                 item.label
               );
