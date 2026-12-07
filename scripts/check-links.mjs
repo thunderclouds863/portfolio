@@ -27,6 +27,7 @@ const SLEEPING_DEMOS = [
   /\.onrender\.com$/,
   /\.streamlit\.app$/,
   /-demo(-[a-z0-9]+)?\.vercel\.app$/,
+  /^demo\.keystonetech\.my\.id$/,
 ];
 
 const TIMEOUT_MS = 15_000;
