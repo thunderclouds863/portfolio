@@ -7,6 +7,7 @@ import { expect, test } from "@playwright/test";
 // published yet, so the production build has no case-study pages to test.
 
 const SLUGS = [
+  "keystone-erp",
   "fptk-sourcing-database",
   "overtime-management-system",
   "hospital-erp-prototype",
@@ -114,6 +115,9 @@ test.describe("case-study layout (1280px)", () => {
       "/projects/hospital-erp-prototype",
     );
     await page.goto("/projects/fptk-sourcing-database");
+    await expect(more.locator('a[rel="prev"]')).toHaveAttribute("href", "/projects/keystone-erp");
+    await page.goto("/projects/keystone-erp");
+    await expect(more).toBeVisible();
     await expect(more.locator('a[rel="prev"]')).toHaveCount(0);
   });
 
@@ -163,11 +167,11 @@ test("/projects lists every draft project and the filter hides non-matching ones
   await filters.getByRole("link", { name: /Analysis/ }).click();
   await expect(page).toHaveURL(/capability=analysis/);
   await expect(items.filter({ visible: true })).toHaveCount(expectedAnalysis);
-  await expect(items.filter({ visible: true }).first()).toContainText("FPTK & Sourcing Database");
+  await expect(items.filter({ visible: true }).first()).toContainText("Keystone ERP v1.1.0");
   await filters.getByRole("link", { name: /Process/ }).click();
   await expect(page).toHaveURL(/capability=process/);
   await expect(items.filter({ visible: true })).toHaveCount(expectedProcess);
-  await expect(items.filter({ visible: true }).first()).toContainText("Overtime Management System");
+  await expect(items.filter({ visible: true }).first()).toContainText("Keystone ERP v1.1.0");
 });
 
 // PRD 12: project card -> detail -> back, at desktop and phone widths.
