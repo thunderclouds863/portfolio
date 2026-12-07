@@ -1,0 +1,149 @@
+---
+title: Keystone ERP v1.1.0
+status: published
+featured: true
+order: 0
+type: freelance
+capabilities:
+  - system_analysis
+  - process_improvement
+  - system_development
+  - data
+role: Systems Analyst, Product Architect & Lead Engineer
+contribution: owner
+teamSize: 1
+period: "2026-11 - 2026-12"
+stack:
+  - Laravel 13
+  - PHP 8.5
+  - React 19
+  - TypeScript
+  - PostgreSQL 18
+  - Docker
+  - Caddy & Nginx
+  - Pest 4
+  - Cloudflare
+summary: Modular single-tenant B2B ERP and operational finance platform engineered from 5-industry discovery and UML/3NF modeling to 312 automated PostgreSQL 18 tests and a 24/7 live sandbox.
+problem: Growing B2B businesses (15 to 100 staff) outgrow spreadsheets, suffering stock leakage, missed expiry batches, uncontrolled credit limits, and delayed month-end reporting, while corporate ERPs are too costly and rigid.
+outcomes:
+  - statement: 312 automated Pest tests (11,049 assertions) passing on real PostgreSQL 18 with 100% Requirements Traceability Matrix coverage (BR-01 to BR-19) and PHPStan Level 6 (0 errors).
+    verified: true
+    evidence: Verified in QA_REPORT.md and v1.1-B verification run against PostgreSQL 18 (6 Dec 2026).
+  - statement: 0 reconciliation discrepancies (R-1 to R-7) across a 12-month dataset of 5,002 invoices, 4,828 payments, and 10,399 stock movements, plus 0 failed raw Accurate Online imports (116-column Invoice & 14-column Receipt).
+    verified: true
+    evidence: Verified via automated R-1 to R-7 reconciliation suite and direct server import test Q-A11 on Accurate Online.
+  - statement: Production p95 API latency of 92 to 210 ms, with the 5,002-invoice Operational P&L query completing in 15.6 ms and 3 real parallel proc_open concurrency tests passing with zero negative stock or cash balances.
+    verified: true
+    evidence: Measured in v1.1-B performance and concurrency verification on PostgreSQL 18 (6 Dec 2026).
+  - statement: 8/8 live production scenarios passing on Cloudflare + Render Singapore (512 MB RAM / 0.1 CPU) + Neon PostgreSQL 18 Singapore (DB_SSLMODE=require), including live Demo Reset in 67 s without OOM.
+    verified: true
+    evidence: Verified on live production URLs erp.keystonetech.my.id and demo.keystonetech.my.id (7 Dec 2026).
+thumbnail: /images/projects/keystone-erp/thumbnail.png
+thumbnailAlt: Executive Owner Dashboard of Keystone ERP v1.1.0 displaying 9 operational KPIs, receivables aging, and stock alerts
+demoUrl: https://demo.keystonetech.my.id
+gallery:
+  - image: /images/projects/keystone-erp/profit-loss.png
+    alt: Operational Profit and Loss report in Keystone ERP v1.1.0
+    caption: Track 1 Operational Finance Lite P&L with Moving Average COGS (5,002-invoice query in 15.6 ms).
+  - image: /images/projects/keystone-erp/accurate-export.png
+    alt: Accurate Online 116-column and 14-column Excel export screen in Keystone ERP
+    caption: Track 2 Accurate Online export module with BR-18 audit tracking and zero failed raw imports.
+  - image: /images/projects/keystone-erp/mobile-approval.png
+    alt: Responsive mobile Owner Approval Queue and Dashboard view at 390px width
+    caption: Mobile-ready Owner Dashboard and 1-click Approval Queue verified with zero horizontal overflow.
+---
+## Context
+
+Keystone ERP v1.1.0 is the flagship modular operational platform built under Keystone Tech Consultant. Rather than competing as generic accounting software, one modular single-tenant codebase is deployed per client (isolated instance and database), then workflows, permissions, and automated PDF documents (Delivery Orders, Invoices, plus custom Billing Letters, BAST, and Project Milestones) are tailored to each company's SOP while staying compatible with existing accounting tools.
+
+Live showroom and interactive module picker: https://erp.keystonetech.my.id  
+24/7 multi-role live sandbox: https://demo.keystonetech.my.id
+
+## Problem
+
+Mid-sized and growing B2B companies (15 to 100 staff) are caught between two costly extremes:
+
+- **Spreadsheets and chat:** Stock per warehouse and batch lives in disconnected files, expired batches are caught too late, sales admins cannot see remaining customer credit limits during order entry, and owners only learn cash and profit positions after manual month-end recaps.
+- **Corporate ERP suites:** High per-seat licensing and months-long partner customization force the client's real SOP to bend around rigid generic screens.
+
+During discovery, 5 candidate B2B industries were scored across pain intensity, market gap, budget, access, module reuse, and stability. **B2B Distribution and Wholesale (4.35/5)** was selected for the core v1.1.0 release because its inventory, purchasing, sales, and receivables core achieves maximum reuse (5/5), with **Contractors and Project Services (3.90/5)** as the next customization track.
+
+## My role
+
+Owner: I led the entire lifecycle across 6 engineering stages, from 5-industry discovery and 15 formal specifications (BRD, PRD, FSD, UML 2.5, 3NF ERD, API Spec, Security) to architecture, full-stack implementation, automated QA, and live production verification.
+
+## Requirements & Systems Analysis
+
+Domain logic was formalized into **19 core Business Rules (`BR-01` to `BR-19`)** plus **7 Finance Lite rules (`BR-20` to `BR-26`)**, backed by 4-path Gherkin acceptance scenarios (Positive, Negative, Edge/Concurrency, and Security/RBAC):
+
+- **5-Role RBAC & Segregation of Duties (`BR-12`):** `OWNER`, `SALES_ADMIN`, `WAREHOUSE_ADMIN`, `FINANCE_AR`, and `SYSTEM_ADMIN`. Approvers can never approve documents they created or submitted; sales roles have zero COGS/cost visibility in both UI and JSON payloads.
+- **Server-Driven Action Contract:** The frontend never guesses button visibility from roles alone; the backend computes `allowed_actions` per document and enforces every guard inside Policy and Action classes.
+- **Dual Credit Brake (`BR-03`):** Sales Orders exceeding credit limits or belonging to customers with invoices overdue by more than 30 days automatically route to `PENDING_APPROVAL` for Owner review.
+- **Batch & Expiry Integrity (`BR-05` to `BR-08`):** 1 Delivery Order = 1 Warehouse, strict non-negative stock, hard block on expired batches, and ordered void chain (`PAY -> INV -> DO`).
+
+{% Diagram src="/images/projects/keystone-erp/activity.svg" alt="UML 2.5 Activity Diagram for Order-to-Cash across Sales Admin, Owner, System, Warehouse Admin, and Finance AR swimlanes" caption="UML 2.5 Activity Diagram: Order-to-Cash flow with dual credit check (BR-03), Owner approval (BR-12), batch posting, invoicing, and payment allocation." /%}
+
+## Solution Design & Architecture
+
+The engineering process followed six disciplined stages:
+
+{% Steps %}
+{% Step title="01 Discovery" %}
+Evaluated 5 B2B industries using a weighted scoring matrix and defined the modular single-tenant product positioning.
+{% /Step %}
+{% Step title="02 Systems Analysis" %}
+Authored PRD, FSD, 26 Business Rules, 5-role RBAC matrix, and 4-category Gherkin acceptance scenarios.
+{% /Step %}
+{% Step title="03 UML 2.5 & 3NF ERD" %}
+Modeled Order-to-Cash Activity, Concurrent Posting Sequence, Single-Tenant Deployment, 3NF Crow's Foot ERD, and REST API contracts.
+{% /Step %}
+{% Step title="04 Modular Build" %}
+Implemented Laravel 13 (PHP 8.5) modular monolith, React 19 + TypeScript strict SPA, and PostgreSQL 18 with Dual-Mode Finance.
+{% /Step %}
+{% Step title="05 Multi-Layer QA" %}
+Executed 312 Pest tests (11,049 assertions), R-1 to R-7 reconciliation, 3 parallel proc_open concurrency tests, PHPStan Level 6, and live Accurate Online imports.
+{% /Step %}
+{% Step title="06 Live Production Verification" %}
+Verified 8/8 end-to-end production scenarios on Cloudflare + Render Singapore + Neon PostgreSQL 18 Singapore.
+{% /Step %}
+{% /Steps %}
+
+### Concurrency & Ledger Integrity
+
+To prevent overselling or negative cash under simultaneous postings, every state-changing endpoint enforces `Idempotency-Key`, optimistic locking (`version` returning `409 VERSION_CONFLICT`), and PostgreSQL `SELECT ... FOR UPDATE` in canonical row order. Money is stored and computed as exact integer Rupiah (`bcmath`, zero floats), and database triggers enforce append-only immutability on `audit_logs`, `stock_movements`, and `cash_movements`.
+
+{% Diagram src="/images/projects/keystone-erp/sequence.svg" alt="UML 2.5 Sequence Diagram showing two warehouse admins posting concurrent Delivery Orders protected by Idempotency-Key and PostgreSQL SELECT FOR UPDATE" caption="UML 2.5 Sequence Diagram: Concurrent Delivery Order posting with Idempotency-Key and canonical SELECT ... FOR UPDATE row locking." /%}
+
+### Single-Tenant Deployment & Data Model
+
+Each client runs on an isolated single-tenant Docker Compose stack (Caddy 2 automatic HTTPS/HSTS/CSP, PHP 8.5-FPM + Laravel 13, PostgreSQL 18 with non-destructive `keystone_app` DB role, and encrypted offsite `pg_dump` backups via `rclone crypt`). Tenant boundaries are enforced with fail-closed `company_id` global scopes and composite foreign keys `(company_id, id)`.
+
+{% Diagram src="/images/projects/keystone-erp/deployment.svg" alt="UML 2.5 Deployment Diagram showing single-tenant VPS trust boundary, Caddy 2 proxy, Laravel 13 PHP-FPM, PostgreSQL 18, scheduler, and offsite backup" caption="UML 2.5 Deployment Diagram: Single-tenant trust boundary, FastCGI/SQL protocols, and fail-closed tenant isolation." /%}
+
+{% Diagram src="/images/projects/keystone-erp/erd-a.svg" alt="3NF Crow's Foot ERD showing companies, users, warehouses, customers, products, price tiers, document sequences, idempotency keys, and audit logs" caption="3NF Crow's Foot ERD (Core Master Data, Authentication, Numbering & Audit)." /%}
+
+## Dual-Mode Finance & Security Hardening
+
+Keystone ERP v1.1.0 ships with a toggleable **Dual-Mode Finance** architecture:
+
+- **Track 1 - Operational Finance Lite:** Forward-only Moving Average COGS (`CostEngine`), non-negative `CashLedger`, Supplier Bills & Payments, Operating Expenses, Cash Book, Cash Flow, AP Aging, and Operational P&L without requiring a second software subscription.
+- **Track 2 - Accurate Online Integration:** Verbatim 116-column Sales Invoice and 14-column Sales Receipt `.xlsx` exports tested directly against Accurate Online servers with `BR-18` export audit tracking and re-export confirmation.
+- **OWASP Top 10 & UU PDP Readiness:** Sanctum SPA cookies (`HttpOnly`, `Secure`, `SameSite=Lax`), `X-XSRF-TOKEN`, `Sec-Fetch-Site: same-origin` guard for PDF tabs, Argon2id hashing, DomPDF SSRF protection (`isRemoteEnabled=false`), CSV/XLSX formula sanitization, and documented UU PDP No. 27/2022 contact anonymization workflows.
+
+{% Callout tone="note" %}
+Four runtime S1 defects discovered during QA (PDF print via window.open noreferrer, export temp permissions, Demo Reset lock permissions, and nullable company_id audit log scoping) were resolved and permanently locked with automated regression tests.
+{% /Callout %}
+
+## Verification & Outcomes
+
+All engineering claims were verified against real PostgreSQL 18 and live production infrastructure:
+
+- **Automated Test Suite:** 312 Pest 4 tests (11,049 assertions) passing on PostgreSQL 18; PHPStan Level 6 with 0 errors.
+- **Reconciliation (`R-1` to `R-7`):** 0 discrepancy to 1 Rupiah across 5,002 invoices, 4,828 payments, and 10,399 stock movements.
+- **Parallel Concurrency:** 3 real `proc_open` parallel tests (Cash Out, Supplier Payment, Goods Receipt Cancel vs Bill) verified exactly one winner and zero negative balances.
+- **Performance:** Production p95 API latency 92 to 210 ms; 5,002-invoice P&L query in 15.6 ms; Dashboard p95 in 123 ms; Quick Search in 105 ms.
+- **Live Production Check:** 8/8 scenarios passed on Cloudflare (`erp.keystonetech.my.id`) + Render Free Docker Singapore 512 MB / 0.1 CPU (`demo.keystonetech.my.id`) + Neon PostgreSQL 18 Singapore (`DB_SSLMODE=require`), with PDF generation in 1.41 to 1.73 s and full Demo Reset completing in 67 s without OOM.
+
+## Reflection
+
+Treating systems analysis, concurrency modeling, and reconciliation tests as first-class engineering deliverables before writing UI code prevented the silent accounting and stock drift that typically breaks custom B2B software in production. The modular single-tenant foundation also makes client-specific SOP customization and dedicated VPS scaling straightforward without re-architecting the core.

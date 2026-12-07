@@ -9,4 +9,6 @@ highlights:
     scope: owner
   - text: Built Odoo ERP customizations, FlexSim and ExtendSim simulation models, Excel VBA tools, web information systems and Arduino IoT prototypes.
     scope: owner
+  - text: Designed, architected, and shipped Keystone ERP v1.1.0 (modular single-tenant B2B ERP on Laravel 13, React 19 TypeScript, and PostgreSQL 18) with 15 technical specs, 26 Business Rules, Dual-Mode Finance (Operational Finance Lite & Accurate Online export), 312 automated Pest tests (0 reconciliation diff across 5,002 invoices), and 8/8 live production scenarios verified.
+    scope: owner
 tags: []
