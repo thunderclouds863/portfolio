@@ -9,10 +9,11 @@ import type { ProjectView } from "@/lib/views";
 
 import { Section } from "./section";
 
-// FR-PRJ-01: featured case studies with pinned complete end-to-end study on top + Odoo ERP badge.
+// FR-PRJ-01: featured case studies with Keystone ERP pinned first, followed by Inventory & Odoo ERP.
 const HOMEPAGE_PIN_ORDER: Record<string, number> = {
-  "inventory-system-django": 0,
-  "hospital-erp-prototype": 1,
+  "keystone-erp": 0,
+  "inventory-system-django": 1,
+  "hospital-erp-prototype": 2,
 };
 
 function Projects({ projects, number }: { projects: ProjectView[]; number: string }) {
@@ -30,11 +31,13 @@ function Projects({ projects, number }: { projects: ProjectView[]; number: strin
         <Reveal as="ul" stagger className="flex flex-col gap-10 md:gap-14">
           {orderedProjects.map((project, index) => {
             const badge =
-              project.slug === "inventory-system-django"
-                ? "★ PINNED COMPLETE CASE STUDY · E-Journal Undip (Jun 2025) + UML 2.5 & Crow's Foot ERD"
-                : project.slug === "hospital-erp-prototype"
-                  ? "★ FEATURED ODOO ERP PROTOTYPE · Procurement, Inventory, Pharmacy & Custom Finance Modules"
-                  : null;
+              project.slug === "keystone-erp"
+                ? "★ PINNED FLAGSHIP ERP · 15 Technical Specs · Dual-Mode Finance · 312 Pest Tests & Live Demo"
+                : project.slug === "inventory-system-django"
+                  ? "★ COMPLETE CASE STUDY · E-Journal Undip (Jun 2025) + UML 2.5 & Crow's Foot ERD"
+                  : project.slug === "hospital-erp-prototype"
+                    ? "★ FEATURED ODOO ERP PROTOTYPE · Procurement, Inventory, Pharmacy & Custom Finance Modules"
+                    : null;
             return (
               <li key={project.slug} className={cn("md:w-[92%]", index % 2 === 1 && "md:ml-auto")}>
                 {badge ? (
