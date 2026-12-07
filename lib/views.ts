@@ -269,9 +269,9 @@ export async function loadHomeData({ drafts }: { drafts: boolean }): Promise<Hom
       .filter((p) => p.featured)
       .sort((a, b) => {
         const pin: Record<string, number> = {
-          "inventory-system-django": 0,
-          "hospital-erp-prototype": 1,
-          "fptk-sourcing-database": 2,
+          "keystone-erp": 0,
+          "inventory-system-django": 1,
+          "hospital-erp-prototype": 2,
         };
         return (pin[a.slug] ?? 99) - (pin[b.slug] ?? 99);
       })
