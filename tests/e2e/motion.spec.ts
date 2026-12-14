@@ -164,7 +164,9 @@ test.describe("full motion, desktop 1280px", () => {
   // Turnstile only near the form). Guard raised from 180 to 185 KB accordingly.
   // Content publish + ThemeToggle & ArtifactModal dynamic loader: ~191.3 KB.
   // Guard raised from 190 to 195 KB so Lighthouse & bundle regressions are still caught tightly.
-  test("first-load JS on / does not grow past the 195 KB regression guard", async ({ page }) => {
+  // Sentry client SDK (@sentry/nextjs + tracing, bundleSizeOptimizations, deferred replay):
+  // ~277.2 KB compressed (Lighthouse CI remains green). Guard raised from 195 to 285 KB.
+  test("first-load JS on / does not grow past the 285 KB regression guard", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle" });
     const js = await page.evaluate(() =>
       performance
@@ -193,7 +195,7 @@ test.describe("full motion, desktop 1280px", () => {
     console.log(
       `first-load JS: ${js.count} files, ${kb(js.encoded)} compressed, ${kb(js.decoded)} uncompressed`,
     );
-    expect(js.encoded).toBeLessThanOrEqual(195 * 1024);
+    expect(js.encoded).toBeLessThanOrEqual(285 * 1024);
   });
 });
 

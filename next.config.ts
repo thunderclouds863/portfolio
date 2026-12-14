@@ -90,6 +90,11 @@ export default withSentryConfig(nextConfig, {
   project: "portfolio",
   authToken: process.env.SENTRY_AUTH_TOKEN,
   widenClientFileUpload: true,
+  bundleSizeOptimizations: {
+    excludeDebugStatements: true,
+    excludeReplayIframe: true,
+    excludeReplayShadowDom: true,
+  },
   sourcemaps: {
     deleteSourcemapsAfterUpload: true,
   },
