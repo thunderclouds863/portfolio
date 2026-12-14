@@ -28,6 +28,7 @@ function buildCsp({ admin = false } = {}) {
     `img-src 'self' data: blob:${extra.img}`,
     `font-src 'self'${extra.font}`,
     `connect-src 'self' https://challenges.cloudflare.com https://*.ingest.us.sentry.io${extra.connect}`,
+    "worker-src 'self' blob:",
     "frame-src https://challenges.cloudflare.com",
     "frame-ancestors 'none'",
     "base-uri 'self'",
@@ -89,5 +90,8 @@ export default withSentryConfig(nextConfig, {
   project: "portfolio",
   authToken: process.env.SENTRY_AUTH_TOKEN,
   widenClientFileUpload: true,
+  sourcemaps: {
+    deleteSourcemapsAfterUpload: true,
+  },
   silent: !process.env.CI,
 });
