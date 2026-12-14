@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs/config";
 
 const isDev = process.env.NODE_ENV === "development";
 // Safari/WebKit applies upgrade-insecure-requests to http://localhost too, which
@@ -26,7 +27,7 @@ function buildCsp({ admin = false } = {}) {
     `style-src 'self' 'unsafe-inline'${extra.style}`,
     `img-src 'self' data: blob:${extra.img}`,
     `font-src 'self'${extra.font}`,
-    `connect-src 'self' https://challenges.cloudflare.com${extra.connect}`,
+    `connect-src 'self' https://challenges.cloudflare.com https://*.ingest.us.sentry.io${extra.connect}`,
     "frame-src https://challenges.cloudflare.com",
     "frame-ancestors 'none'",
     "base-uri 'self'",
@@ -83,4 +84,10 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withSentryConfig(nextConfig, {
+  org: "keystone-tech-consultant",
+  project: "portfolio",
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  widenClientFileUpload: true,
+  silent: !process.env.CI,
+});
