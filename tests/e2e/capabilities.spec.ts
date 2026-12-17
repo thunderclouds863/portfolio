@@ -15,7 +15,8 @@ test.describe("Phase 9 — Capabilities editorial layout & responsiveness", () =
     await expect(pillars.nth(1)).toContainText("Business Process Improvement");
     await expect(pillars.nth(2)).toContainText("System Development");
 
-    // Verify bounded inline evidence + filter archive link for System Development.
+    // Expand progressive-disclosure evidence + verify filter archive link for System Development.
+    await pillars.nth(2).locator("summary").click();
     const devMore = pillars.nth(2).getByRole("link", { name: /\+\d+ more/ });
     await expect(devMore).toHaveAttribute("href", "/projects?capability=development");
 

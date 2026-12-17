@@ -128,7 +128,8 @@ function WireframeOrb({ highlighted = false, className }: WireframeOrbProps) {
           const a = proj[ai]!;
           const b = proj[bi]!;
           const depth = ((a.z + b.z) * 0.5 + 1) * 0.5;
-          const alpha = (highlightedRef.current ? 0.16 : 0.08) + depth * (highlightedRef.current ? 0.34 : 0.2);
+          const alpha =
+            (highlightedRef.current ? 0.16 : 0.08) + depth * (highlightedRef.current ? 0.34 : 0.2);
           ctx.strokeStyle = `rgba(${lineColor}, ${alpha.toFixed(3)})`;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
@@ -156,14 +157,7 @@ function WireframeOrb({ highlighted = false, className }: WireframeOrbProps) {
     };
   }, []);
 
-  return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      data-wireframe-orb=""
-      className={className}
-    />
-  );
+  return <canvas ref={canvasRef} aria-hidden="true" data-wireframe-orb="" className={className} />;
 }
 
 export { WireframeOrb };

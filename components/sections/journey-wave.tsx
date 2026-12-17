@@ -40,10 +40,7 @@ function formatRange(start: string, end: string | null, current: boolean) {
  */
 function JourneyWave({ items, allowShowAll = false }: JourneyWaveProps) {
   // Sort chronologically left-to-right; default active to the most recent milestone.
-  const ordered = useMemo(
-    () => [...items].sort((a, b) => a.start.localeCompare(b.start)),
-    [items],
-  );
+  const ordered = useMemo(() => [...items].sort((a, b) => a.start.localeCompare(b.start)), [items]);
 
   const [activeIdx, setActiveIdx] = useState(Math.max(0, ordered.length - 1));
   const [expanded, setExpanded] = useState(false);
@@ -59,7 +56,7 @@ function JourneyWave({ items, allowShowAll = false }: JourneyWaveProps) {
           <button
             type="button"
             onClick={() => setShowAll(false)}
-            className="border-border-strong bg-panel text-muted hover:border-amber hover:text-white rounded-full border px-4 py-1.5 font-mono text-xs transition-colors"
+            className="border-border-strong bg-panel text-muted hover:border-amber rounded-full border px-4 py-1.5 font-mono text-xs transition-colors hover:text-white"
           >
             Sine-wave view
           </button>
@@ -147,7 +144,7 @@ function JourneyWave({ items, allowShowAll = false }: JourneyWaveProps) {
         <div className="flex items-start justify-between gap-4">
           <span
             aria-hidden="true"
-            className="font-display text-white/15 text-[clamp(4.25rem,8.5vw,7.5rem)] leading-[0.82] font-bold tracking-tighter tabular-nums select-none"
+            className="font-display text-[clamp(4.25rem,8.5vw,7.5rem)] leading-[0.82] font-bold tracking-tighter text-white/40 tabular-nums select-none"
           >
             {shortYear(active.start)}
           </span>
@@ -155,7 +152,7 @@ function JourneyWave({ items, allowShowAll = false }: JourneyWaveProps) {
             <button
               type="button"
               onClick={() => setShowAll(true)}
-              className="border-border-strong text-muted hover:border-amber hover:text-white rounded-full border px-3 py-1 font-mono text-[11px] transition-colors"
+              className="border-border-strong text-muted hover:border-amber rounded-full border px-3 py-1 font-mono text-[11px] transition-colors hover:text-white"
             >
               Show all
             </button>
@@ -166,7 +163,7 @@ function JourneyWave({ items, allowShowAll = false }: JourneyWaveProps) {
           <p className="text-meta text-amber text-xs">
             {formatRange(active.start, active.end, activeCurrent)}
           </p>
-          <h3 className="font-display text-xl font-semibold leading-snug text-white md:text-2xl">
+          <h3 className="font-display text-xl leading-snug font-semibold text-white md:text-2xl">
             {active.role}
           </h3>
           <p className="text-meta text-green text-xs">{active.organization}</p>
@@ -186,10 +183,15 @@ function JourneyWave({ items, allowShowAll = false }: JourneyWaveProps) {
               aria-expanded={expanded}
               className="text-meta text-green-dim hover:text-amber inline-flex items-center gap-1 self-start text-xs transition-colors"
             >
-              <span>{expanded ? "Hide details" : `Read full milestone (${active.highlights.length})`}</span>
+              <span>
+                {expanded ? "Hide details" : `Read full milestone (${active.highlights.length})`}
+              </span>
               <ChevronDown
                 aria-hidden="true"
-                className={cn("size-3.5 transition-transform duration-300", expanded && "rotate-180")}
+                className={cn(
+                  "size-3.5 transition-transform duration-300",
+                  expanded && "rotate-180",
+                )}
               />
             </button>
 
@@ -203,7 +205,9 @@ function JourneyWave({ items, allowShowAll = false }: JourneyWaveProps) {
                     <span>
                       {h.text}
                       {h.scope !== "unset" ? (
-                        <span className="text-meta ml-1 opacity-75">({scopeShortLabel[h.scope]})</span>
+                        <span className="text-meta ml-1 opacity-75">
+                          ({scopeShortLabel[h.scope]})
+                        </span>
                       ) : null}
                     </span>
                   </li>
@@ -215,12 +219,12 @@ function JourneyWave({ items, allowShowAll = false }: JourneyWaveProps) {
       </div>
 
       {/* Right ~62%: Continuous Organic SVG Sine-Wave Curve */}
-      <div className="relative overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:col-span-7">
+      <div className="relative [scrollbar-width:none] overflow-x-auto lg:col-span-7 [&::-webkit-scrollbar]:hidden">
         <div className="relative min-w-[540px] py-2">
           <svg
             viewBox={`0 0 ${width} 260`}
             className="h-auto w-full overflow-visible"
-            role="img"
+            role="group"
             aria-label="Career journey sine wave timeline"
           >
             {/* Base wave */}
@@ -257,7 +261,7 @@ function JourneyWave({ items, allowShowAll = false }: JourneyWaveProps) {
                   key={item.slug}
                   role="button"
                   tabIndex={0}
-                  aria-label={`${shortYear(item.start)} ${item.role} at ${item.organization}`}
+                  aria-label={`${shortYear(item.start)} ${short} — ${item.role} at ${item.organization}`}
                   aria-pressed={isSelected}
                   onClick={() => {
                     setActiveIdx(idx);
@@ -322,7 +326,7 @@ function JourneyWave({ items, allowShowAll = false }: JourneyWaveProps) {
                     textAnchor="middle"
                     className={cn(
                       "font-mono text-[10px] font-medium",
-                      isSelected ? "fill-amber" : "fill-muted/70",
+                      isSelected ? "fill-amber" : "fill-muted",
                     )}
                   >
                     {shortYear(item.start)}

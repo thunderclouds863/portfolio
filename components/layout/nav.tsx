@@ -9,7 +9,7 @@ function Nav() {
         <div className="pointer-events-auto flex items-center gap-3">
           <Link
             href="/"
-            className="border-border bg-bg/75 font-mono text-xs font-medium tracking-widest text-white uppercase transition-colors duration-(--dur-fast) hover:border-amber/60 hover:text-amber inline-flex min-h-9 items-center gap-2 rounded-full border px-3 py-1.5 backdrop-blur-md"
+            className="border-border bg-bg/75 hover:border-amber/60 hover:text-amber inline-flex min-h-9 items-center gap-2 rounded-full border px-3 py-1.5 font-mono text-xs font-medium tracking-widest text-white uppercase backdrop-blur-md transition-colors duration-(--dur-fast)"
           >
             <span className="bg-green/15 border-green/40 text-green rounded-sm border px-1.5 py-0.5 text-[10px]">
               DESI

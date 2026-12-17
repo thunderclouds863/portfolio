@@ -58,14 +58,16 @@ const SPOTLIGHT_META: Record<string, SpotlightMeta> = {
         step: "03",
         label: "Laravel 13 + React Core",
         sub: "PostgreSQL 18 · Single-tenant",
-        artifact: "Dual-Mode Finance (Operational P&L + Accurate Online export) with integer Rupiah ledger.",
+        artifact:
+          "Dual-Mode Finance (Operational P&L + Accurate Online export) with integer Rupiah ledger.",
       },
       {
         id: "qa",
         step: "04",
         label: "Multi-Layer QA Suite",
         sub: "11,049 assertions · PHPStan L6",
-        artifact: "312 Pest tests, 0 reconciliation diffs (R-1 to R-7), 3 parallel concurrency tests.",
+        artifact:
+          "312 Pest tests, 0 reconciliation diffs (R-1 to R-7), 3 parallel concurrency tests.",
       },
       {
         id: "sandbox",
@@ -105,7 +107,8 @@ const SPOTLIGHT_META: Record<string, SpotlightMeta> = {
         step: "03",
         label: "Django RAD Prototype",
         sub: "Python · SQLite · Docker",
-        artifact: "Centralized web system published in E-Journal Universitas Diponegoro (Jun 2025).",
+        artifact:
+          "Centralized web system published in E-Journal Universitas Diponegoro (Jun 2025).",
       },
       {
         id: "perf",
@@ -178,8 +181,20 @@ function ProjectSpotlight({ projects }: ProjectSpotlightProps) {
       { value: `${active.stack.length}`, label: "Core Technologies" },
     ],
     pipeline: [
-      { id: "p1", step: "01", label: "Analysis", sub: "Requirements", artifact: active.problem || active.summary },
-      { id: "p2", step: "02", label: "Delivery", sub: "Verified build", artifact: active.outcomes[0]?.statement || "Delivered working system." },
+      {
+        id: "p1",
+        step: "01",
+        label: "Analysis",
+        sub: "Requirements",
+        artifact: active.problem || active.summary,
+      },
+      {
+        id: "p2",
+        step: "02",
+        label: "Delivery",
+        sub: "Verified build",
+        artifact: active.outcomes[0]?.statement || "Delivered working system.",
+      },
     ],
   };
 
@@ -197,7 +212,11 @@ function ProjectSpotlight({ projects }: ProjectSpotlightProps) {
     <div className="flex flex-col gap-7" data-project-spotlight="">
       {/* Selector pills + stepper */}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div role="tablist" aria-label="Featured systems" className="flex flex-wrap items-center gap-2">
+        <div
+          role="tablist"
+          aria-label="Featured systems"
+          className="flex flex-wrap items-center gap-2"
+        >
           {projects.map((p, idx) => {
             const m = SPOTLIGHT_META[p.slug];
             const selected = idx === activeIdx;
@@ -211,11 +230,11 @@ function ProjectSpotlight({ projects }: ProjectSpotlightProps) {
                 className={cn(
                   "ease-pixel inline-flex min-h-10 items-center gap-2 rounded-full border px-4 py-2 font-mono text-xs transition-all duration-300",
                   selected
-                    ? "border-amber bg-amber text-bg font-medium shadow-pixel-amber"
+                    ? "border-amber bg-amber text-bg shadow-pixel-amber font-medium"
                     : "border-border-strong bg-panel text-muted hover:bg-elevated hover:text-white",
                 )}
               >
-                <span className={selected ? "text-bg/75" : "text-green-dim"}>
+                <span className={selected ? "text-bg" : "text-green-dim"}>
                   {m?.indexLabel ?? String(idx + 1).padStart(2, "0")}
                 </span>
                 <span>{m?.shortTitle ?? p.title}</span>
@@ -248,7 +267,7 @@ function ProjectSpotlight({ projects }: ProjectSpotlightProps) {
               type="button"
               onClick={() => selectProject(activeIdx - 1)}
               aria-label="Previous featured project"
-              className="border-border-strong bg-panel text-white hover:border-amber inline-flex size-10 items-center justify-center rounded-full border transition-colors"
+              className="border-border-strong bg-panel hover:border-amber inline-flex size-10 items-center justify-center rounded-full border text-white transition-colors"
             >
               <ChevronLeft aria-hidden="true" className="size-4" />
             </button>
@@ -256,7 +275,7 @@ function ProjectSpotlight({ projects }: ProjectSpotlightProps) {
               type="button"
               onClick={() => selectProject(activeIdx + 1)}
               aria-label="Next featured project"
-              className="border-border-strong bg-panel text-white hover:border-amber inline-flex size-10 items-center justify-center rounded-full border transition-colors"
+              className="border-border-strong bg-panel hover:border-amber inline-flex size-10 items-center justify-center rounded-full border text-white transition-colors"
             >
               <ChevronRight aria-hidden="true" className="size-4" />
             </button>
@@ -296,10 +315,17 @@ function ProjectSpotlight({ projects }: ProjectSpotlightProps) {
           </div>
 
           {/* Monochrome mono tech tags (no chunky filled pills) */}
-          <ul aria-label="Technology stack" className="text-meta text-muted flex flex-wrap gap-x-3 gap-y-1 text-xs">
+          <ul
+            aria-label="Technology stack"
+            className="text-meta text-muted flex flex-wrap gap-x-3 gap-y-1 text-xs"
+          >
             {active.stack.slice(0, 6).map((tech, i) => (
               <li key={tech} className="inline-flex items-center gap-3">
-                {i > 0 ? <span aria-hidden="true" className="text-border-strong">/</span> : null}
+                {i > 0 ? (
+                  <span aria-hidden="true" className="text-border-strong">
+                    /
+                  </span>
+                ) : null}
                 <span>{tech}</span>
               </li>
             ))}
@@ -313,7 +339,7 @@ function ProjectSpotlight({ projects }: ProjectSpotlightProps) {
                 href={active.demoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="bg-amber text-bg hover:brightness-105 inline-flex min-h-9 items-center gap-1.5 rounded-full px-4 py-1.5 font-mono text-xs font-medium transition-all"
+                className="bg-amber text-bg inline-flex min-h-9 items-center gap-1.5 rounded-full px-4 py-1.5 font-mono text-xs font-medium transition-all hover:brightness-105"
               >
                 Live Demo
                 <ExternalLink aria-hidden="true" className="size-3.5" />
@@ -323,7 +349,7 @@ function ProjectSpotlight({ projects }: ProjectSpotlightProps) {
                 href={active.repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="border-border-strong bg-elevated text-white hover:border-amber inline-flex min-h-9 items-center gap-1.5 rounded-full border px-4 py-1.5 font-mono text-xs transition-colors"
+                className="border-border-strong bg-elevated hover:border-amber inline-flex min-h-9 items-center gap-1.5 rounded-full border px-4 py-1.5 font-mono text-xs text-white transition-colors"
               >
                 Source Code
                 <Code2 aria-hidden="true" className="size-3.5" />

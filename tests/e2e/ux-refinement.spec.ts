@@ -22,7 +22,9 @@ test.describe("Phase 3 UX refinement (desktop 1280px)", () => {
     await expect(page.locator("html")).not.toHaveAttribute("data-theme", "light");
   });
 
-  test("floating bottom dock renders core links and highlights active section", async ({ page }) => {
+  test("floating bottom dock renders core links and highlights active section", async ({
+    page,
+  }) => {
     await page.goto("/");
     const dock = page.locator("[data-bottom-dock]");
     await expect(dock).toBeVisible();
@@ -46,7 +48,9 @@ test.describe("Phase 3 UX refinement (desktop 1280px)", () => {
     await expect(page.locator('#top[data-portrait-revealed="true"]')).toBeVisible();
   });
 
-  test("single-spotlight case study switches projects and opens details drawer", async ({ page }) => {
+  test("single-spotlight case study switches projects and opens details drawer", async ({
+    page,
+  }) => {
     await page.goto("/");
     const spotlight = page.locator("[data-project-spotlight]");
     await spotlight.scrollIntoViewIfNeeded();

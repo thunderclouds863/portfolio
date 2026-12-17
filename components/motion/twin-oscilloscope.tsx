@@ -101,7 +101,7 @@ function TwinOscilloscope({ ptrX, ptrY, active, className }: TwinOscilloscopePro
 
   return (
     <div className={className} data-oscilloscope="">
-      <div className="mb-1.5 flex items-center justify-between font-mono text-[9px] tracking-widest text-muted/75 uppercase">
+      <div className="text-muted/75 mb-1.5 flex items-center justify-between font-mono text-[9px] tracking-widest uppercase">
         <span className="inline-flex items-center gap-1.5">
           <span className="bg-green size-1.5 rounded-full" aria-hidden="true" />
           OSC // LIVE

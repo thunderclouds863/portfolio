@@ -354,21 +354,14 @@ function PullCordSwitch() {
           className="overflow-visible"
         >
           {/* Ceiling grommet */}
-          <rect
-            x="20"
-            y="0"
-            width="8"
-            height="4"
-            rx="1"
-            className="fill-muted/50"
-          />
+          <rect x="20" y="0" width="8" height="4" rx="1" className="fill-muted/50" />
           {/* Elastic cord */}
           <path
             d={`M 24 4 Q ${ctrlX} ${ctrlY} ${endX} ${endY}`}
             stroke="currentColor"
             strokeWidth="1.5"
             strokeLinecap="round"
-            className="text-muted/70 group-hover:text-white transition-colors duration-200"
+            className="text-muted/70 transition-colors duration-200 group-hover:text-white"
           />
           {/* Subtle ambient glow in dark mode */}
           {!isLight ? (
@@ -397,7 +390,7 @@ function PullCordSwitch() {
             r="6"
             className={
               isLight
-                ? "fill-white stroke-muted stroke-[1.5]"
+                ? "stroke-muted fill-white stroke-[1.5]"
                 : armed
                   ? "fill-yellow stroke-amber stroke-[1.5]"
                   : "fill-amber stroke-bg stroke-[1.25]"
@@ -417,7 +410,7 @@ function PullCordSwitch() {
       <span
         role="tooltip"
         aria-hidden={!hovered}
-        className="border-border-strong bg-panel text-white shadow-pixel pointer-events-none absolute top-[44px] right-11 rounded-full border px-2.5 py-1 font-mono text-[10px] tracking-wide whitespace-nowrap transition-all duration-300"
+        className="border-border-strong bg-panel shadow-pixel pointer-events-none absolute top-[44px] right-11 rounded-full border px-2.5 py-1 font-mono text-[10px] tracking-wide whitespace-nowrap text-white transition-all duration-300"
         style={{
           opacity: hovered && pullY < 8 ? 1 : 0,
           transform: hovered && pullY < 8 ? "translateX(0)" : "translateX(6px)",

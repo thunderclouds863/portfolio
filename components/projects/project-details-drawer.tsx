@@ -1,6 +1,13 @@
 "use client";
 
-import { ArrowUpRight, CheckCircle2, Code2, ExternalLink, SlidersHorizontal, XIcon } from "lucide-react";
+import {
+  ArrowUpRight,
+  CheckCircle2,
+  Code2,
+  ExternalLink,
+  SlidersHorizontal,
+  XIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { Dialog as DialogPrimitive } from "radix-ui";
 
@@ -29,7 +36,7 @@ function ProjectDetailsDrawer({ project, tags, badge }: ProjectDetailsDrawerProp
         <button
           type="button"
           data-project-details-trigger={project.slug}
-          className="border-border-strong bg-elevated/70 text-white hover:border-amber/70 hover:text-amber ease-pixel relative z-10 inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-mono text-xs transition-colors duration-(--dur-fast)"
+          className="border-border-strong bg-elevated/70 hover:border-amber/70 hover:text-amber ease-pixel relative z-10 inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-mono text-xs text-white transition-colors duration-(--dur-fast)"
         >
           <SlidersHorizontal aria-hidden="true" className="size-3.5" />
           View details
@@ -58,7 +65,7 @@ function ProjectDetailsDrawer({ project, tags, badge }: ProjectDetailsDrawerProp
             </div>
             <DialogPrimitive.Close
               aria-label={`Close ${project.title} details`}
-              className="border-border-strong text-muted hover:border-amber hover:text-white inline-flex size-10 shrink-0 items-center justify-center rounded-full border transition-colors"
+              className="border-border-strong text-muted hover:border-amber inline-flex size-10 shrink-0 items-center justify-center rounded-full border transition-colors hover:text-white"
             >
               <XIcon aria-hidden="true" className="size-4" />
             </DialogPrimitive.Close>
@@ -143,7 +150,7 @@ function ProjectDetailsDrawer({ project, tags, badge }: ProjectDetailsDrawerProp
           <div className="border-border mt-auto flex flex-wrap items-center gap-3 border-t pt-6">
             <Link
               href={`/projects/${project.slug}`}
-              className="bg-amber text-bg hover:brightness-105 inline-flex min-h-10 items-center gap-1.5 rounded-full px-5 py-2 font-mono text-xs font-medium tracking-wide uppercase transition-all"
+              className="bg-amber text-bg inline-flex min-h-10 items-center gap-1.5 rounded-full px-5 py-2 font-mono text-xs font-medium tracking-wide uppercase transition-all hover:brightness-105"
             >
               Read full case study
               <ArrowUpRight aria-hidden="true" className="size-3.5" />
@@ -153,7 +160,7 @@ function ProjectDetailsDrawer({ project, tags, badge }: ProjectDetailsDrawerProp
                 href={project.demoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="border-border-strong bg-elevated text-white hover:border-amber inline-flex min-h-10 items-center gap-1.5 rounded-full border px-4 py-2 font-mono text-xs transition-colors"
+                className="border-border-strong bg-elevated hover:border-amber inline-flex min-h-10 items-center gap-1.5 rounded-full border px-4 py-2 font-mono text-xs text-white transition-colors"
               >
                 Live demo
                 <ExternalLink aria-hidden="true" className="size-3.5" />
@@ -164,7 +171,7 @@ function ProjectDetailsDrawer({ project, tags, badge }: ProjectDetailsDrawerProp
                 href={project.repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="border-border-strong text-muted hover:border-amber hover:text-white inline-flex min-h-10 items-center gap-1.5 rounded-full border px-4 py-2 font-mono text-xs transition-colors"
+                className="border-border-strong text-muted hover:border-amber inline-flex min-h-10 items-center gap-1.5 rounded-full border px-4 py-2 font-mono text-xs transition-colors hover:text-white"
               >
                 Source
                 <Code2 aria-hidden="true" className="size-3.5" />

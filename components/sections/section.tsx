@@ -25,7 +25,7 @@ function Section({ id, number, title, className, children }: SectionProps) {
       aria-labelledby={titleId}
       data-section={id}
       className={cn(
-        "spatial-stage border-border relative overflow-x-clip border-t py-20 md:py-28 lg:py-32 first:border-t-0",
+        "spatial-stage border-border relative overflow-x-clip border-t py-20 first:border-t-0 md:py-28 lg:py-32",
         className,
       )}
     >

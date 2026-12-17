@@ -179,7 +179,7 @@ function RepoLink({ href, title, className }: { href: string; title: string; cla
       rel="noopener noreferrer"
       data-repo-link=""
       className={cn(
-        "text-muted hover:text-white inline-flex min-h-9 items-center gap-1 font-mono text-xs underline-offset-4 transition-colors duration-(--dur-fast) hover:underline",
+        "text-muted inline-flex min-h-9 items-center gap-1 font-mono text-xs underline-offset-4 transition-colors duration-(--dur-fast) hover:text-white hover:underline",
         className,
       )}
     >

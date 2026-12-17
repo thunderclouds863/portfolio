@@ -105,7 +105,7 @@ function SpatialHud() {
             }}
           />
         </div>
-        <span className="font-mono text-[10px] tracking-widest text-muted/75 tabular-nums">
+        <span className="text-muted/75 font-mono text-[10px] tracking-widest tabular-nums">
           {current.index}
         </span>
       </aside>
@@ -114,7 +114,7 @@ function SpatialHud() {
       <div
         aria-hidden="true"
         data-telemetry-left=""
-        className="pointer-events-none fixed bottom-6 left-6 z-30 hidden items-center gap-2.5 font-mono text-[10px] tracking-wider text-muted opacity-50 select-none lg:flex print:hidden"
+        className="text-muted pointer-events-none fixed bottom-6 left-6 z-30 hidden items-center gap-2.5 font-mono text-[10px] tracking-wider opacity-50 select-none lg:flex print:hidden"
       >
         <svg width="18" height="10" viewBox="0 0 18 10" fill="none" className="text-green">
           <path
@@ -139,7 +139,7 @@ function SpatialHud() {
       <div
         aria-hidden="true"
         data-telemetry-right=""
-        className="pointer-events-none fixed right-6 bottom-6 z-30 hidden items-center gap-2 font-mono text-[10px] tracking-wider text-muted opacity-50 select-none lg:flex print:hidden"
+        className="text-muted pointer-events-none fixed right-6 bottom-6 z-30 hidden items-center gap-2 font-mono text-[10px] tracking-wider opacity-50 select-none lg:flex print:hidden"
       >
         <span>
           PROJECTS: <span className="text-white">3</span>

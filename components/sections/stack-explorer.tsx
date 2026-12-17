@@ -124,7 +124,7 @@ function StackExplorer({ categories, projectTitles }: StackExplorerProps) {
                 )}
               >
                 <span>{cat.label}</span>
-                <span className={cn("text-[10px]", active ? "text-bg/80" : "text-muted/60")}>
+                <span className={cn("text-[10px]", active ? "text-bg" : "text-muted")}>
                   {cat.items.length}
                 </span>
               </button>
@@ -242,32 +242,31 @@ function StackExplorer({ categories, projectTitles }: StackExplorerProps) {
                 <p className="text-muted max-w-[60ch] text-sm">{category.description}</p>
               </header>
 
-              <dl className="divide-border border-border divide-y border-y">
+              <ul className="divide-border border-border divide-y border-y">
                 {category.items.map((skill) => {
                   const isHovered = hoveredSkill?.id === skill.id;
                   const count = skill.evidenceSlugs.length;
                   const bar = LEVEL_BAR[skill.level] ?? "██████░░░░░░";
                   return (
-                    <div
+                    <li
                       key={skill.id}
                       onMouseEnter={(e) => handleHover(skill, e.currentTarget)}
                       onFocus={(e) => handleHover(skill, e.currentTarget)}
-                      tabIndex={0}
                       className={cn(
-                        "ease-pixel group flex flex-col gap-1.5 px-2 py-3 transition-colors duration-200 focus-visible:outline-none",
+                        "ease-pixel group flex flex-col gap-1.5 px-2 py-3 transition-colors duration-200",
                         isHovered ? "bg-elevated/45" : "hover:bg-elevated/25",
                       )}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-                        <dt className="flex min-w-0 items-center gap-3 text-sm font-medium text-white">
+                        <span className="flex min-w-0 items-center gap-3 text-sm font-medium text-white">
                           <TechIcon
                             icon={skill.icon}
                             className={cn("shrink-0", isHovered ? "text-amber" : "text-green")}
                           />
                           <span className="truncate">{skill.name}</span>
                           <DraftBadge show={skill.isDraft} />
-                        </dt>
-                        <dd className="text-meta flex shrink-0 items-center gap-2.5 text-[11px]">
+                        </span>
+                        <span className="text-meta flex shrink-0 items-center gap-2.5 text-[11px]">
                           <span
                             aria-hidden="true"
                             className={cn(
@@ -284,11 +283,11 @@ function StackExplorer({ categories, projectTitles }: StackExplorerProps) {
                               levelLabel[skill.level]
                             )}
                           </span>
-                        </dd>
+                        </span>
                       </div>
                       {/* Inline readout on mobile / --all mode */}
                       {count > 0 && (activeKey === "all" || isHovered) ? (
-                        <dd
+                        <p
                           className={cn(
                             "text-meta text-muted pl-7 text-xs",
                             activeKey !== "all" && "lg:hidden",
@@ -306,12 +305,12 @@ function StackExplorer({ categories, projectTitles }: StackExplorerProps) {
                               </Link>
                             </span>
                           ))}
-                        </dd>
+                        </p>
                       ) : null}
-                    </div>
+                    </li>
                   );
                 })}
-              </dl>
+              </ul>
             </section>
           ))}
         </div>
@@ -327,7 +326,7 @@ function StackExplorer({ categories, projectTitles }: StackExplorerProps) {
             <div className="border-border min-h-[76px] w-full max-w-[280px] border-t pt-3.5 text-left">
               {hoveredSkill ? (
                 <div className="animate-fade-in flex flex-col gap-1">
-                  <p className="font-mono text-[10px] tracking-widest text-amber uppercase">
+                  <p className="text-amber font-mono text-[10px] tracking-widest uppercase">
                     &gt; inspect {hoveredSkill.name}
                   </p>
                   {hoveredSkill.evidenceSlugs.length > 0 ? (
@@ -338,7 +337,7 @@ function StackExplorer({ categories, projectTitles }: StackExplorerProps) {
                           {i > 0 ? ", " : null}
                           <Link
                             href={`/projects/${slug}`}
-                            className="text-white hover:text-green underline underline-offset-4"
+                            className="hover:text-green text-white underline underline-offset-4"
                           >
                             {projectTitles[slug] ?? slug}
                           </Link>
@@ -353,7 +352,7 @@ function StackExplorer({ categories, projectTitles }: StackExplorerProps) {
                   )}
                 </div>
               ) : (
-                <p className="font-mono text-[11px] text-muted/65">
+                <p className="text-muted font-mono text-[11px]">
                   &gt; move cursor or hover a skill row to tether evidence_
                 </p>
               )}

@@ -42,7 +42,7 @@ function BottomDock() {
                 <NavSectionLink
                   id={item.id}
                   href={item.href}
-                  className="text-muted hover:bg-elevated hover:text-white aria-[current=true]:bg-elevated aria-[current=true]:text-green aria-[current=page]:bg-elevated aria-[current=page]:text-green ease-pixel inline-flex min-h-10 items-center gap-1 rounded-full px-2.5 py-2 font-mono text-[11px] font-medium tracking-wide whitespace-nowrap transition-colors duration-(--dur-fast) min-[390px]:gap-1.5 min-[390px]:px-3.5 sm:px-4 sm:text-xs"
+                  className="text-muted hover:bg-elevated aria-[current=true]:bg-elevated aria-[current=true]:text-green aria-[current=page]:bg-elevated aria-[current=page]:text-green ease-pixel inline-flex min-h-10 items-center gap-1 rounded-full px-2.5 py-2 font-mono text-[11px] font-medium tracking-wide whitespace-nowrap transition-colors duration-(--dur-fast) hover:text-white min-[390px]:gap-1.5 min-[390px]:px-3.5 sm:px-4 sm:text-xs"
                 >
                   <Icon aria-hidden="true" className="hidden size-3.5 shrink-0 min-[390px]:block" />
                   <span>{item.label}</span>
@@ -55,7 +55,7 @@ function BottomDock() {
             <Link
               href="/cv"
               data-nav-id="cv"
-              className="bg-amber text-bg hover:brightness-105 aria-[current=page]:ring-amber/50 ease-pixel inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 py-2 font-mono text-[11px] font-medium tracking-wide whitespace-nowrap transition-all duration-(--dur-fast) aria-[current=page]:ring-2 sm:px-4 sm:text-xs"
+              className="bg-amber text-bg aria-[current=page]:ring-amber/50 ease-pixel inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 py-2 font-mono text-[11px] font-medium tracking-wide whitespace-nowrap transition-all duration-(--dur-fast) hover:brightness-105 aria-[current=page]:ring-2 sm:px-4 sm:text-xs"
             >
               <FileText aria-hidden="true" className="size-3.5 shrink-0" />
               <span>CV</span>

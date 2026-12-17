@@ -6,6 +6,7 @@ Status: accepted (2026-12-17, confirmed by Desi in Phase 1 review)
 documents the approved Phase 2 refinement built on `feat/ux-refinement` (branched from `origin/main`).
 
 ## 1. Expanded 3-tier surface palette & soft borders
+
 - **Previous (PRD section 6):** Strict 9-color palette, 0 border-radius, hard pixel offset shadows.
 - **Decision:** Preserve the signature terminal greens (`#2CFF56` / `#1F9E3A` dark; `rgb(15 118 46)` /
   `rgb(22 101 52)` light) and amber (`#FFB200` dark; `rgb(180 83 9)` light) as identity accents
@@ -14,12 +15,14 @@ documents the approved Phase 2 refinement built on `feat/ux-refinement` (branche
   elevation shadows. All text tokens remain verified ≥ 4.5:1 WCAG AA in `tests/unit/tokens.test.ts`.
 
 ## 2. Typography upgrade
+
 - **Previous (PRD section 6):** `Press Start 2P` for display and labels.
 - **Decision:** Replace `Press Start 2P` with **Space Grotesk** (display & headings) paired with
   **IBM Plex Sans** (body) and **JetBrains Mono** (labels, metadata, CLI prompts, tags) to eliminate
   8-line hero headline wrapping and improve long-page readability.
 
 ## 3. Hero architecture (Option B)
+
 - **Previous (ADR 0002 #2):** Static tinted photo layered behind overlapping `process.map`,
   `session.log`, binary digits, scanlines, and pixel icons.
 - **Decision:** Replace the collage with a calm, single-focus Canvas 2D dot-matrix particle portrait
@@ -29,6 +32,7 @@ documents the approved Phase 2 refinement built on `feat/ux-refinement` (branche
   (touch) pointers.
 
 ## 4. Navigation & Pull-Cord Lamp Switch
+
 - **Previous (PRD section 8 / ADR 0002 #4):** Sticky 64px top nav bar (7 links) + mobile orbit menu +
   header icon theme toggle.
 - **Decision:** Replace with a minimal non-sticky top wordmark header, a **floating bottom pill dock**
@@ -38,6 +42,7 @@ documents the approved Phase 2 refinement built on `feat/ux-refinement` (branche
   `localStorage` persistence, and `prefers-color-scheme` support.
 
 ## 5. Progressive disclosure & `/cv` timeline
+
 - Keep `/` evidence-first (no CV duplication). Refine Experience on `/cv` into an interactive
   single-focus milestone timeline with a `Show all` toggle while preserving a full flat print list
   for A4 printing (`FR-CV-03`).

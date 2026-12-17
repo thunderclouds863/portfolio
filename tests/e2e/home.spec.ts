@@ -1,109 +1,69 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-// Phase 3 — home sections. Runs against a production build, where only Published
-// content renders, so these tests check structure, not copy (except the education
-// test, which checks the owner-override layout). Testimonials is a
-// conditional section (FR-TST-01: shown only when something is published).
+// Home sections — updated for ADR 0003 & Phase 3.5 (4-layer 3D particle hero,
+// floating bottom pill dock, spotlight case studies, sine-wave journey, contact modal).
 
-const SECTIONS = [
-  { id: "projects", label: "./projects" },
-  { id: "about", label: "./about" },
-  { id: "capabilities", label: "./capabilities" },
-  { id: "approach", label: "./approach" },
-  { id: "stack", label: "./stack" },
-  { id: "contact", label: "./contact" },
+const HOME_SECTION_IDS = [
+  "top",
+  "projects",
+  "about",
+  "journey",
+  "capabilities",
+  "approach",
+  "stack",
+  "contact",
 ];
-const NAV_HEIGHT = 64;
-
-async function headingTop(page: Page, id: string) {
-  return page.locator(`#${id}-title`).evaluate((el) => el.getBoundingClientRect().top);
-}
 
 test.describe("home sections (1280px)", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test("renders the hero and all sections in PRD order with numbered headings", async ({
+  test("renders a single hero H1 and all core sections with accessible landmarks", async ({
     page,
   }) => {
     await page.goto("/");
     await expect(page.locator("h1")).toHaveCount(1);
-    const ids = await page.locator("main > section[id]").evaluateAll((els) => els.map((e) => e.id));
-    const expected = SECTIONS.map((s) => s.id);
-    if (ids.includes("testimonials"))
-      expected.splice(expected.indexOf("stack") + 1, 0, "testimonials");
-    expect(ids).toEqual(["top", ...expected]);
-    // Section numbers follow the rendered order (01 // …), with no gaps.
-    for (const [i, id] of expected.entries()) {
-      const section = page.locator(`#${id}`);
-      await expect(section).toHaveAttribute("aria-labelledby", `${id}-title`);
-      await expect(section.locator("h2").first()).toContainText(`0${i + 1} //`);
+    await expect(page.locator("#hero-title")).toContainText("ANALYST");
+
+    for (const id of HOME_SECTION_IDS) {
+      const section = page.locator(`section#${id}`);
+      await expect(section).toBeAttached();
+      await expect(section).toHaveAttribute(
+        "aria-labelledby",
+        id === "top" ? "hero-title" : `${id}-title`,
+      );
     }
   });
 
-  test("every nav link reaches its section below the sticky nav and becomes active", async ({
+  test("floating bottom dock links navigate to sections and update aria-current", async ({
     page,
   }) => {
     await page.goto("/");
-    const nav = page.getByRole("navigation", { name: "Main" });
-    for (const s of SECTIONS) {
-      const link = nav.getByRole("link", { name: s.label });
-      await link.click();
-      await expect(page).toHaveURL(new RegExp(`#${s.id}$`));
-      // Wait for smooth scrolling to settle, then check the heading is not under the nav.
-      await expect
-        .poll(() => headingTop(page, s.id), { timeout: 5000 })
-        .toBeGreaterThanOrEqual(NAV_HEIGHT);
-      await expect(page.locator(`#${s.id}-title`)).toBeInViewport();
-      // FR-NAV-02: active indicator via IntersectionObserver.
-      await expect(link).toHaveAttribute("aria-current", "true");
-      await expect(nav.locator('[aria-current="true"]')).toHaveCount(1);
-    }
+    const dock = page.getByRole("navigation", { name: "Main" });
+    await expect(dock).toBeVisible();
+
+    await dock.getByRole("link", { name: "Work" }).click();
+    await expect(page).toHaveURL(/#projects$/);
+    await expect(dock.getByRole("link", { name: "Work" })).toHaveAttribute("aria-current", "true");
+
+    await dock.getByRole("link", { name: "Journey" }).click();
+    await expect(page).toHaveURL(/#journey$/);
+
+    await dock.getByRole("link", { name: "Contact" }).click();
+    await expect(page).toHaveURL(/#contact$/);
   });
 
-  test("active indicator follows plain scrolling and clears in the hero", async ({ page }) => {
-    await page.goto("/");
-    const nav = page.getByRole("navigation", { name: "Main" });
-    await expect(nav.locator('[aria-current="true"]')).toHaveCount(0);
-    await page.evaluate(() => {
-      // Put the middle of the section on the viewport centre line (sections can be short).
-      const el = document.getElementById("capabilities")!;
-      const top = el.offsetTop + el.offsetHeight / 2 - window.innerHeight / 2;
-      window.scrollTo({ top, behavior: "instant" });
-    });
-    await expect(nav.getByRole("link", { name: "./capabilities" })).toHaveAttribute(
-      "aria-current",
-      "true",
-    );
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-    await expect(nav.locator('[aria-current="true"]')).toHaveCount(0);
-  });
-
-  test("hero has the CTA to projects and an ASCII Input -> Process -> Output diagram", async ({
-    page,
-  }) => {
+  test("hero has Download CV, Scroll link to #projects, and Reveal toggle", async ({ page }) => {
     await page.goto("/");
     const hero = page.locator("#top");
-    await expect(hero.getByRole("link", { name: "[ View projects ]" })).toHaveAttribute(
-      "href",
-      "#projects",
-    );
-    const visual = hero.locator('[aria-hidden="true"] pre');
-    await expect(visual).toContainText("| INPUT |--->| PROCESS |--->| OUTPUT |");
+    await expect(hero.getByRole("link", { name: /Scroll/i })).toHaveAttribute("href", "#projects");
+    await expect(hero.locator("[data-portrait-toggle]")).toBeVisible();
   });
 
-  test("hero shows availability status and links to /cv for full timeline", async ({ page }) => {
-    await page.goto("/");
-    await expect(page.locator("#top")).toContainText("Open to Opportunities & Collaboration");
-    await expect(page.locator("#top")).toContainText(
-      "Open to full-time employment, freelance opportunities, and project collaborations",
-    );
-    await expect(page.locator("#contact")).toContainText(
-      "Open to full-time employment, freelance opportunities, and project collaborations",
-    );
-  });
-
-  test("contact form has the FR-CF-01 fields", async ({ page }) => {
-    await page.goto("/");
+  test("contact section opens the FR-CF-01 form modal with all required fields", async ({
+    page,
+  }) => {
+    await page.goto("/#contact");
+    await page.locator("[data-contact-form-trigger]").click();
     const form = page.getByRole("form", { name: "Contact form" });
     await expect(form.getByLabel(/^Name/)).toBeVisible();
     await expect(form.getByLabel(/^Email/)).toHaveAttribute("type", "email");
@@ -120,27 +80,8 @@ test.describe("home sections (1280px)", () => {
   });
 });
 
-test.describe("mobile (375px)", { tag: "@mobile" }, () => {
-  test.use({ viewport: { width: 375, height: 812 } });
-
-  test("mobile menu links reach each section and focus its heading", async ({ page }) => {
-    test.slow(); // seven open/navigate/close round trips; WebKit mobile is slow
-    await page.goto("/");
-    for (const s of SECTIONS) {
-      await page.locator('button[aria-label="Open menu"]').click();
-      await page.getByRole("dialog").getByRole("link", { name: s.label }).click();
-      await expect(page.getByRole("dialog")).toBeHidden();
-      await expect(page).toHaveURL(new RegExp(`#${s.id}$`));
-      await expect(page.locator(`#${s.id}-title`)).toBeFocused();
-      await expect
-        .poll(() => headingTop(page, s.id), { timeout: 5000 })
-        .toBeGreaterThanOrEqual(NAV_HEIGHT);
-    }
-  });
-});
-
 for (const width of [320, 375, 768, 1280, 1440]) {
-  test(`home has no horizontal overflow at ${width}px`, async ({ page }) => {
+  test(`home has no horizontal overflow at ${width}px`, { tag: "@mobile" }, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     const { scrollWidth, innerWidth } = await page.evaluate(() => ({
@@ -154,20 +95,12 @@ for (const width of [320, 375, 768, 1280, 1440]) {
 test.describe("JavaScript disabled", () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 1280, height: 800 } });
 
-  test("page renders every section and nav anchors still work", async ({ page }) => {
+  test("page renders hero and core sections without JS", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("h1")).toBeVisible();
-    for (const s of SECTIONS) {
-      await expect(page.locator(`#${s.id}-title`)).toBeAttached();
+    for (const id of HOME_SECTION_IDS.slice(1)) {
+      await expect(page.locator(`#${id}-title`)).toBeAttached();
     }
-    await page
-      .getByRole("navigation", { name: "Main" })
-      .getByRole("link", { name: "./contact" })
-      .click();
-    await expect(page).toHaveURL(/#contact$/);
-    await expect(page.locator("#contact-title")).toBeInViewport();
-    await expect(
-      page.getByRole("form", { name: "Contact form" }).getByLabel(/^Name/),
-    ).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
   });
 });

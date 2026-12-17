@@ -33,10 +33,7 @@ export function scrollToSection(
   // Under Next.js 16 Cache Components (<Activity mode="hidden">), an unmounted
   // route can remain in the DOM with display:none; never scroll to a hidden node.
   if (!target || target.getClientRects().length === 0) return false;
-  const top = Math.max(
-    0,
-    Math.round(target.getBoundingClientRect().top + window.scrollY - 24),
-  );
+  const top = Math.max(0, Math.round(target.getBoundingClientRect().top + window.scrollY - 24));
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   window.scrollTo({ top, behavior: smooth && !reduced ? "smooth" : "auto" });
   markActiveNavLinks(id, "true");

@@ -26,6 +26,9 @@ async function openForm(page: Page, { freezeTime = false } = {}) {
   // however slowly the browser fills the form.
   if (freezeTime) await page.clock.setFixedTime(new Date());
   await page.goto("/#contact");
+  const trigger = page.locator("[data-contact-form-trigger]");
+  await trigger.scrollIntoViewIfNeeded();
+  await trigger.click();
   const form = page.getByRole("form", { name: "Contact form" });
   await expect(form).toBeVisible();
   // The widget loads lazily via IntersectionObserver after hydration; on short

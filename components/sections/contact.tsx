@@ -103,7 +103,7 @@ function Contact({ profile, settings, experience = [], number = "07" }: ContactP
                         <a
                           href={link.url}
                           {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                          className="group ease-pixel flex min-h-14 items-center justify-between gap-4 py-3 font-mono text-sm text-white transition-colors duration-200 hover:text-amber"
+                          className="group ease-pixel hover:text-amber flex min-h-14 items-center justify-between gap-4 py-3 font-mono text-sm text-white transition-colors duration-200"
                         >
                           <span className="inline-flex items-center gap-3">
                             <Icon aria-hidden="true" className="text-green size-4" />
@@ -111,7 +111,7 @@ function Contact({ profile, settings, experience = [], number = "07" }: ContactP
                           </span>
                           <ArrowUpRight
                             aria-hidden="true"
-                            className="text-muted size-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-amber"
+                            className="text-muted group-hover:text-amber size-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                           />
                           {external ? <span className="sr-only"> (opens in a new tab)</span> : null}
                         </a>

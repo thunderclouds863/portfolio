@@ -22,7 +22,12 @@ function Projects({ projects, number }: { projects: ProjectView[]; number: strin
   });
 
   return (
-    <Section id="projects" number={number} title="Three systems I owned end to end." className="py-16 md:py-24">
+    <Section
+      id="projects"
+      number={number}
+      title="Three systems I owned end to end."
+      className="py-16 md:py-24"
+    >
       {orderedProjects.length === 0 ? (
         <Missing what="three featured projects (IN-05)" />
       ) : (

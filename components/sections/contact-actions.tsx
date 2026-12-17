@@ -35,7 +35,7 @@ function ContactActions({ email, formSlot }: ContactActionsProps) {
           <button
             type="button"
             data-contact-form-trigger=""
-            className="bg-amber text-bg shadow-pixel-amber hover:brightness-105 ease-pixel inline-flex min-h-11 items-center gap-2 rounded-full px-6 py-3 font-mono text-xs font-medium tracking-wider uppercase transition-all duration-300"
+            className="bg-amber text-bg shadow-pixel-amber ease-pixel inline-flex min-h-11 items-center gap-2 rounded-full px-6 py-3 font-mono text-xs font-medium tracking-wider uppercase transition-all duration-300 hover:brightness-105"
           >
             <Send aria-hidden="true" className="size-3.5" />
             Send a message
@@ -55,7 +55,7 @@ function ContactActions({ email, formSlot }: ContactActionsProps) {
               </div>
               <DialogPrimitive.Close
                 aria-label="Close message form"
-                className="border-border-strong text-muted hover:border-amber hover:text-white inline-flex size-10 items-center justify-center rounded-full border transition-colors"
+                className="border-border-strong text-muted hover:border-amber inline-flex size-10 items-center justify-center rounded-full border transition-colors hover:text-white"
               >
                 <XIcon aria-hidden="true" className="size-4" />
               </DialogPrimitive.Close>
@@ -69,7 +69,7 @@ function ContactActions({ email, formSlot }: ContactActionsProps) {
         <button
           type="button"
           onClick={copyEmail}
-          className="border-border-strong bg-panel text-white hover:border-amber hover:bg-elevated ease-pixel inline-flex min-h-11 items-center gap-2 rounded-full border px-5 py-3 font-mono text-xs transition-colors duration-300"
+          className="border-border-strong bg-panel hover:border-amber hover:bg-elevated ease-pixel inline-flex min-h-11 items-center gap-2 rounded-full border px-5 py-3 font-mono text-xs text-white transition-colors duration-300"
         >
           {copied ? (
             <>

@@ -102,10 +102,9 @@ function CvBook3D({ cvPdf, languages, certifications, experience }: CvBookProps)
 
               {/* Front Matte Hardcover */}
               <div
-                className="relative flex size-full flex-col justify-between overflow-hidden rounded-r-xl rounded-l-[3px] border border-white/10 p-7 text-left shadow-[18px_24px_48px_-14px_rgba(0,0,0,0.75)]"
+                className="relative flex size-full flex-col justify-between overflow-hidden rounded-l-[3px] rounded-r-xl border border-white/10 p-7 text-left shadow-[18px_24px_48px_-14px_rgba(0,0,0,0.75)]"
                 style={{
-                  background:
-                    "linear-gradient(145deg, #121c15 0%, #0a100c 55%, #070b08 100%)",
+                  background: "linear-gradient(145deg, #121c15 0%, #0a100c 55%, #070b08 100%)",
                   transform: "translateZ(9px)",
                 }}
               >
@@ -163,7 +162,10 @@ function CvBook3D({ cvPdf, languages, certifications, experience }: CvBookProps)
             data-cv-book-spread=""
             className="fixed inset-0 z-300 flex items-center justify-center p-4 md:p-8"
           >
-            <div className="relative flex w-full max-w-4xl flex-col gap-4" style={{ perspective: "2200px" }}>
+            <div
+              className="relative flex w-full max-w-4xl flex-col gap-4"
+              style={{ perspective: "2200px" }}
+            >
               {/* Top modal bar */}
               <div className="flex items-center justify-between gap-4 text-white">
                 <div className="flex items-center gap-3">
@@ -203,7 +205,9 @@ function CvBook3D({ cvPdf, languages, certifications, experience }: CvBookProps)
                     aria-hidden="true"
                     className={cn(
                       "pointer-events-none absolute inset-y-0 z-20 hidden w-1/2 bg-[#f3f1ea] shadow-xl md:block",
-                      flipping === "next" ? "right-0 origin-left book-leaf-next" : "left-0 origin-right book-leaf-prev",
+                      flipping === "next"
+                        ? "book-leaf-next right-0 origin-left"
+                        : "book-leaf-prev left-0 origin-right",
                     )}
                   />
                 ) : null}
@@ -264,8 +268,8 @@ function CvBook3D({ cvPdf, languages, certifications, experience }: CvBookProps)
                               System Analysis &amp; Specification
                             </p>
                             <p className="mt-1 text-xs leading-relaxed text-[#4a5a4f]">
-                              As-Is/To-Be swimlanes, PIECES gap analysis, BRD/PRD/FSD, UML 2.5,
-                              3NF ERD, RBAC matrices, and UAT scripts.
+                              As-Is/To-Be swimlanes, PIECES gap analysis, BRD/PRD/FSD, UML 2.5, 3NF
+                              ERD, RBAC matrices, and UAT scripts.
                             </p>
                           </li>
                           <li className="border-b border-[#141916]/10 pb-3">
@@ -300,7 +304,10 @@ function CvBook3D({ cvPdf, languages, certifications, experience }: CvBookProps)
                         </p>
                         <ul className="flex flex-col gap-3.5">
                           {experience.slice(0, 5).map((e) => (
-                            <li key={`${e.role}-${e.period}`} className="border-b border-[#141916]/10 pb-2.5 last:border-b-0">
+                            <li
+                              key={`${e.role}-${e.period}`}
+                              className="border-b border-[#141916]/10 pb-2.5 last:border-b-0"
+                            >
                               <p className="font-display text-sm font-semibold text-[#111813]">
                                 {e.role}
                               </p>
@@ -377,7 +384,8 @@ function CvBook3D({ cvPdf, languages, certifications, experience }: CvBookProps)
                             <ul className="mt-1 flex flex-col gap-1 text-xs text-[#4a5a4f]">
                               {languages.map((l) => (
                                 <li key={l.language}>
-                                  <strong className="text-[#111813]">{l.language}</strong> — {l.level}
+                                  <strong className="text-[#111813]">{l.language}</strong> —{" "}
+                                  {l.level}
                                   {l.evidence ? ` (${l.evidence})` : ""}
                                 </li>
                               ))}
@@ -392,7 +400,8 @@ function CvBook3D({ cvPdf, languages, certifications, experience }: CvBookProps)
                             <ul className="mt-1 flex flex-col gap-1 text-xs text-[#4a5a4f]">
                               {certifications.map((c) => (
                                 <li key={c.name}>
-                                  <strong className="text-[#111813]">{c.name}</strong> · {c.issuer} ({c.year})
+                                  <strong className="text-[#111813]">{c.name}</strong> · {c.issuer}{" "}
+                                  ({c.year})
                                 </li>
                               ))}
                             </ul>
@@ -480,7 +489,7 @@ function CvBook3D({ cvPdf, languages, certifications, experience }: CvBookProps)
 
       <p className="text-meta text-muted inline-flex items-center gap-1.5 text-xs">
         Click cover to open
-        <ArrowRight aria-hidden="true" className="size-3.5 text-amber" />
+        <ArrowRight aria-hidden="true" className="text-amber size-3.5" />
       </p>
     </div>
   );

@@ -192,8 +192,8 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
           const ny = ty / cy;
 
           // Pseudo-3D depth: luminance + radial face/torso falloff.
-          const faceFalloff = Math.exp(-(((nx - 0.04) ** 2) / 0.16 + ((ny + 0.56) ** 2) / 0.14));
-          const torsoFalloff = Math.exp(-((nx ** 2) / 0.42 + ((ny - 0.08) ** 2) / 0.52));
+          const faceFalloff = Math.exp(-((nx - 0.04) ** 2 / 0.16 + (ny + 0.56) ** 2 / 0.14));
+          const torsoFalloff = Math.exp(-(nx ** 2 / 0.42 + (ny - 0.08) ** 2 / 0.52));
           const tz = lum * 44 + faceFalloff * 88 + torsoFalloff * 34 + edge * 18 - 44;
 
           // Dark-attire edge-aware classification (NEVER drop dark opaque pixels).
@@ -404,7 +404,12 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
             <feGaussianBlur in="SourceGraphic" stdDeviation="16 0.6" />
           </filter>
           <filter id="hero-film-grain">
-            <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="2" stitchTiles="stitch" />
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.82"
+              numOctaves="2"
+              stitchTiles="stitch"
+            />
             <feColorMatrix type="saturate" values="0" />
           </filter>
         </defs>
@@ -421,12 +426,15 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
         )}
       />
       {/* 4 ultra-faint technical corner crosshairs + top coordinate annotation */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 font-mono text-[11px] text-muted/25 select-none">
+      <div
+        aria-hidden="true"
+        className="text-muted/25 pointer-events-none absolute inset-0 z-0 font-mono text-[11px] select-none"
+      >
         <span className="absolute top-14 left-6">+</span>
         <span className="absolute top-14 right-14 md:right-16">+</span>
         <span className="absolute bottom-28 left-6 hidden sm:inline">+</span>
         <span className="absolute right-6 bottom-28 hidden sm:inline">+</span>
-        <span className="absolute top-4 left-1/2 hidden -translate-x-1/2 text-[10px] tracking-[0.26em] text-muted/45 md:inline">
+        <span className="text-muted/45 absolute top-4 left-1/2 hidden -translate-x-1/2 text-[10px] tracking-[0.26em] md:inline">
           SYS.00 // JKT
         </span>
       </div>
@@ -439,7 +447,7 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
             "font-display ease-pixel text-center text-[clamp(4.75rem,20.5vw,22rem)] leading-[0.84] font-bold tracking-[-0.045em] whitespace-nowrap uppercase transition-all duration-700",
             revealed
               ? "text-green opacity-95"
-              : "text-white opacity-25 [html[data-theme=light]_&]:opacity-16",
+              : "text-white opacity-40 [html[data-theme=light]_&]:opacity-30",
           )}
         >
           ANALYST
@@ -541,7 +549,7 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
             onClick={() => setManualMode(revealed ? "dots" : "photo")}
             aria-pressed={revealed}
             data-portrait-toggle=""
-            className="border-border-strong bg-panel/88 text-white hover:border-amber hover:text-amber shadow-pixel ease-pixel inline-flex min-h-10 items-center gap-2 rounded-full border px-5 py-2 font-mono text-[11px] font-medium tracking-[0.16em] whitespace-nowrap uppercase backdrop-blur-md transition-all duration-300"
+            className="border-border-strong bg-panel/88 hover:border-amber hover:text-amber shadow-pixel ease-pixel inline-flex min-h-10 items-center gap-2 rounded-full border px-5 py-2 font-mono text-[11px] font-medium tracking-[0.16em] whitespace-nowrap text-white uppercase backdrop-blur-md transition-all duration-300"
           >
             <span
               aria-hidden="true"
@@ -560,10 +568,10 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
             <a
               href={cvPdf}
               download="desi-armanda-sari-cv.pdf"
-              className="text-muted hover:text-white inline-flex min-h-10 items-center gap-1 font-mono text-[11px] tracking-wider uppercase transition-colors"
+              className="text-muted inline-flex min-h-10 items-center gap-1 font-mono text-[11px] tracking-wider uppercase transition-colors hover:text-white"
             >
               [ Download CV
-              <ArrowUpRight aria-hidden="true" className="size-3.5 text-amber" /> ]
+              <ArrowUpRight aria-hidden="true" className="text-amber size-3.5" /> ]
             </a>
           ) : null}
           <a

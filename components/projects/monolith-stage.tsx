@@ -129,9 +129,25 @@ function MonolithStage({ nodes }: MonolithStageProps) {
             />
             {/* Dual orbiting luminous energy spheres (ANALYSIS <-> VERIFIED BUILD) */}
             <circle cx="150" cy="20" r="4.5" className="fill-green/90" />
-            <circle cx="150" cy="20" r="10" fill="none" stroke="currentColor" strokeWidth="1" className="text-green/35" />
+            <circle
+              cx="150"
+              cy="20"
+              r="10"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1"
+              className="text-green/35"
+            />
             <circle cx="450" cy="20" r="4.5" className="fill-amber/90" />
-            <circle cx="450" cy="20" r="10" fill="none" stroke="currentColor" strokeWidth="1" className="text-amber/35" />
+            <circle
+              cx="450"
+              cy="20"
+              r="10"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1"
+              className="text-amber/35"
+            />
           </svg>
 
           {/* Locked laser pulse marker on active monolith */}
@@ -196,7 +212,7 @@ function MonolithStage({ nodes }: MonolithStageProps) {
                   <span
                     className={cn(
                       "relative z-10 font-mono text-[10px] font-medium tabular-nums",
-                      isSelected ? "text-amber" : "text-muted/70",
+                      isSelected ? "text-amber" : "text-muted",
                     )}
                   >
                     {node.step}
@@ -206,7 +222,7 @@ function MonolithStage({ nodes }: MonolithStageProps) {
                     <span className="font-display line-clamp-2 text-[10px] leading-tight font-semibold text-white sm:text-[11px]">
                       {node.label}
                     </span>
-                    <span className="text-muted/75 hidden truncate font-mono text-[9px] sm:block">
+                    <span className="text-muted hidden truncate font-mono text-[9px] sm:block">
                       {node.sub}
                     </span>
                   </div>
@@ -219,11 +235,11 @@ function MonolithStage({ nodes }: MonolithStageProps) {
 
       {/* Crisp 1-line verified deliverable caption */}
       <div className="border-border relative z-20 flex flex-col gap-1 border-t pt-3.5">
-        <p className="font-mono text-[10px] tracking-widest text-green-dim uppercase">
+        <p className="text-green-dim font-mono text-[10px] tracking-widest uppercase">
           Deliverable &middot; Stage {active.step} &mdash;{" "}
           <span className="text-white">{active.label}</span>
         </p>
-        <p className="text-xs leading-relaxed text-muted">{active.artifact}</p>
+        <p className="text-muted text-xs leading-relaxed">{active.artifact}</p>
       </div>
     </div>
   );
