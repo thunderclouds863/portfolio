@@ -1,0 +1,115 @@
+import { expect, test } from "@playwright/test";
+
+test.describe("Phase 3 UX refinement (desktop 1280px)", () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test("pull-cord switch toggles dark/light mode and persists", async ({ page }) => {
+    await page.goto("/");
+    const cord = page.locator("[data-theme-cord]");
+    await expect(cord).toBeVisible();
+    await expect(async () => {
+      const isLight = (await page.locator("html").getAttribute("data-theme")) === "light";
+      const checked = (await cord.getAttribute("aria-checked")) === "true";
+      expect(checked).toBe(isLight);
+    }).toPass();
+    const initial = await cord.getAttribute("aria-checked");
+    const toggled = initial === "true" ? "false" : "true";
+
+    await cord.click();
+    await expect(cord).toHaveAttribute("aria-checked", toggled);
+    if (toggled === "true") {
+      await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    } else {
+      await expect(page.locator("html")).not.toHaveAttribute("data-theme", "light");
+    }
+
+    await page.reload();
+    await expect(cord).toHaveAttribute("aria-checked", toggled);
+
+    await cord.focus();
+    await expect(cord).toBeFocused();
+    await cord.press("Enter");
+    await expect(cord).toHaveAttribute("aria-checked", initial ?? "false");
+  });
+
+  test("floating bottom dock renders core links and highlights active section", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const dock = page.locator("[data-bottom-dock]");
+    await expect(dock).toBeVisible();
+    for (const label of ["Work", "Demos", "Journey", "Contact", "CV"]) {
+      await expect(dock.getByRole("link", { name: label })).toBeVisible();
+    }
+
+    await dock.getByRole("link", { name: "Work" }).click();
+    await expect(page).toHaveURL(/#projects$/);
+  });
+
+  test("4-layer 3D particle hero toggles between dots and revealed cutout", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("#hero-title")).toContainText("ANALYST");
+    const toggle = page.locator("[data-portrait-toggle]");
+    await expect(toggle).toContainText(/Reveal/i);
+
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await expect(toggle).toContainText(/Back to dots/i);
+    await expect(page.locator('#top[data-portrait-revealed="true"]')).toBeVisible();
+  });
+
+  test("single-spotlight case study switches projects and opens details drawer", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const spotlight = page.locator("[data-project-spotlight]");
+    await spotlight.scrollIntoViewIfNeeded();
+    await expect(spotlight).toContainText("Keystone ERP");
+
+    await spotlight.getByRole("tab", { name: /Inventory System/i }).click();
+    await expect(spotlight).toContainText("-97.3%");
+
+    await spotlight.locator("[data-project-details-trigger]").click();
+    await expect(page.locator('[data-slot="project-drawer"]')).toBeVisible();
+    await page.keyboard.press("Escape");
+  });
+
+  test("sine-wave journey timeline updates active year on node click", async ({ page }) => {
+    await page.goto("/");
+    const wave = page.locator("[data-journey-wave]");
+    await wave.scrollIntoViewIfNeeded();
+    await wave.getByRole("button", { name: /Toyota/i }).click();
+    await expect(wave).toContainText("PT Toyota-Astra Motor");
+  });
+
+  test("3D hardcover CV book opens two-page spread and flips pages", async ({ page }) => {
+    await page.goto("/");
+    const trigger = page.locator("[data-cv-book-trigger]");
+    await trigger.scrollIntoViewIfNeeded();
+    await trigger.click();
+
+    const spread = page.locator("[data-cv-book-spread]");
+    await expect(spread).toBeVisible();
+    await expect(spread).toContainText("Spread 1 / 3");
+
+    await spread.getByRole("button", { name: "Next", exact: true }).click();
+    await expect(spread).toContainText("Spread 2 / 3");
+    await page.keyboard.press("Escape");
+  });
+});
+
+test.describe("Phase 3 responsive overflow check", () => {
+  for (const width of [320, 375, 1280]) {
+    test(`no horizontal overflow at ${width}px on / and /cv`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 812 });
+      for (const path of ["/", "/cv"]) {
+        await page.goto(path);
+        const { scrollWidth, innerWidth } = await page.evaluate(() => ({
+          scrollWidth: document.documentElement.scrollWidth,
+          innerWidth: window.innerWidth,
+        }));
+        expect(scrollWidth, `${path} at ${width}px`).toBeLessThanOrEqual(innerWidth);
+      }
+    });
+  }
+});

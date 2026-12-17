@@ -12,10 +12,7 @@ type TerminalFrameProps = {
   children: ReactNode;
 } & Omit<ComponentProps<"div">, "title" | "children">;
 
-const RULE = "─".repeat(120);
-
-// Terminal frame: panel background, green border, decorative title bar
-// "┌─ about.txt ──── [_][□][x] ─┐" (aria-hidden, PRD section 6).
+// Terminal frame: calm elevated panel with subtle title bar (ADR 0003).
 function TerminalFrame({
   title,
   as: Comp = "div",
@@ -28,26 +25,24 @@ function TerminalFrame({
     <Comp
       data-slot="terminal-frame"
       className={cn(
-        "bg-panel border-green shadow-pixel",
-        thick ? "border-4" : "border-2",
+        "bg-panel border-border shadow-pixel overflow-hidden rounded-2xl border",
+        thick && "border-border-strong",
         className,
       )}
       {...props}
     >
       <div
         aria-hidden="true"
-        className="text-meta border-green-dim text-green flex items-center gap-2 overflow-hidden border-b-2 px-3 py-1 text-xs whitespace-nowrap select-none sm:text-sm"
+        className="text-meta border-border bg-elevated/50 text-muted flex items-center justify-between gap-2 overflow-hidden border-b px-4 py-2.5 text-xs whitespace-nowrap select-none"
       >
-        <span className="min-w-0 truncate">
-          {"┌─"} {title}
+        <span className="min-w-0 truncate">{title}</span>
+        <span className="flex shrink-0 items-center gap-1.5 opacity-45">
+          <span className="bg-muted size-2 rounded-full" />
+          <span className="bg-muted size-2 rounded-full" />
+          <span className="bg-muted size-2 rounded-full" />
         </span>
-        {/* contain:inline-size gives the rule zero intrinsic width so it never widens the frame. */}
-        <span className="text-green-dim min-w-0 flex-1 overflow-hidden [contain:inline-size]">
-          {RULE}
-        </span>
-        <span className="shrink-0">{"[_][□][x] ─┐"}</span>
       </div>
-      <div className="p-4 md:p-6">{children}</div>
+      <div className="p-5 md:p-7">{children}</div>
     </Comp>
   );
 }

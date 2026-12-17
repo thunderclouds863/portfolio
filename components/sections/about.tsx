@@ -1,7 +1,6 @@
 import { Missing } from "@/components/content/missing";
 import { DraftBadge, Val, isFilled } from "@/components/content/val";
 import { MarkdocContent } from "@/components/markdoc/markdoc-content";
-import { TerminalFrame } from "@/components/ui/terminal-frame";
 import { formatYearOrMonth } from "@/lib/format";
 import { nodeFromJson } from "@/lib/markdoc";
 import type { EducationView, ProfileView } from "@/lib/views";
@@ -13,7 +12,7 @@ type AboutProps = { profile: ProfileView | null; education: EducationView | unde
 
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="border-green-dim/40 flex flex-col gap-1 border-b border-dashed pb-3 last:border-b-0 last:pb-0">
+    <div className="border-border flex flex-col gap-1 border-b pb-3 last:border-b-0 last:pb-0">
       <dt className="text-meta text-green-dim">{label}</dt>
       <dd className="text-white">{children}</dd>
     </div>
@@ -30,8 +29,21 @@ function About({ profile, education }: AboutProps) {
   return (
     <Section id="about" number="02" title="My Edge: Industrial Engineering × System Delivery">
       <Reveal stagger className="grid gap-10 lg:grid-cols-12 lg:gap-12">
-        <div className="flex max-w-[68ch] flex-col gap-4 lg:col-span-7 [&_p+p]:mt-4">
-          <DraftBadge show={!!profile?.isDraft} className="self-start" />
+        <div className="flex max-w-[62ch] flex-col gap-5 leading-[1.7] lg:col-span-7 [&_p+p]:mt-4">
+          <div className="flex items-center gap-3">
+            <p className="text-meta text-green-dim text-xs">
+              <span className="text-amber">&gt;</span> whoami
+            </p>
+            <DraftBadge show={!!profile?.isDraft} />
+          </div>
+          {isFilled(profile?.headline) ? (
+            <p className="font-display text-xl leading-snug font-semibold text-white md:text-2xl">
+              {profile.headline}
+            </p>
+          ) : null}
+          {isFilled(profile?.subheadline) ? (
+            <p className="text-meta text-green text-xs">{profile.subheadline}</p>
+          ) : null}
           {!profile ? (
             <Missing what="About text (IN-01)" />
           ) : profile.aboutTodo ? (
@@ -41,7 +53,13 @@ function About({ profile, education }: AboutProps) {
           )}
         </div>
 
-        <TerminalFrame as="aside" title="about.txt" aria-label="Facts" className="lg:col-span-5">
+        <aside
+          aria-label="Facts"
+          className="border-border flex flex-col gap-4 border-t pt-6 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10"
+        >
+          <p className="text-meta text-green-dim text-xs">
+            <span className="text-amber">&gt;</span> cat about.txt
+          </p>
           <dl className="flex flex-col gap-3">
             <Fact label="education">
               {education ? (
@@ -66,7 +84,7 @@ function About({ profile, education }: AboutProps) {
               <Fact label="focus areas">{education.focusAreas.join(", ")}</Fact>
             ) : null}
           </dl>
-        </TerminalFrame>
+        </aside>
       </Reveal>
     </Section>
   );

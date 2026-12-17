@@ -1,91 +1,27 @@
 import Link from "next/link";
 
-import { ProjectsNavIndicator } from "@/components/projects/project-discovery";
-import { getHomeData } from "@/lib/home-data";
-import { sectionNav } from "@/lib/nav";
-
-import { ActiveSection } from "./active-section";
-import { MobileMenu } from "./mobile-menu";
-import { NavSectionLink } from "./nav-section-link";
-import { ThemeToggle } from "./theme-toggle";
-
-// Clean Editorial Terminal Navbar:
-// - Left: Highlighted nickname badge ("DESI") + "ARMANDA SARI_"
-// - Center (desktop >=1024px): Airy, balanced horizontal navigation links with crisp amber underline
-// - Right: Interactive Dark/Light Theme Toggle button + Mobile Orbit Menu (<1024px)
-async function Nav() {
-  const { projects } = await getHomeData();
-  const discoveryProjects = projects
-    .filter((p) => !p.isDraft && p.publishedAt)
-    .map((p) => ({ slug: p.slug, publishedAt: p.publishedAt, isDraft: false }));
+// Floating minimal top-left wordmark + status pill (Phase 3 Layer 4).
+// Uses fixed positioning with pointer-events-none so the 100svh hero fills from y=0.
+function Nav() {
   return (
-    <header className="bg-bg border-green-dim sticky top-0 z-100 h-(--nav-height) border-b-2 print:hidden">
-      <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between gap-3 px-3 min-[390px]:px-4 sm:gap-4 lg:px-6">
-        {/* Highlighted nickname ("DESI") + full name wordmark (WCAG 2.5.3). */}
-        <Link
-          href="/"
-          className="text-label hover:text-amber flex min-h-11 shrink-0 items-center text-white max-[374px]:text-[9px] max-[374px]:tracking-normal lg:text-[10px] xl:text-[11px]"
-        >
-          <span className="truncate">
-            <span className="bg-green/15 border-green/60 text-green mr-1.5 inline-block border px-1.5 py-0.5">
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-40 h-(--nav-height) print:hidden">
+      <div className="mx-auto flex h-full max-w-[1380px] items-center justify-between px-5 pr-20 md:px-10 md:pr-24">
+        <div className="pointer-events-auto flex items-center gap-3">
+          <Link
+            href="/"
+            className="border-border bg-bg/75 hover:border-amber/60 hover:text-amber inline-flex min-h-9 items-center gap-2 rounded-full border px-3 py-1.5 font-mono text-xs font-medium tracking-widest text-white uppercase backdrop-blur-md transition-colors duration-(--dur-fast)"
+          >
+            <span className="bg-green/15 border-green/40 text-green rounded-sm border px-1.5 py-0.5 text-[10px]">
               DESI
             </span>
-            <span className="text-white/85">ARMANDA SARI</span>
+            <span className="hidden text-white/90 sm:inline">Armanda Sari</span>
+            <span className="sr-only">, home</span>
+          </Link>
+          <span className="border-border-strong bg-panel/75 text-muted hidden items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[10px] tracking-wide backdrop-blur-md md:inline-flex">
+            <span aria-hidden="true" className="bg-green size-1.5 rounded-full" />
+            Open to opportunities
           </span>
-          <span className="sr-only">, home</span>
-          <span aria-hidden="true" className="text-green animate-blink ml-0.5">
-            _
-          </span>
-        </Link>
-
-        {/* Clean, airy horizontal navigation */}
-        <nav aria-label="Main" className="hidden min-w-0 lg:block">
-          <ul className="flex items-center gap-3 xl:gap-5">
-            {sectionNav.map((item) => {
-              const isProjects = item.id === "projects";
-              const linkClass =
-                "group relative flex min-h-11 items-center font-mono text-[11px] xl:text-xs whitespace-nowrap text-muted hover:text-white aria-[current=true]:text-amber aria-[current=page]:text-amber after:pointer-events-none after:absolute after:inset-x-0 after:bottom-2 after:h-0.5 after:origin-left after:scale-x-0 after:bg-amber hover:after:scale-x-100 aria-[current=true]:after:scale-x-100 aria-[current=page]:after:scale-x-100";
-              const labelNode = item.label.startsWith("./") ? (
-                <span className="inline">
-                  <span
-                    aria-hidden={isProjects ? undefined : true}
-                    className={
-                      isProjects
-                        ? "text-green-dim/75 group-hover:text-green group-aria-[current=true]:text-amber/80 group-aria-[current=page]:text-amber/80 sr-only xl:not-sr-only"
-                        : "text-green-dim/75 group-hover:text-green group-aria-[current=true]:text-amber/80 group-aria-[current=page]:text-amber/80 hidden xl:inline"
-                    }
-                  >
-                    ./
-                  </span>
-                  {item.label.slice(2)}
-                </span>
-              ) : (
-                item.label
-              );
-              return (
-                <li key={item.id}>
-                  <NavSectionLink
-                    id={item.id}
-                    href={item.href}
-                    ariaLabel={isProjects ? undefined : item.label}
-                    className={linkClass}
-                  >
-                    {labelNode}
-                    {isProjects ? (
-                      <ProjectsNavIndicator projects={discoveryProjects} placement="overlay" />
-                    ) : null}
-                  </NavSectionLink>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <ThemeToggle />
-          <MobileMenu discoveryProjects={discoveryProjects} />
         </div>
-        <ActiveSection ids={sectionNav.map((item) => item.id)} />
       </div>
     </header>
   );

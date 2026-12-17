@@ -14,8 +14,8 @@ async function Footer() {
     link.url ? [{ ...link, url: link.url }] : [],
   );
   return (
-    <footer className="border-green-dim mt-auto border-t-2 print:hidden">
-      <div className="mx-auto grid max-w-[1200px] gap-8 px-4 py-12 md:grid-cols-12 md:px-6">
+    <footer className="border-border mt-auto border-t print:hidden">
+      <div className="mx-auto grid max-w-[1140px] gap-10 px-5 py-14 md:grid-cols-12 md:px-8">
         <nav aria-label="Footer" className="md:col-span-5">
           <h2 className="text-label text-green mb-4">Index</h2>
           <ul className="grid grid-cols-2 gap-x-6 gap-y-1">
@@ -76,7 +76,7 @@ async function Footer() {
           )}
         </div>
 
-        <div className="border-green-dim text-meta text-muted flex flex-col gap-1 border-t pt-6 md:col-span-12 md:flex-row md:justify-between">
+        <div className="border-border text-meta text-muted flex flex-col gap-1 border-t pt-6 text-xs md:col-span-12 md:flex-row md:justify-between">
           <p>&copy; 2026 Desi Armanda Sari</p>
           <p>Built with Next.js, deployed on Vercel</p>
         </div>

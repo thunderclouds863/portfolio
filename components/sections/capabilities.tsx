@@ -9,7 +9,11 @@ import type { ProjectView, SettingsView } from "@/lib/views";
 
 import { Section } from "./section";
 
-type CapabilitiesProps = { settings: SettingsView | null; projects: ProjectView[] };
+type CapabilitiesProps = {
+  settings: SettingsView | null;
+  projects: ProjectView[];
+  number?: string;
+};
 
 const icons: Record<string, PixelIconName> = {
   system_analysis: "cursor",
@@ -30,12 +34,17 @@ const MAX_INLINE_EVIDENCE = 4;
 // border-separated architectural capability bands (`01 Analyze -> 02 Improve -> 03 Build`).
 // Eliminates empty box voids while keeping System Analyst clearly framed as the lead
 // pillar, pairing each capability's practices directly with bounded project evidence.
-function Capabilities({ settings, projects }: CapabilitiesProps) {
+function Capabilities({ settings, projects, number = "04" }: CapabilitiesProps) {
   const items = settings?.capabilities ?? [];
 
   return (
-    <Section id="capabilities" number="03" title="How I Improve Systems End-to-End">
-      <DraftBadge show={!!settings?.isDraft} className="mb-6" />
+    <Section id="capabilities" number={number} title="How I Improve Systems End-to-End">
+      <div className="mb-6 flex items-center gap-3">
+        <p className="text-meta text-green-dim text-xs">
+          <span className="text-amber">&gt;</span> capabilities --verified
+        </p>
+        <DraftBadge show={!!settings?.isDraft} />
+      </div>
       {items.length === 0 ? (
         <Missing what="three capabilities in Site settings (FR-CAP-01)" />
       ) : (
@@ -43,7 +52,7 @@ function Capabilities({ settings, projects }: CapabilitiesProps) {
           as="ol"
           stagger
           data-capabilities-list=""
-          className="border-green-dim/50 divide-green-dim/40 flex flex-col divide-y border-y"
+          className="border-border divide-border flex flex-col divide-y border-y"
         >
           {items.map((item, index) => {
             const isPrimary = index === 0;
@@ -60,7 +69,7 @@ function Capabilities({ settings, projects }: CapabilitiesProps) {
                 aria-labelledby={`cap-${item.key}`}
                 className={cn(
                   "grid gap-6 py-8 md:py-10 lg:grid-cols-12 lg:gap-10",
-                  isPrimary && "border-l-amber border-l-4 pl-4 md:pl-6",
+                  isPrimary && "border-l-amber/80 border-l-2 pl-4 md:pl-6",
                 )}
               >
                 {/* Left pillar column: role anchor, summary, relationship */}
@@ -115,31 +124,36 @@ function Capabilities({ settings, projects }: CapabilitiesProps) {
                     <Missing what="activities for this capability" />
                   )}
 
-                  <div className="border-green-dim/40 flex flex-wrap items-baseline gap-x-4 gap-y-2 border-t border-dashed pt-3">
-                    <span className="text-meta text-green-dim shrink-0 text-xs">evidence:</span>
+                  <div className="border-border flex flex-wrap items-baseline gap-x-4 gap-y-2 border-t pt-4">
                     {evidence.length > 0 ? (
-                      <ul className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
-                        {shownEvidence.map((p) => (
-                          <li key={p.slug}>
-                            <Link
-                              href={`/projects/${p.slug}`}
-                              className="text-meta text-green hover:text-amber text-xs underline underline-offset-4 transition-colors duration-(--dur-fast)"
-                            >
-                              {p.title}
-                            </Link>
-                          </li>
-                        ))}
-                        {remainingCount > 0 && filterKey ? (
-                          <li>
-                            <Link
-                              href={`/projects?capability=${filterKey}`}
-                              className="text-meta text-amber hover:text-yellow text-xs underline underline-offset-4 transition-colors duration-(--dur-fast)"
-                            >
-                              {`+${remainingCount} more ->`}
-                            </Link>
-                          </li>
-                        ) : null}
-                      </ul>
+                      <details className="w-full">
+                        <summary className="text-meta text-green-dim hover:text-amber cursor-pointer text-xs select-none">
+                          Evidence ({evidence.length}{" "}
+                          {evidence.length === 1 ? "project" : "projects"})
+                        </summary>
+                        <ul className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-2">
+                          {shownEvidence.map((p) => (
+                            <li key={p.slug}>
+                              <Link
+                                href={`/projects/${p.slug}`}
+                                className="text-meta text-green hover:text-amber text-xs underline underline-offset-4 transition-colors duration-(--dur-fast)"
+                              >
+                                {p.title}
+                              </Link>
+                            </li>
+                          ))}
+                          {remainingCount > 0 && filterKey ? (
+                            <li>
+                              <Link
+                                href={`/projects?capability=${filterKey}`}
+                                className="text-meta text-amber hover:text-yellow text-xs underline underline-offset-4 transition-colors duration-(--dur-fast)"
+                              >
+                                {`+${remainingCount} more ->`}
+                              </Link>
+                            </li>
+                          ) : null}
+                        </ul>
+                      </details>
                     ) : (
                       <Missing what="projects tagged with this capability (IN-05)" />
                     )}
@@ -150,6 +164,47 @@ function Capabilities({ settings, projects }: CapabilitiesProps) {
           })}
         </Reveal>
       )}
+
+      {/* Borderless CLI commit-rail preview of verified engineering deliverables */}
+      <div id="git-graph" className="border-border mt-14 border-t pt-8">
+        <p className="text-meta text-green-dim mb-4 text-xs">
+          <span className="text-amber">&gt;</span> git log --graph --oneline -n 4
+        </p>
+        <ol className="font-mono text-xs leading-relaxed">
+          <li className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-1.5">
+            <span aria-hidden="true" className="text-green">
+              *
+            </span>
+            <span className="text-amber">2026-12</span>
+            <span className="text-white">feat(erp): ship Keystone ERP v1.1.0</span>
+            <span className="text-muted">15 specs · 312 Pest tests · 0 recon diffs</span>
+          </li>
+          <li className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-1.5">
+            <span aria-hidden="true" className="text-green-dim">
+              *
+            </span>
+            <span className="text-amber">2026-11</span>
+            <span className="text-white">feat(hr): automate Overtime &amp; FPTK systems</span>
+            <span className="text-muted">Cimory Group · recap 4h &rarr; 5m</span>
+          </li>
+          <li className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-1.5">
+            <span aria-hidden="true" className="text-green-dim">
+              *
+            </span>
+            <span className="text-amber">2026-05</span>
+            <span className="text-white">feat(odoo): prototype Hospital ERP (Odoo 18)</span>
+            <span className="text-muted">5 workflows · Docker Compose</span>
+          </li>
+          <li className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-1.5">
+            <span aria-hidden="true" className="text-green-dim">
+              *
+            </span>
+            <span className="text-amber">2025-06</span>
+            <span className="text-white">perf(django): tune Inventory System &amp; publish</span>
+            <span className="text-muted">E-Journal Undip · -97.3% avg latency</span>
+          </li>
+        </ol>
+      </div>
     </Section>
   );
 }

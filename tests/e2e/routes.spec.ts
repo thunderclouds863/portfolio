@@ -19,7 +19,7 @@ test.describe("404", { tag: "@mobile" }, () => {
     );
     // Styled with the site chrome.
     await expect(page.getByRole("banner")).toBeVisible();
-    await expect(page.locator("h1")).toHaveCSS("font-family", /Press Start 2P/);
+    await expect(page.locator("h1")).toHaveCSS("font-family", /Space Grotesk/);
   });
 
   test("unknown project slug and the placeholder slug return 404", async ({ page }) => {

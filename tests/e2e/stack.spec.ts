@@ -14,6 +14,9 @@ test.describe("Phase 4 — Stack taxonomy, icons & project evidence", () => {
 
     await page.goto("/#stack");
     const stack = page.locator("#stack");
+    // Single-focus default renders 1 active category; --all expands all 6.
+    await expect(stack.locator("[data-stack-category]")).toHaveCount(1);
+    await stack.getByRole("tab", { name: "--all" }).click();
     await expect(stack.locator("[data-stack-category]")).toHaveCount(6);
     await expect(stack.locator("[data-tech-icon]").first()).toBeVisible();
 

@@ -54,8 +54,8 @@ function TestimonialCard({ item, large = false, className }: TestimonialCardProp
     <figure
       data-platform={item.platform || "linkedin"}
       className={cn(
-        "bg-panel border-green-dim flex h-full flex-col gap-5 border-2 p-6",
-        large && "border-green shadow-pixel lg:p-10",
+        "bg-panel border-border flex h-full flex-col gap-5 rounded-2xl border p-6 md:p-8",
+        large && "border-border-strong shadow-pixel lg:p-10",
         className,
       )}
     >
@@ -111,7 +111,7 @@ function TestimonialCard({ item, large = false, className }: TestimonialCardProp
         </details>
       ) : null}
 
-      <figcaption className="border-green-dim/40 mt-auto flex items-start gap-3 border-t border-dashed pt-4">
+      <figcaption className="border-border mt-auto flex items-start gap-3 border-t pt-4">
         {avatar ? (
           <div className="border-green-dim relative size-11 shrink-0 overflow-hidden border-2">
             <Image
