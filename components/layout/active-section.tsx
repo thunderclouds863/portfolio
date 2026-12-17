@@ -33,11 +33,9 @@ export function scrollToSection(
   // Under Next.js 16 Cache Components (<Activity mode="hidden">), an unmounted
   // route can remain in the DOM with display:none; never scroll to a hidden node.
   if (!target || target.getClientRects().length === 0) return false;
-  const header = document.querySelector<HTMLElement>("header");
-  const headerHeight = header ? Math.ceil(header.getBoundingClientRect().height) : 0;
   const top = Math.max(
     0,
-    Math.round(target.getBoundingClientRect().top + window.scrollY - headerHeight),
+    Math.round(target.getBoundingClientRect().top + window.scrollY - 24),
   );
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   window.scrollTo({ top, behavior: smooth && !reduced ? "smooth" : "auto" });
@@ -47,7 +45,8 @@ export function scrollToSection(
 
 const ROUTE_NAV_ID: Record<string, string> = {
   "/testimonials": "testimonials",
-  "/projects": "projects",
+  "/projects": "demos",
+  "/cv": "cv",
 };
 
 /**

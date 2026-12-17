@@ -27,11 +27,11 @@ function DialogContent({
 }: ComponentProps<typeof DialogPrimitive.Content> & { closeLabel?: string }) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="bg-bg/90 data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out fixed inset-0 z-300" />
+      <DialogPrimitive.Overlay className="bg-bg/80 data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out fixed inset-0 z-300 backdrop-blur-sm" />
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          "bg-panel border-green shadow-pixel fixed top-1/2 left-1/2 z-300 max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto border-4 p-6",
+          "bg-panel border-border-strong shadow-dock fixed top-1/2 left-1/2 z-300 max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border p-6 md:p-8",
           "data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out",
           className,
         )}

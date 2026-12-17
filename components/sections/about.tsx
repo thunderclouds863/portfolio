@@ -13,7 +13,7 @@ type AboutProps = { profile: ProfileView | null; education: EducationView | unde
 
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="border-green-dim/40 flex flex-col gap-1 border-b border-dashed pb-3 last:border-b-0 last:pb-0">
+    <div className="border-border flex flex-col gap-1 border-b pb-3 last:border-b-0 last:pb-0">
       <dt className="text-meta text-green-dim">{label}</dt>
       <dd className="text-white">{children}</dd>
     </div>
@@ -30,8 +30,16 @@ function About({ profile, education }: AboutProps) {
   return (
     <Section id="about" number="02" title="My Edge: Industrial Engineering × System Delivery">
       <Reveal stagger className="grid gap-10 lg:grid-cols-12 lg:gap-12">
-        <div className="flex max-w-[68ch] flex-col gap-4 lg:col-span-7 [&_p+p]:mt-4">
+        <div className="flex max-w-[62ch] flex-col gap-5 leading-[1.7] lg:col-span-7 [&_p+p]:mt-4">
           <DraftBadge show={!!profile?.isDraft} className="self-start" />
+          {isFilled(profile?.headline) ? (
+            <p className="font-display text-xl leading-snug font-semibold text-white md:text-2xl">
+              {profile.headline}
+            </p>
+          ) : null}
+          {isFilled(profile?.subheadline) ? (
+            <p className="text-meta text-green text-xs">{profile.subheadline}</p>
+          ) : null}
           {!profile ? (
             <Missing what="About text (IN-01)" />
           ) : profile.aboutTodo ? (

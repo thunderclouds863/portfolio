@@ -8,27 +8,28 @@ import { cn } from "@/lib/utils";
 // Only transform transitions; the shadow swaps instantly (transform/opacity-only motion rule).
 const buttonVariants = cva(
   [
-    "text-label inline-flex max-w-full shrink-0 items-center justify-center gap-2 border-2 text-center whitespace-normal select-none sm:whitespace-nowrap",
-    "transition-transform duration-(--dur-fast) ease-pixel",
+    "font-mono text-xs font-medium tracking-wider uppercase inline-flex max-w-full shrink-0 items-center justify-center gap-2 rounded-full border text-center whitespace-normal select-none sm:whitespace-nowrap",
+    "transition-all duration-(--dur-fast) ease-pixel",
     "disabled:pointer-events-none disabled:opacity-50",
-    "[&_svg]:pointer-events-none [&_svg]:size-5 [&_svg]:shrink-0",
+    "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   ],
   {
     variants: {
       variant: {
         primary: [
-          "border-amber bg-amber text-bg shadow-pixel",
-          "hover:shadow-pixel-hover hover:-translate-x-0.5 hover:-translate-y-0.5",
-          "active:translate-x-0.5 active:translate-y-0.5 active:shadow-none",
+          "border-amber bg-amber text-bg shadow-pixel-amber",
+          "hover:-translate-y-0.5 hover:brightness-105",
+          "active:translate-y-0",
         ],
         secondary: [
-          "border-green bg-transparent text-green",
-          "hover:bg-panel active:translate-x-0.5 active:translate-y-0.5",
+          "border-border-strong bg-panel text-white",
+          "hover:border-amber/60 hover:bg-elevated hover:-translate-y-0.5",
+          "active:translate-y-0",
         ],
       },
       size: {
-        default: "min-h-11 px-5 py-3.5",
-        compact: "min-h-10 px-3 py-2.5",
+        default: "min-h-11 px-6 py-3",
+        compact: "min-h-9 px-4 py-2",
         icon: "size-11 p-0",
       },
     },

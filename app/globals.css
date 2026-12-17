@@ -1,69 +1,84 @@
 @import "tailwindcss";
 
 /*
- * Design tokens — PRD section 6.
- * Tailwind's default palette, radius and shadow scales are cleared so only
- * PRD tokens can be used. Mapping to the PRD token names:
- *   --bg → bg, --panel → panel, --green → green, --green-dim → green-dim,
- *   --text-muted → muted, --amber → amber, --white → white,
- *   --yellow → yellow, --red → red.
- * Keep in sync with lib/tokens.ts (a unit test compares them).
+ * Design tokens — PRD section 6 + ADR 0003 (UX & Visual Breathing Room refinement).
+ * Tailwind's default palette is cleared so only approved tokens can be used.
+ * Hex values here must stay in sync with lib/tokens.ts (verified by tests/unit/tokens.test.ts).
  */
 @theme {
   --color-*: initial;
-  --color-bg: #050505;
-  --color-panel: #0b140d;
+  --color-bg: #070a08;
+  --color-panel: #0e1410;
+  --color-elevated: #151e18;
   --color-green: #2cff56;
   --color-green-dim: #1f9e3a;
   --color-muted: #a3b8a8;
   --color-amber: #ffb200;
-  --color-white: #ffffff;
+  --color-white: #f2f6f3;
   --color-yellow: #ffd700;
-  --color-red: #ff0000;
+  --color-red: #ff5c5c;
+  --color-border: rgb(226 240 230 / 0.08);
+  --color-border-strong: rgb(226 240 230 / 0.16);
 
   --radius-*: initial;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+  --radius-full: 9999px;
 
   --shadow-*: initial;
-  --shadow-pixel: 4px 4px 0 var(--color-green-dim);
-  --shadow-pixel-hover: 6px 6px 0 var(--color-amber);
-  --shadow-pixel-amber: 4px 4px 0 var(--color-amber);
+  --shadow-pixel: 0 1px 2px rgb(0 0 0 / 0.28), 0 8px 24px -12px rgb(0 0 0 / 0.45);
+  --shadow-pixel-hover: 0 2px 6px rgb(0 0 0 / 0.32), 0 16px 36px -14px rgb(0 0 0 / 0.55);
+  --shadow-pixel-amber: 0 0 0 1px rgb(255 178 0 / 0.35), 0 10px 28px -12px rgb(255 178 0 / 0.25);
+  --shadow-dock: 0 12px 36px -8px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(226 240 230 / 0.1);
 
   --ease-pixel: cubic-bezier(0.22, 1, 0.36, 1);
 
-  --animate-fade-in: fade-in 150ms var(--ease-pixel);
-  --animate-fade-out: fade-out 150ms var(--ease-pixel);
-  --animate-rise-in: rise-in 250ms var(--ease-pixel);
-  --animate-blink: blink 1s steps(1, end) infinite;
+  --animate-fade-in: fade-in 260ms var(--ease-pixel);
+  --animate-fade-out: fade-out 200ms var(--ease-pixel);
+  --animate-rise-in: rise-in 480ms var(--ease-pixel);
+  --animate-blink: blink 1.1s steps(1, end) infinite;
 
   --breakpoint-xs: 20rem;
 }
 
-/* Font families come from next/font CSS variables set on <html> (app/fonts.ts).
-   Not "inline": the @utility rules below need --font-* emitted as real variables. */
+/* Font families come from next/font CSS variables set on <html> (app/fonts.ts). */
 @theme {
-  --font-pixel: var(--font-press-start), ui-monospace, monospace;
+  --font-display: var(--font-space-grotesk), system-ui, sans-serif;
+  --font-pixel: var(--font-space-grotesk), system-ui, sans-serif;
   --font-body: var(--font-plex-sans), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
 :root {
-  --dur-fast: 150ms;
-  --dur-base: 250ms;
-  --dur-reveal: 420ms;
-  --nav-height: 4rem;
+  --dur-fast: 220ms;
+  --dur-base: 420ms;
+  --dur-reveal: 560ms;
+  --dur-slow: 640ms;
+  --nav-height: 3.5rem;
 }
 
-/* Light mode palette override using rgb() so PRD hex token checks stay untouched. */
+/* Light mode palette override (warm off-white canvas, crisp white cards, soft stone elevated). */
 html[data-theme="light"] {
   color-scheme: light;
-  --color-bg: rgb(246 249 246);
+  --color-bg: rgb(245 246 243);
   --color-panel: rgb(255 255 255);
+  --color-elevated: rgb(236 239 233);
   --color-green: rgb(15 118 46);
   --color-green-dim: rgb(22 101 52);
-  --color-muted: rgb(68 84 73);
+  --color-muted: rgb(74 90 79);
   --color-amber: rgb(180 83 9);
-  --color-white: rgb(15 23 18);
+  --color-white: rgb(17 24 19);
   --color-yellow: rgb(161 98 7);
+  --color-red: rgb(200 30 30);
+  --color-border: rgb(15 23 18 / 0.08);
+  --color-border-strong: rgb(15 23 18 / 0.16);
+  --shadow-pixel: 0 1px 2px rgb(15 23 18 / 0.06), 0 8px 24px -14px rgb(15 23 18 / 0.14);
+  --shadow-pixel-hover: 0 2px 6px rgb(15 23 18 / 0.08), 0 16px 36px -16px rgb(15 23 18 / 0.18);
+  --shadow-pixel-amber: 0 0 0 1px rgb(180 83 9 / 0.25), 0 10px 26px -14px rgb(180 83 9 / 0.22);
+  --shadow-dock: 0 14px 36px -10px rgb(15 23 18 / 0.18), 0 0 0 1px rgb(15 23 18 / 0.08);
 }
 
 @keyframes fade-in {
@@ -88,31 +103,34 @@ html[data-theme="light"] {
   }
 }
 
-/* Typography roles — PRD section 6 typography table. */
+/* Typography roles — ADR 0003 (Space Grotesk display, IBM Plex Sans body, JetBrains Mono meta). */
 @utility text-display-1 {
-  font-family: var(--font-pixel);
-  font-weight: 400;
-  font-size: clamp(1.5rem, 4vw, 3rem);
-  line-height: 1.3;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2rem, 3.8vw, 3.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
 }
 @utility text-display-2 {
-  font-family: var(--font-pixel);
-  font-weight: 400;
-  font-size: clamp(1.125rem, 2.5vw, 1.75rem);
-  line-height: 1.4;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.5rem, 2.8vw, 2.25rem);
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 @utility text-h3 {
-  font-family: var(--font-body);
+  font-family: var(--font-display);
   font-weight: 600;
   font-size: 1.25rem;
-  line-height: 1.4;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
 }
 @utility text-label {
-  font-family: var(--font-pixel);
-  font-weight: 400;
+  font-family: var(--font-mono);
+  font-weight: 500;
   font-size: 0.75rem;
-  line-height: 1.6;
-  letter-spacing: 0.05em;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 @utility text-meta {
@@ -121,9 +139,12 @@ html[data-theme="light"] {
   font-size: 0.875rem;
   line-height: 1.6;
 }
-/* Glow: hero H1 and focus only (PRD section 6). */
+/* Subtle accent glow reserved for hero highlight / dark mode. */
 @utility glow {
-  text-shadow: 0 0 8px rgb(44 255 86 / 0.35);
+  text-shadow: 0 0 28px rgb(44 255 86 / 0.14);
+}
+html[data-theme="light"] .glow {
+  text-shadow: none;
 }
 
 @layer base {
@@ -169,20 +190,118 @@ html[data-theme="light"] {
 }
 
 /*
- * Scanline overlay — PRD section 6 components table.
- * A hard-stop repeating pattern (no colour blending), opacity <= 0.06.
+ * Subtle scanline texture (kept whisper-quiet for visual calm, hidden in light mode).
  */
 .scanlines {
   position: fixed;
   inset: 0;
-  z-index: 400;
+  z-index: 40;
   pointer-events: none;
-  opacity: 0.05;
-  background-image: repeating-linear-gradient(
-    to bottom,
-    var(--color-green) 0 1px,
-    transparent 1px 3px
+  opacity: 0;
+}
+html[data-theme="light"] .scanlines {
+  opacity: 0;
+}
+
+/*
+ * Pull-cord lamp switch: View Transitions API radial clip-path reveal + 350ms fallback.
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  z-index: 9999;
+}
+html.theme-transitioning,
+html.theme-transitioning * {
+  transition:
+    background-color 350ms var(--ease-pixel),
+    border-color 350ms var(--ease-pixel),
+    color 350ms var(--ease-pixel),
+    fill 350ms var(--ease-pixel),
+    stroke 350ms var(--ease-pixel) !important;
+}
+
+/* Phase 3: Studio Hero Vignette (zero grid lines, zero scanlines). */
+.hero-vignette {
+  background: radial-gradient(
+    ellipse 70% 62% at 50% 44%,
+    rgb(22 38 27 / 0.55) 0%,
+    rgb(10 15 12 / 0.94) 56%,
+    rgb(5 7 6) 100%
   );
+}
+html[data-theme="light"] .hero-vignette {
+  background: radial-gradient(
+    ellipse 72% 64% at 50% 44%,
+    rgb(255 255 255) 0%,
+    rgb(242 244 239) 58%,
+    rgb(225 230 221) 100%
+  );
+}
+.hero-reveal-glow {
+  background: radial-gradient(circle at 50% 52%, rgb(44 255 86 / 0.22) 0%, transparent 62%);
+}
+html[data-theme="light"] .hero-reveal-glow {
+  background: radial-gradient(circle at 50% 52%, rgb(15 118 46 / 0.14) 0%, transparent 62%);
+}
+.hero-bust-mask {
+  -webkit-mask-image: linear-gradient(to top, transparent 0%, black 18%);
+  mask-image: linear-gradient(to top, transparent 0%, black 18%);
+}
+
+/* Phase 3: Continuous animated pulse traveling down the spotlight system pipeline. */
+@keyframes pipeline-flow {
+  from {
+    stroke-dashoffset: 158;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.pipeline-pulse-line {
+  animation: pipeline-flow 2.8s linear infinite;
+}
+
+/* Phase 3: 3D Hardcover CV Book opening & page-flip choreography. */
+@keyframes book-open {
+  from {
+    opacity: 0;
+    transform: rotateY(-28deg) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: rotateY(0deg) scale(1);
+  }
+}
+@keyframes leaf-flip-next {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(-180deg);
+  }
+}
+@keyframes leaf-flip-prev {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(180deg);
+  }
+}
+.book-open-anim {
+  animation: book-open 520ms var(--ease-pixel) both;
+}
+.book-leaf-next {
+  animation: leaf-flip-next 280ms var(--ease-pixel) both;
+  backface-visibility: hidden;
+}
+.book-leaf-prev {
+  animation: leaf-flip-prev 280ms var(--ease-pixel) both;
+  backface-visibility: hidden;
 }
 
 /*
@@ -199,20 +318,10 @@ html[data-theme="light"] {
 }
 .page-grid {
   position: absolute;
-  inset: -32px 0 0 0; /* one period taller, so the wrapped drift never shows an edge */
-  opacity: 0.22;
-  background-image:
-    radial-gradient(circle, var(--color-green) 0 1px, transparent 1.5px),
-    linear-gradient(to right, var(--color-green-dim) 0 1px, transparent 1px),
-    linear-gradient(to bottom, var(--color-green-dim) 0 1px, transparent 1px);
-  background-size:
-    32px 32px,
-    32px 32px,
-    32px 32px;
-  background-position:
-    -16px -16px,
-    0 0,
-    0 0;
+  inset: -48px 0 0 0; /* one period taller, so the wrapped drift never shows an edge */
+  opacity: 0.07;
+  background-image: radial-gradient(circle, var(--color-muted) 0 1px, transparent 1.25px);
+  background-size: 40px 40px;
 }
 /* Hero depth field (hero-depth-field.tsx): mid-layer pixel particles twinkle (opacity only). */
 .hero-particle {

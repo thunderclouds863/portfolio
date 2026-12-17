@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import { Missing } from "@/components/content/missing";
 import { DraftBadge, Val, isFilled } from "@/components/content/val";
+import { JourneyWave } from "@/components/sections/journey-wave";
 import { MarkdocContent } from "@/components/markdoc/markdoc-content";
 import { Button } from "@/components/ui/button";
 import {
@@ -35,7 +36,7 @@ function CvSection({ id, title, children }: { id: string; title: string; childre
   return (
     <section
       aria-labelledby={id}
-      className="border-green-dim/50 flex break-inside-avoid-page flex-col gap-5 border-t pt-8"
+      className="border-border flex break-inside-avoid-page flex-col gap-5 border-t pt-10"
     >
       <h2 id={id} className="text-label text-green">
         {title}
@@ -64,7 +65,7 @@ export default async function CvPage() {
   const links = (profile?.links ?? []).filter((l) => !!l.url);
 
   return (
-    <div className="mx-auto flex max-w-[860px] flex-col gap-10 px-4 pt-12 pb-24 md:px-6 md:pt-16 lg:pb-16 print:max-w-none print:gap-6 print:p-0">
+    <div className="mx-auto flex max-w-[1040px] flex-col gap-10 px-5 pt-20 pb-28 md:px-8 md:pt-24 print:max-w-none print:gap-6 print:p-0">
       <header className="flex flex-col gap-4">
         <DraftBadge show={!!profile?.isDraft} className="self-start print:hidden" />
         <h1 className="text-display-1 text-green glow">
@@ -145,41 +146,44 @@ export default async function CvPage() {
         {experience.length === 0 ? (
           <Missing what="experience entries (IN-02)" />
         ) : (
-          <ol className="flex flex-col gap-6">
-            {experience.map((e) => {
-              const current = !e.end && isYearMonth(e.start);
-              return (
-                <li key={e.slug} className="flex break-inside-avoid flex-col gap-2">
-                  <h3 className="text-h3 text-white">
-                    <Val value={e.role} what="role title (IN-02)" />,{" "}
-                    <Val value={e.organization} what="organization" />{" "}
-                    <DraftBadge show={e.isDraft} className="print:hidden" />
-                  </h3>
-                  <p className="text-meta text-muted">{range(e.start, e.end, current)}</p>
-                  {e.highlights.length > 0 ? (
-                    <ul className="flex list-[square] flex-col gap-1 pl-5">
-                      {e.highlights.map((h) => (
-                        <li key={h.text}>
-                          <Val value={h.text} what="highlight" />
-                          {h.scope === "unset" ? (
-                            <>
-                              {" "}
-                              <Missing what="contribution scope" />
-                            </>
-                          ) : (
-                            <span className="text-meta text-muted">
-                              {" "}
-                              ({scopeShortLabel[h.scope]})
-                            </span>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ol>
+          <>
+            <JourneyWave items={experience} allowShowAll />
+            <ol className="hidden flex-col gap-6 print:flex">
+              {experience.map((e) => {
+                const current = !e.end && isYearMonth(e.start);
+                return (
+                  <li key={e.slug} className="flex break-inside-avoid flex-col gap-2">
+                    <h3 className="text-h3 text-white">
+                      <Val value={e.role} what="role title (IN-02)" />,{" "}
+                      <Val value={e.organization} what="organization" />{" "}
+                      <DraftBadge show={e.isDraft} className="print:hidden" />
+                    </h3>
+                    <p className="text-meta text-muted">{range(e.start, e.end, current)}</p>
+                    {e.highlights.length > 0 ? (
+                      <ul className="flex list-[square] flex-col gap-1 pl-5">
+                        {e.highlights.map((h) => (
+                          <li key={h.text}>
+                            <Val value={h.text} what="highlight" />
+                            {h.scope === "unset" ? (
+                              <>
+                                {" "}
+                                <Missing what="contribution scope" />
+                              </>
+                            ) : (
+                              <span className="text-meta text-muted">
+                                {" "}
+                                ({scopeShortLabel[h.scope]})
+                              </span>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ol>
+          </>
         )}
       </CvSection>
 

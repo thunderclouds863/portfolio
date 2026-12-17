@@ -14,11 +14,16 @@ export const metadata: Metadata = {
   authors: [{ name: SITE_NAME }],
 };
 
+const THEME_INIT_SCRIPT = `(function(){try{if(location.pathname.indexOf('/keystatic')===0)return;var k='desi-portfolio-theme';var s=localStorage.getItem(k);var t=s==='light'||s==='dark'?s:(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');if(t==='light'){document.documentElement.dataset.theme='light';document.documentElement.style.colorScheme='light';}}catch(e){}})();`;
+
 // Root layout: document shell only. Site chrome and global styles live in
 // app/(site)/layout.tsx so the Keystatic admin (/keystatic) is not styled by them.
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={fontVariables}>
+    <html lang="en" className={fontVariables} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body>{children}</body>
     </html>
   );

@@ -7,11 +7,12 @@ import { contrastRatio } from "@/lib/contrast";
 import { colorTokens } from "@/lib/tokens";
 
 const css = readFileSync(fileURLToPath(new URL("../../app/globals.css", import.meta.url)), "utf8");
-const BG = "#050505";
-const PANEL = "#0B140D";
+const BG = "#070A08";
+const PANEL = "#0E1410";
+const ELEVATED = "#151E18";
 
 describe("colour tokens", () => {
-  it("globals.css declares exactly the PRD tokens", () => {
+  it("globals.css declares exactly the approved hex tokens", () => {
     const declared = [...css.matchAll(/--color-([a-z-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [
       m[1],
       m[2].toUpperCase(),
@@ -20,7 +21,7 @@ describe("colour tokens", () => {
     expect(declared).toEqual(expected);
   });
 
-  it("clears Tailwind's default palette so no other colours exist", () => {
+  it("clears Tailwind's default palette so only approved tokens exist", () => {
     expect(css).toMatch(/--color-\*:\s*initial/);
   });
 
@@ -30,18 +31,20 @@ describe("colour tokens", () => {
   });
 
   it.each(colorTokens.filter((t) => t.kind === "text").map((t) => [t.name, t.hex]))(
-    "text token %s meets 4.5:1 on bg and panel",
+    "text token %s meets 4.5:1 on bg, panel, and elevated",
     (_name, hex) => {
       expect(contrastRatio(hex, BG)).toBeGreaterThanOrEqual(4.5);
       expect(contrastRatio(hex, PANEL)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(hex, ELEVATED)).toBeGreaterThanOrEqual(4.5);
     },
   );
 
   it.each(colorTokens.filter((t) => t.kind === "ui").map((t) => [t.name, t.hex]))(
-    "UI token %s meets 3:1 on bg and panel",
+    "UI token %s meets 3:1 on bg, panel, and elevated",
     (_name, hex) => {
       expect(contrastRatio(hex, BG)).toBeGreaterThanOrEqual(3);
       expect(contrastRatio(hex, PANEL)).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(hex, ELEVATED)).toBeGreaterThanOrEqual(3);
     },
   );
 

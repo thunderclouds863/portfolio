@@ -8,14 +8,12 @@ function StatusChip({ className, children, ...props }: ComponentProps<"p">) {
     <p
       data-slot="status-chip"
       className={cn(
-        "text-label border-yellow text-yellow inline-flex items-center gap-2 border-2 px-3 py-2",
+        "border-border-strong bg-panel text-white inline-flex items-center gap-2.5 rounded-full border px-3.5 py-1.5 font-mono text-xs tracking-wide",
         className,
       )}
       {...props}
     >
-      <span aria-hidden="true" className="animate-blink">
-        {"■"}
-      </span>
+      <span aria-hidden="true" className="bg-green size-2 shrink-0 rounded-full" />
       {children}
     </p>
   );

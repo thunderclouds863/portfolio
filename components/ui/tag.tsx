@@ -8,14 +8,12 @@ function Tag({ className, children, ...props }: ComponentProps<"span">) {
     <span
       data-slot="tag"
       className={cn(
-        "border-green-dim text-muted inline-flex items-center gap-1 border px-1.5 py-1 font-mono text-xs leading-none uppercase",
+        "border-border bg-elevated text-muted inline-flex items-center rounded-full border px-2.5 py-1 font-mono text-[11px] leading-none tracking-wide",
         className,
       )}
       {...props}
     >
-      <span aria-hidden="true">[</span>
       {children}
-      <span aria-hidden="true">]</span>
     </span>
   );
 }

@@ -1,0 +1,351 @@
+"use client";
+
+import { ChevronDown } from "lucide-react";
+import { useMemo, useState } from "react";
+
+import { formatYearMonth, isYearMonth, scopeShortLabel } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import type { ExperienceView } from "@/lib/views";
+
+type JourneyWaveProps = {
+  items: readonly ExperienceView[];
+  /** Compact mode for home page; full mode for /cv with "Show all" option. */
+  allowShowAll?: boolean;
+};
+
+const SHORT_LABELS: Record<string, string> = {
+  "freelance-system-analyst-developer": "Freelance",
+  "dss-lab-staff-assistant": "DSS Lab",
+  "tarindo-administrative-intern": "PT Tarindo",
+  "dss-lab-coordinator": "Lab Coord",
+  "toyota-customer-relations": "Toyota",
+  "cimory-talent-acquisition-excellence": "Cimory TA",
+  "cimory-corporate-people-analyst": "Cimory PA",
+};
+
+function shortYear(start: string) {
+  return `'${start.slice(2, 4)}`;
+}
+
+function formatRange(start: string, end: string | null, current: boolean) {
+  const from = formatYearMonth(start) ?? start;
+  const to = current ? "Present" : (formatYearMonth(end) ?? end ?? "");
+  return `${from} – ${to}`;
+}
+
+/**
+ * Full-width editorial Sine-Wave Journey Timeline (Phase 3).
+ * Left: giant translucent year numeral + active role summary + expandable full milestone.
+ * Right: organic cubic-bezier SVG sine wave with glowing nodes on alternating peaks/troughs.
+ */
+function JourneyWave({ items, allowShowAll = false }: JourneyWaveProps) {
+  // Sort chronologically left-to-right; default active to the most recent milestone.
+  const ordered = useMemo(
+    () => [...items].sort((a, b) => a.start.localeCompare(b.start)),
+    [items],
+  );
+
+  const [activeIdx, setActiveIdx] = useState(Math.max(0, ordered.length - 1));
+  const [expanded, setExpanded] = useState(false);
+  const [showAll, setShowAll] = useState(false);
+
+  const active = ordered[activeIdx] ?? ordered[0];
+  if (!active) return null;
+
+  if (showAll && allowShowAll) {
+    return (
+      <div className="flex flex-col gap-6 print:hidden">
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={() => setShowAll(false)}
+            className="border-border-strong bg-panel text-muted hover:border-amber hover:text-white rounded-full border px-4 py-1.5 font-mono text-xs transition-colors"
+          >
+            Sine-wave view
+          </button>
+        </div>
+        <ol className="flex flex-col gap-5">
+          {[...ordered].reverse().map((item) => {
+            const current = !item.end && isYearMonth(item.start);
+            return (
+              <li
+                key={item.slug}
+                className="border-border bg-panel flex flex-col gap-3 rounded-2xl border p-6"
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="font-display text-lg font-semibold text-white">{item.role}</h3>
+                  <span className="text-meta text-amber text-xs">
+                    {formatRange(item.start, item.end, current)}
+                  </span>
+                </div>
+                <p className="text-meta text-green text-xs">{item.organization}</p>
+                <ul className="text-muted flex max-w-[64ch] flex-col gap-1.5 text-sm">
+                  {item.highlights.map((h) => (
+                    <li key={h.text} className="flex gap-2">
+                      <span aria-hidden="true" className="text-green-dim">
+                        ▸
+                      </span>
+                      <span>
+                        {h.text}{" "}
+                        {h.scope !== "unset" ? (
+                          <span className="text-meta text-xs opacity-75">
+                            ({scopeShortLabel[h.scope]})
+                          </span>
+                        ) : null}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    );
+  }
+
+  // Compute node coordinates on a smooth alternating sine wave inside 760x260 viewBox.
+  const width = 760;
+  const padX = 56;
+  const midY = 132;
+  const amp = 56;
+  const count = ordered.length;
+  const stepX = count > 1 ? (width - padX * 2) / (count - 1) : 0;
+
+  const nodes = ordered.map((item, i) => {
+    const x = padX + i * stepX;
+    const isPeak = i % 2 === 0;
+    const y = count === 1 ? midY : midY + (isPeak ? -amp : amp);
+    return { item, x, y, isPeak };
+  });
+
+  // Build smooth cubic-bezier path connecting all nodes.
+  let wavePath = "";
+  if (nodes.length > 0) {
+    wavePath = `M ${nodes[0]!.x} ${nodes[0]!.y}`;
+    for (let i = 0; i < nodes.length - 1; i += 1) {
+      const a = nodes[i]!;
+      const b = nodes[i + 1]!;
+      const cx1 = a.x + (b.x - a.x) * 0.5;
+      const cy1 = a.y;
+      const cx2 = a.x + (b.x - a.x) * 0.5;
+      const cy2 = b.y;
+      wavePath += ` C ${cx1} ${cy1}, ${cx2} ${cy2}, ${b.x} ${b.y}`;
+    }
+  }
+
+  const progress = count > 1 ? activeIdx / (count - 1) : 1;
+  const activeCurrent = !active.end && isYearMonth(active.start);
+
+  return (
+    <div
+      className="border-border-strong bg-panel/60 grid items-center gap-10 rounded-3xl border p-7 md:p-10 lg:grid-cols-12 lg:gap-12 lg:p-12 print:hidden"
+      data-journey-wave=""
+    >
+      {/* Left ~38%: Giant translucent year numeral + active milestone details */}
+      <div key={active.slug} className="animate-fade-in flex flex-col gap-4 lg:col-span-5">
+        <div className="flex items-start justify-between gap-4">
+          <span
+            aria-hidden="true"
+            className="font-display text-white/15 text-[clamp(4.25rem,8.5vw,7.5rem)] leading-[0.82] font-bold tracking-tighter tabular-nums select-none"
+          >
+            {shortYear(active.start)}
+          </span>
+          {allowShowAll ? (
+            <button
+              type="button"
+              onClick={() => setShowAll(true)}
+              className="border-border-strong text-muted hover:border-amber hover:text-white rounded-full border px-3 py-1 font-mono text-[11px] transition-colors"
+            >
+              Show all
+            </button>
+          ) : null}
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <p className="text-meta text-amber text-xs">
+            {formatRange(active.start, active.end, activeCurrent)}
+          </p>
+          <h3 className="font-display text-xl font-semibold leading-snug text-white md:text-2xl">
+            {active.role}
+          </h3>
+          <p className="text-meta text-green text-xs">{active.organization}</p>
+        </div>
+
+        {active.highlights.length > 0 ? (
+          <p className="text-muted max-w-[48ch] text-sm leading-relaxed">
+            {active.highlights[0]!.text}
+          </p>
+        ) : null}
+
+        {active.highlights.length > 1 ? (
+          <div className="flex flex-col gap-3">
+            <button
+              type="button"
+              onClick={() => setExpanded((prev) => !prev)}
+              aria-expanded={expanded}
+              className="text-meta text-green-dim hover:text-amber inline-flex items-center gap-1 self-start text-xs transition-colors"
+            >
+              <span>{expanded ? "Hide details" : `Read full milestone (${active.highlights.length})`}</span>
+              <ChevronDown
+                aria-hidden="true"
+                className={cn("size-3.5 transition-transform duration-300", expanded && "rotate-180")}
+              />
+            </button>
+
+            {expanded ? (
+              <ul className="border-border animate-fade-in text-muted flex flex-col gap-2 border-t pt-3 text-xs leading-relaxed">
+                {active.highlights.slice(1).map((h) => (
+                  <li key={h.text} className="flex gap-2">
+                    <span aria-hidden="true" className="text-green-dim">
+                      ▸
+                    </span>
+                    <span>
+                      {h.text}
+                      {h.scope !== "unset" ? (
+                        <span className="text-meta ml-1 opacity-75">({scopeShortLabel[h.scope]})</span>
+                      ) : null}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+
+      {/* Right ~62%: Continuous Organic SVG Sine-Wave Curve */}
+      <div className="relative overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:col-span-7">
+        <div className="relative min-w-[540px] py-2">
+          <svg
+            viewBox={`0 0 ${width} 260`}
+            className="h-auto w-full overflow-visible"
+            role="img"
+            aria-label="Career journey sine wave timeline"
+          >
+            {/* Base wave */}
+            <path
+              d={wavePath}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              className="text-border-strong"
+            />
+            {/* Illuminated active segment */}
+            <path
+              d={wavePath}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              pathLength={100}
+              strokeDasharray="100"
+              strokeDashoffset={100 - progress * 100}
+              strokeLinecap="round"
+              className="text-green ease-pixel transition-[stroke-dashoffset] duration-700"
+            />
+
+            {/* Milestone nodes */}
+            {nodes.map(({ item, x, y, isPeak }, idx) => {
+              const isSelected = idx === activeIdx;
+              const stemEndY = isPeak ? y - 28 : y + 28;
+              const labelY = isPeak ? y - 40 : y + 48;
+              const yearY = isPeak ? y - 54 : y + 63;
+              const short = SHORT_LABELS[item.slug] ?? item.organization.slice(0, 12);
+
+              return (
+                <g
+                  key={item.slug}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`${shortYear(item.start)} ${item.role} at ${item.organization}`}
+                  aria-pressed={isSelected}
+                  onClick={() => {
+                    setActiveIdx(idx);
+                    setExpanded(false);
+                  }}
+                  onMouseEnter={() => {
+                    setActiveIdx(idx);
+                    setExpanded(false);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setActiveIdx(idx);
+                      setExpanded(false);
+                    }
+                  }}
+                  className="cursor-pointer focus:outline-none"
+                >
+                  {/* Invisible hit area */}
+                  <circle cx={x} cy={y} r="28" fill="transparent" />
+                  {/* Vertical stem */}
+                  <line
+                    x1={x}
+                    y1={y}
+                    x2={x}
+                    y2={stemEndY}
+                    stroke="currentColor"
+                    strokeWidth="1"
+                    strokeDasharray="2 3"
+                    className={isSelected ? "text-amber" : "text-border-strong"}
+                  />
+                  {/* Soft halo ring for active dot */}
+                  {isSelected ? (
+                    <circle
+                      cx={x}
+                      cy={y}
+                      r="14"
+                      fill="rgb(44 255 86 / 0.16)"
+                      stroke="currentColor"
+                      strokeWidth="1"
+                      className="text-green/50"
+                    />
+                  ) : null}
+                  {/* Node dot */}
+                  <circle
+                    cx={x}
+                    cy={y}
+                    r={isSelected ? 6.5 : 4.5}
+                    className={cn(
+                      "ease-pixel transition-all duration-300",
+                      isSelected
+                        ? "fill-amber stroke-bg stroke-2"
+                        : idx <= activeIdx
+                          ? "fill-green stroke-bg stroke-[1.5]"
+                          : "fill-panel stroke-border-strong stroke-2",
+                    )}
+                  />
+                  {/* Compact label */}
+                  <text
+                    x={x}
+                    y={yearY}
+                    textAnchor="middle"
+                    className={cn(
+                      "font-mono text-[10px] font-medium",
+                      isSelected ? "fill-amber" : "fill-muted/70",
+                    )}
+                  >
+                    {shortYear(item.start)}
+                  </text>
+                  <text
+                    x={x}
+                    y={labelY}
+                    textAnchor="middle"
+                    className={cn(
+                      "font-mono text-[11px]",
+                      isSelected ? "fill-white font-medium" : "fill-muted",
+                    )}
+                  >
+                    {short}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export { JourneyWave };
