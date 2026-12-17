@@ -22,7 +22,7 @@ function FilterChips({ active, counts }: FilterChipsProps) {
   return (
     <div data-active-filter={active} className="flex flex-col gap-4">
       <nav aria-label="Filter projects by capability">
-        <ul className="flex flex-wrap gap-3">
+        <ul className="flex flex-wrap gap-2">
           {chips.map((chip) => {
             const current = chip.value === active;
             return (
@@ -33,14 +33,19 @@ function FilterChips({ active, counts }: FilterChipsProps) {
                   replace
                   aria-current={current ? "true" : undefined}
                   className={cn(
-                    "text-label inline-flex min-h-11 items-center gap-2 border-2 px-4",
+                    "ease-pixel inline-flex min-h-10 items-center gap-2 rounded-full border px-4 py-1.5 font-mono text-xs transition-all duration-(--dur-fast)",
                     current
-                      ? "border-amber text-amber"
-                      : "border-green-dim text-green hover:border-green",
+                      ? "border-amber bg-amber text-bg shadow-pixel-amber font-medium"
+                      : "border-border-strong bg-panel text-muted hover:bg-elevated hover:text-white",
                   )}
                 >
-                  [ {chip.label} ]
-                  <span className="text-meta text-muted normal-case">
+                  <span>{chip.label}</span>
+                  <span
+                    className={cn(
+                      "rounded-full px-1.5 py-0.5 text-[10px] tabular-nums",
+                      current ? "text-bg" : "bg-bg/70 text-muted",
+                    )}
+                  >
                     {counts[chip.value] ?? 0}
                   </span>
                 </Link>

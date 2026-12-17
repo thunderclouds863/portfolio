@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 import { Missing } from "@/components/content/missing";
+import { SubpageBackBar } from "@/components/layout/subpage-nav";
 import { getHomeData } from "@/lib/home-data";
 import { pageMetadata } from "@/lib/seo";
 
@@ -39,9 +40,12 @@ export default async function PrivacyPage() {
   );
 
   return (
-    <article className="mx-auto flex max-w-[760px] flex-col gap-10 px-4 py-16 md:px-6 md:py-24 [&_p]:max-w-[68ch] [&_ul]:max-w-[68ch]">
+    <article className="mx-auto flex max-w-[780px] flex-col gap-10 px-5 pt-24 pb-28 md:px-8 md:pt-28 [&_p]:max-w-[64ch] [&_ul]:max-w-[64ch]">
+      <SubpageBackBar backHref="/" backLabel="Back to home" current="Privacy" />
       <header className="flex flex-col gap-4">
-        <h1 className="text-display-1 text-green glow">Privacy</h1>
+        <h1 className="font-display text-4xl leading-[1.04] font-bold tracking-tight text-white sm:text-5xl">
+          Privacy
+        </h1>
         <p className="text-meta text-muted">Last updated: {LAST_UPDATED}</p>
         <p>
           This page explains what happens to the information you send through the contact form and

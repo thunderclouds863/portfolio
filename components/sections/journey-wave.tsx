@@ -140,7 +140,7 @@ function JourneyWave({ items, allowShowAll = false }: JourneyWaveProps) {
       data-journey-wave=""
     >
       {/* Left ~38%: Giant translucent year numeral + active milestone details */}
-      <div key={active.slug} className="animate-fade-in flex flex-col gap-4 lg:col-span-5">
+      <div key={active.slug} className="animate-fade-in flex min-w-0 flex-col gap-4 lg:col-span-5">
         <div className="flex items-start justify-between gap-4">
           <span
             aria-hidden="true"
@@ -219,7 +219,7 @@ function JourneyWave({ items, allowShowAll = false }: JourneyWaveProps) {
       </div>
 
       {/* Right ~62%: Continuous Organic SVG Sine-Wave Curve */}
-      <div className="relative [scrollbar-width:none] overflow-x-auto lg:col-span-7 [&::-webkit-scrollbar]:hidden">
+      <div className="relative min-w-0 [scrollbar-width:none] overflow-x-auto lg:col-span-7 [&::-webkit-scrollbar]:hidden">
         <div className="relative min-w-[540px] py-2">
           <svg
             viewBox={`0 0 ${width} 260`}

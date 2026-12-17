@@ -166,7 +166,7 @@ function Capabilities({ settings, projects, number = "04" }: CapabilitiesProps) 
       )}
 
       {/* Borderless CLI commit-rail preview of verified engineering deliverables */}
-      <div id="git-graph" className="border-border mt-14 border-t pt-8">
+      <div id="git-graph" className="border-border mt-14 scroll-mt-24 border-t pt-8">
         <p className="text-meta text-green-dim mb-4 text-xs">
           <span className="text-amber">&gt;</span> git log --graph --oneline -n 4
         </p>

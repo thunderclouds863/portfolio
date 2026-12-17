@@ -10,8 +10,6 @@ import { capabilityLabel, projectTypeLabel, scopeLabel } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ProjectView } from "@/lib/views";
 
-import { Tag } from "./tag";
-
 type ProjectCardProps = {
   project: ProjectView;
   /** Zig-zag: put the thumbnail on the right on desktop. */
@@ -41,16 +39,12 @@ function ProjectCard({
   return (
     <article
       id={`project-${project.slug}`}
-      className={cn(
-        "bg-panel border-border shadow-pixel group relative grid overflow-hidden rounded-2xl border md:grid-cols-12",
-        "ease-pixel transition-all duration-(--dur-base)",
-        "hover:border-border-strong hover:shadow-pixel-hover",
-      )}
+      className="group relative grid items-start gap-7 md:grid-cols-12 md:gap-10"
     >
       <div
         className={cn(
-          "bg-elevated/40 border-border relative flex overflow-hidden border-b md:col-span-6 md:min-h-[300px] md:border-b-0",
-          flip ? "md:order-2 md:border-l" : "md:border-r",
+          "bg-panel/60 border-border group-hover:border-border-strong ease-pixel relative flex overflow-hidden rounded-2xl border transition-colors duration-(--dur-base) md:col-span-5 md:min-h-[240px]",
+          flip && "md:order-2",
         )}
       >
         <ProjectVisualCover
@@ -58,18 +52,29 @@ function ProjectCard({
           lcp={lcp}
           interactive
           fit="contain"
-          sizes="(min-width: 1200px) 580px, (min-width: 768px) 50vw, calc(100vw - 2rem)"
+          sizes="(min-width: 1200px) 460px, (min-width: 768px) 42vw, calc(100vw - 2.5rem)"
           className="h-full md:aspect-auto"
         />
       </div>
 
-      <div className="flex flex-col gap-4 p-6 md:col-span-6 md:p-8">
+      <div className="flex min-w-0 flex-col gap-4 md:col-span-7">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <ul aria-label="Tags" className="flex flex-wrap gap-1.5">
-              {tags.slice(0, 3).map((t) => (
-                <li key={t}>
-                  <Tag>{t}</Tag>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {badge ? (
+              <span className="text-amber font-mono text-xs font-medium tabular-nums">{badge}</span>
+            ) : null}
+            <ul
+              aria-label="Tags"
+              className="text-meta text-muted flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px]"
+            >
+              {tags.slice(0, 3).map((t, idx) => (
+                <li key={t} className="inline-flex items-center gap-2.5">
+                  {idx > 0 || badge ? (
+                    <span aria-hidden="true" className="text-border-strong">
+                      /
+                    </span>
+                  ) : null}
+                  <span>{t}</span>
                 </li>
               ))}
             </ul>
@@ -77,41 +82,36 @@ function ProjectCard({
             <DraftBadge show={project.isDraft} />
           </div>
           {isFilled(project.period) ? (
-            <span className="text-meta text-muted text-xs">{project.period}</span>
+            <span className="text-meta text-muted text-xs tabular-nums">{project.period}</span>
           ) : null}
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          {badge ? (
-            <p className="text-meta text-green text-[11px] font-medium tracking-wide">{badge}</p>
-          ) : null}
-          <H className="font-display text-2xl font-semibold tracking-tight text-white">
-            <Link
-              href={`/projects/${project.slug}`}
-              prefetch={false}
-              className="hover:text-amber transition-colors duration-(--dur-fast) focus-visible:outline-none"
-            >
-              {project.title}
-            </Link>
-          </H>
-        </div>
+        <H className="font-display text-2xl leading-tight font-semibold tracking-tight text-white md:text-3xl">
+          <Link
+            href={`/projects/${project.slug}`}
+            prefetch={false}
+            className="hover:text-amber transition-colors duration-(--dur-fast) focus-visible:outline-none"
+          >
+            {project.title}
+          </Link>
+        </H>
 
         {isFilled(project.problem) ? (
-          <p className="text-muted max-w-[58ch] text-sm leading-relaxed md:text-[15px]">
+          <p className="text-muted max-w-[60ch] text-sm leading-relaxed md:text-[15px]">
             {project.problem}
           </p>
         ) : isFilled(project.summary) ? (
-          <p className="text-muted max-w-[58ch] text-sm leading-relaxed md:text-[15px]">
+          <p className="text-muted max-w-[60ch] text-sm leading-relaxed md:text-[15px]">
             {project.summary}
           </p>
         ) : project.isDraft ? (
-          <p className="max-w-[58ch]">
+          <p className="max-w-[60ch]">
             <Val value={project.problem} what="one-line problem (IN-05)" />
           </p>
         ) : null}
 
         {project.outcomes.length > 0 && isFilled(project.outcomes[0]?.statement) ? (
-          <p className="border-green/50 bg-elevated/50 max-w-[58ch] rounded-r-lg border-l-2 px-3.5 py-2 text-xs leading-relaxed text-white md:text-sm">
+          <p className="border-green/60 max-w-[60ch] border-l-2 py-0.5 pl-3.5 text-xs leading-relaxed text-white/95 md:text-sm">
             {project.outcomes[0]!.statement}
           </p>
         ) : null}
@@ -132,7 +132,7 @@ function ProjectCard({
           </p>
         ) : null}
 
-        <div className="border-border mt-auto flex flex-wrap items-center gap-3 border-t pt-4">
+        <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2 pt-2">
           <ProjectDetailsDrawer project={project} tags={tags} badge={badge} />
           <Link
             href={`/projects/${project.slug}`}
