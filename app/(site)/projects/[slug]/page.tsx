@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { DraftBadge, Val, isFilled } from "@/components/content/val";
+import { SubpageBackBar } from "@/components/layout/subpage-nav";
 import { MarkdocContent } from "@/components/markdoc/markdoc-content";
 import { ZoomableFigure } from "@/components/markdoc/zoomable-figure";
 import { CaseStudySnapshot } from "@/components/projects/case-study-snapshot";
@@ -50,7 +51,7 @@ export default function CaseStudyPage({ params }: PageProps<"/projects/[slug]">)
       fallback={
         <div
           aria-busy="true"
-          className="text-meta text-muted mx-auto max-w-[1200px] px-4 py-12 md:px-6 md:py-16"
+          className="text-meta text-muted mx-auto max-w-[1160px] px-5 pt-24 pb-28 md:px-8 md:pt-28"
         >
           Loading case study...
         </div>
@@ -72,15 +73,19 @@ async function CaseStudyContent({ params }: { params: PageProps<"/projects/[slug
   ];
 
   return (
-    <article className="mx-auto max-w-[1200px] px-4 py-12 md:px-6 md:py-16">
+    <article className="mx-auto flex max-w-[1160px] flex-col gap-10 px-5 pt-24 pb-28 md:px-8 md:pt-28">
       <JsonLd data={project.isDraft ? null : caseStudyJsonLd(project)} />
-      <header className="flex flex-col gap-5 pb-10">
-        <Link
-          href="/projects"
-          className="text-meta text-green hover:text-amber self-start underline underline-offset-4"
-        >
-          {"< back to projects"}
-        </Link>
+      <SubpageBackBar
+        backHref="/projects"
+        backSrPrefix="< "
+        backLabel="Back to projects"
+        showHome
+        parentHref="/projects"
+        parentLabel="Projects"
+        current={project.title}
+      />
+
+      <header className="flex flex-col gap-5 pb-2">
         <div className="flex flex-wrap items-center gap-2">
           <ul aria-label="Tags" className="flex flex-wrap gap-2">
             {tags.map((t) => (
@@ -91,37 +96,51 @@ async function CaseStudyContent({ params }: { params: PageProps<"/projects/[slug
           </ul>
           <DraftBadge show={project.isDraft} />
         </div>
-        <h1 className="text-display-1 text-green glow max-w-[24ch]">{project.title}</h1>
+        <h1 className="font-display max-w-[24ch] text-3xl leading-[1.06] font-bold tracking-tight text-white sm:text-4xl md:text-5xl">
+          {project.title}
+        </h1>
         {isFilled(project.summary) ? (
-          <p className="max-w-[68ch] text-lg">{project.summary}</p>
+          <p className="text-muted max-w-[62ch] text-base leading-relaxed md:text-lg">
+            {project.summary}
+          </p>
         ) : project.isDraft ? (
-          <p className="max-w-[68ch] text-lg">
+          <p className="text-muted max-w-[62ch] text-base leading-relaxed md:text-lg">
             <Val value={project.summary} what="one-line summary (IN-05)" />
           </p>
         ) : null}
         {project.demoUrl || project.repoUrl ? (
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1">
+          <div className="flex flex-wrap items-center gap-3 pt-2">
             {project.demoUrl ? (
               <>
                 <DemoWarmup href={project.demoUrl} />
-                <DemoLink href={project.demoUrl} title={project.title} />
+                <DemoLink
+                  href={project.demoUrl}
+                  title={project.title}
+                  className="bg-amber text-bg hover:text-bg rounded-full px-4 py-1.5 font-medium no-underline hover:no-underline hover:brightness-105"
+                />
               </>
             ) : null}
-            {project.repoUrl ? <RepoLink href={project.repoUrl} title={project.title} /> : null}
+            {project.repoUrl ? (
+              <RepoLink
+                href={project.repoUrl}
+                title={project.title}
+                className="border-border-strong bg-panel hover:border-amber/60 rounded-full border px-4 py-1.5 text-white no-underline hover:no-underline"
+              />
+            ) : null}
           </div>
         ) : null}
       </header>
 
-      <div className="grid gap-12 lg:grid-cols-12">
-        <div className="flex min-w-0 flex-col gap-10 lg:col-span-8">
-          <figure className="border-green-dim shadow-pixel overflow-hidden border-2">
+      <div className="grid gap-12 lg:grid-cols-12 lg:gap-14">
+        <div className="flex min-w-0 flex-col gap-12 lg:col-span-8">
+          <figure className="border-border bg-panel/60 overflow-hidden rounded-2xl border">
             <ProjectVisualCover
               project={project}
               lcp
-              sizes="(min-width: 1024px) 760px, calc(100vw - 2rem)"
+              sizes="(min-width: 1024px) 740px, calc(100vw - 2.5rem)"
             />
             {project.thumbnail && isFilled(project.thumbnailAlt) ? (
-              <figcaption className="bg-panel border-green-dim text-meta text-muted border-t-2 px-4 py-2 text-xs">
+              <figcaption className="border-border text-meta text-muted border-t px-5 py-3 text-xs leading-relaxed">
                 {project.thumbnailAlt}
               </figcaption>
             ) : null}
@@ -134,8 +153,11 @@ async function CaseStudyContent({ params }: { params: PageProps<"/projects/[slug
           </div>
 
           {project.gallery.length > 0 ? (
-            <section aria-labelledby="gallery-title">
-              <h2 id="gallery-title" className="text-display-2 text-green mb-4">
+            <section
+              aria-labelledby="gallery-title"
+              className="border-border flex flex-col gap-6 border-t pt-10"
+            >
+              <h2 id="gallery-title" className="font-display text-2xl font-semibold text-white">
                 Gallery
               </h2>
               {project.gallery.map((g) =>
@@ -154,7 +176,7 @@ async function CaseStudyContent({ params }: { params: PageProps<"/projects/[slug
           {related.length > 0 ? (
             <section
               aria-labelledby="related-projects-title"
-              className="border-green-dim flex flex-col gap-4 border-t-2 pt-8"
+              className="border-border flex flex-col gap-5 border-t pt-10"
             >
               <h2 id="related-projects-title" className="text-label text-green">
                 Related projects
@@ -164,14 +186,18 @@ async function CaseStudyContent({ params }: { params: PageProps<"/projects/[slug
                   <li key={item.slug}>
                     <Link
                       href={`/projects/${item.slug}`}
-                      className="bg-panel border-green-dim hover:border-amber flex h-full flex-col gap-2 border-2 p-4"
+                      className="bg-panel/50 border-border hover:border-amber/60 ease-pixel flex h-full flex-col gap-2 rounded-xl border p-5 transition-colors duration-(--dur-fast)"
                     >
-                      <span className="text-meta text-green-dim text-xs">
+                      <span className="text-meta text-green-dim text-[11px]">
                         {projectTypeLabel[item.type] ?? item.type}
                       </span>
-                      <span className="text-h3 text-green">{item.title}</span>
+                      <span className="font-display text-lg font-semibold text-white">
+                        {item.title}
+                      </span>
                       {isFilled(item.summary) ? (
-                        <p className="text-muted line-clamp-2 text-sm">{item.summary}</p>
+                        <p className="text-muted line-clamp-2 text-xs leading-relaxed">
+                          {item.summary}
+                        </p>
                       ) : null}
                     </Link>
                   </li>
@@ -182,16 +208,18 @@ async function CaseStudyContent({ params }: { params: PageProps<"/projects/[slug
 
           <nav
             aria-label="More projects"
-            className="border-green-dim grid gap-4 border-t-2 pt-8 sm:grid-cols-2"
+            className="border-border grid gap-4 border-t pt-10 sm:grid-cols-2"
           >
             {prev ? (
               <Link
                 href={`/projects/${prev.slug}`}
                 rel="prev"
-                className="border-green-dim hover:border-amber flex flex-col gap-1 border-2 p-4"
+                className="border-border bg-panel/40 hover:border-amber/60 ease-pixel flex flex-col gap-1.5 rounded-xl border p-5 transition-colors duration-(--dur-fast)"
               >
-                <span className="text-meta text-green-dim">{"< previous"}</span>
-                <span className="text-h3 text-green">{prev.title}</span>
+                <span className="text-meta text-green-dim text-xs">{"< previous"}</span>
+                <span className="font-display text-base font-semibold text-white">
+                  {prev.title}
+                </span>
               </Link>
             ) : (
               <span />
@@ -200,10 +228,12 @@ async function CaseStudyContent({ params }: { params: PageProps<"/projects/[slug
               <Link
                 href={`/projects/${next.slug}`}
                 rel="next"
-                className="border-green-dim hover:border-amber flex flex-col gap-1 border-2 p-4 sm:text-right"
+                className="border-border bg-panel/40 hover:border-amber/60 ease-pixel flex flex-col gap-1.5 rounded-xl border p-5 transition-colors duration-(--dur-fast) sm:text-right"
               >
-                <span className="text-meta text-green-dim">{"next >"}</span>
-                <span className="text-h3 text-green">{next.title}</span>
+                <span className="text-meta text-green-dim text-xs">{"next >"}</span>
+                <span className="font-display text-base font-semibold text-white">
+                  {next.title}
+                </span>
               </Link>
             ) : null}
           </nav>
@@ -214,15 +244,15 @@ async function CaseStudyContent({ params }: { params: PageProps<"/projects/[slug
             <nav
               aria-label="On this page"
               data-toc=""
-              className="bg-panel border-green-dim sticky top-[calc(var(--nav-height)+1.5rem)] border-2 p-5"
+              className="border-border sticky top-[calc(var(--nav-height)+2rem)] border-l pl-6"
             >
-              <p className="text-label text-green mb-4">Contents</p>
-              <ol className="flex flex-col gap-2">
+              <p className="text-label text-green mb-4 text-xs">Contents</p>
+              <ol className="flex flex-col gap-2.5">
                 {headings.map((h) => (
-                  <li key={h.id} className={h.level === 3 ? "pl-4" : undefined}>
+                  <li key={h.id} className={h.level === 3 ? "pl-3" : undefined}>
                     <a
                       href={`#${h.id}`}
-                      className="text-muted hover:text-amber font-mono text-sm underline-offset-4 hover:underline"
+                      className="text-muted hover:text-amber block font-mono text-xs leading-snug transition-colors duration-(--dur-fast)"
                     >
                       {h.title}
                     </a>

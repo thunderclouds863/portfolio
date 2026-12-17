@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { Missing } from "@/components/content/missing";
+import { SubpageBackBar } from "@/components/layout/subpage-nav";
 import { FilterChips } from "@/components/projects/filter-chips";
 import { ProjectsVisitedTracker } from "@/components/projects/project-discovery";
 import { ProjectFilter } from "@/components/projects/project-filter";
@@ -37,15 +38,27 @@ export default async function ProjectsPage() {
   } as Record<FilterValue, number>;
 
   return (
-    <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 py-10 md:px-6 md:py-12">
+    <div className="mx-auto flex max-w-[1160px] flex-col gap-10 px-5 pt-24 pb-28 md:px-8 md:pt-28">
       <ProjectsVisitedTracker projects={discoveryProjects} />
+      <SubpageBackBar backHref="/" backLabel="Back to home" current="Projects" />
+
       <header className="flex flex-col gap-4">
-        <p className="text-meta text-green-dim">{"> ls ./projects"}</p>
-        <h1 className="text-display-1 text-green glow">Projects</h1>
-        <p className="text-muted max-w-[68ch]">
-          Selected systems analysis, business process improvement, data analytics, and web
-          application case studies. Filter by capability or open any project for architecture notes
-          and live demos.
+        <p className="text-meta text-green-dim text-xs">
+          <span className="text-amber">&gt;</span> ls ./projects --verified
+        </p>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h1 className="font-display text-4xl leading-[1.04] font-bold tracking-tight text-white sm:text-5xl md:text-6xl">
+            Projects
+          </h1>
+          <span className="text-muted font-mono text-xs tabular-nums">
+            {String(projects.length).padStart(2, "0")} archived case{" "}
+            {projects.length === 1 ? "study" : "studies"}
+          </span>
+        </div>
+        <p className="text-muted max-w-[62ch] text-base leading-relaxed md:text-lg">
+          Systems analysis, business process improvement, data analytics, and working web
+          applications. Filter by capability or open any project for architecture notes and live
+          demos.
         </p>
       </header>
 
@@ -56,10 +69,18 @@ export default async function ProjectsPage() {
       {projects.length === 0 ? (
         <Missing what="published projects (IN-05)" />
       ) : (
-        <ul data-project-list="" className="flex flex-col gap-10">
+        <ul
+          data-project-list=""
+          className="border-border divide-border flex flex-col divide-y border-y"
+        >
           {projects.map((project, i) => (
-            <li key={project.slug} data-caps={values[i]}>
-              <ProjectCard project={project} headingLevel="h2" lcp={i === 0} />
+            <li key={project.slug} data-caps={values[i]} className="py-10 first:pt-8 md:py-14">
+              <ProjectCard
+                project={project}
+                headingLevel="h2"
+                lcp={i === 0}
+                badge={String(i + 1).padStart(2, "0")}
+              />
             </li>
           ))}
         </ul>

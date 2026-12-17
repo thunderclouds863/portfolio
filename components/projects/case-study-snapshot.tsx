@@ -4,15 +4,14 @@ import { Missing } from "@/components/content/missing";
 import { Val, isFilled } from "@/components/content/val";
 import { DemoLink, RepoLink } from "@/components/ui/project-card";
 import { Tag } from "@/components/ui/tag";
-import { TerminalFrame } from "@/components/ui/terminal-frame";
 import { capabilityLabel, projectTypeLabel, scopeLabel } from "@/lib/format";
 import type { ProjectView } from "@/lib/views";
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="border-green-dim/40 grid gap-1 border-b border-dashed pb-3 last:border-b-0 last:pb-0 sm:grid-cols-[10rem_1fr]">
-      <dt className="text-meta text-green-dim">{label}</dt>
-      <dd className="text-white">{children}</dd>
+    <div className="border-border grid gap-1.5 border-b py-3.5 last:border-b-0 last:pb-0 sm:grid-cols-[10rem_1fr] sm:gap-4">
+      <dt className="text-meta text-green-dim text-xs tracking-wider uppercase">{label}</dt>
+      <dd className="text-sm leading-relaxed text-white">{children}</dd>
     </div>
   );
 }
@@ -21,8 +20,14 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 // stack, status — plus the required contribution scope.
 function CaseStudySnapshot({ project }: { project: ProjectView }) {
   return (
-    <TerminalFrame as="section" title="snapshot.txt" aria-label="Project snapshot">
-      <dl className="flex flex-col gap-3">
+    <section
+      aria-label="Project snapshot"
+      className="border-border flex flex-col gap-3 border-y py-7"
+    >
+      <p className="text-meta text-muted text-[11px] tracking-widest uppercase">
+        <span className="text-amber">&gt;</span> cat snapshot.txt
+      </p>
+      <dl className="flex flex-col">
         {isFilled(project.role) || project.isDraft ? (
           <Row label="role">
             <Val value={project.role} what="your role (IN-05)" />
@@ -106,7 +111,7 @@ function CaseStudySnapshot({ project }: { project: ProjectView }) {
           </Row>
         ) : null}
       </dl>
-    </TerminalFrame>
+    </section>
   );
 }
 

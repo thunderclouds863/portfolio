@@ -1,8 +1,15 @@
 "use client";
 
+import { ArrowUpRight } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useState, type PointerEvent } from "react";
 
 import { cn } from "@/lib/utils";
+
+const LazyStageBlueprintModal = dynamic(
+  () => import("./stage-blueprint-modal").then((m) => m.StageBlueprintModal),
+  { ssr: false },
+);
 
 export type MonolithNode = {
   id: string;
@@ -14,6 +21,8 @@ export type MonolithNode = {
 
 type MonolithStageProps = {
   nodes: readonly MonolithNode[];
+  projectTitle?: string;
+  caseStudyHref?: string;
 };
 
 const TOWER_HEIGHTS = [152, 188, 214, 178, 160];
@@ -23,8 +32,9 @@ const TOWER_HEIGHTS = [152, 188, 214, 178, 160];
  * Pure CSS 3D / SVG hybrid (zero WebGL), subtle pointer parallax tilt, dual orbiting
  * energy spheres (ANALYSIS <-> VERIFIED BUILD), and interactive monolith rim-lights.
  */
-function MonolithStage({ nodes }: MonolithStageProps) {
+function MonolithStage({ nodes, projectTitle, caseStudyHref }: MonolithStageProps) {
   const [selectedId, setSelectedId] = useState<string>(nodes[0]?.id ?? "");
+  const [modalOpen, setModalOpen] = useState(false);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
 
   const activeIndex = Math.max(
@@ -170,7 +180,10 @@ function MonolithStage({ nodes }: MonolithStageProps) {
               <button
                 key={node.id}
                 type="button"
-                onClick={() => setSelectedId(node.id)}
+                onClick={() => {
+                  setSelectedId(node.id);
+                  setModalOpen(true);
+                }}
                 onMouseEnter={() => setSelectedId(node.id)}
                 onFocus={() => setSelectedId(node.id)}
                 aria-pressed={isSelected}
@@ -233,14 +246,39 @@ function MonolithStage({ nodes }: MonolithStageProps) {
         </div>
       </div>
 
-      {/* Crisp 1-line verified deliverable caption */}
-      <div className="border-border relative z-20 flex flex-col gap-1 border-t pt-3.5">
-        <p className="text-green-dim font-mono text-[10px] tracking-widest uppercase">
-          Deliverable &middot; Stage {active.step} &mdash;{" "}
-          <span className="text-white">{active.label}</span>
-        </p>
-        <p className="text-muted text-xs leading-relaxed">{active.artifact}</p>
+      {/* Crisp 1-line verified deliverable caption + inspect trigger */}
+      <div className="border-border relative z-20 flex flex-wrap items-end justify-between gap-3 border-t pt-3.5">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <p className="text-green-dim font-mono text-[10px] tracking-widest uppercase">
+            Deliverable &middot; Stage {active.step} &mdash;{" "}
+            <span className="text-white">{active.label}</span>
+          </p>
+          <p className="text-muted text-xs leading-relaxed">{active.artifact}</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setModalOpen(true)}
+          className="border-border-strong bg-panel hover:border-amber text-amber inline-flex min-h-8 shrink-0 cursor-pointer items-center gap-1 rounded-full border px-3 py-1 font-mono text-[11px] transition-colors"
+        >
+          <span>Inspect stage</span>
+          <ArrowUpRight aria-hidden="true" className="size-3" />
+        </button>
       </div>
+
+      {modalOpen ? (
+        <LazyStageBlueprintModal
+          open={modalOpen}
+          onOpenChange={setModalOpen}
+          nodes={nodes}
+          activeIndex={activeIndex}
+          onSelectIndex={(idx) => {
+            const next = nodes[idx];
+            if (next) setSelectedId(next.id);
+          }}
+          projectTitle={projectTitle}
+          caseStudyHref={caseStudyHref}
+        />
+      ) : null}
     </div>
   );
 }

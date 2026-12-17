@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { Missing } from "@/components/content/missing";
 import { DraftBadge } from "@/components/content/val";
+import { SubpageBackBar } from "@/components/layout/subpage-nav";
 import { Reveal } from "@/components/motion/reveal";
 import { TerminalFrame } from "@/components/ui/terminal-frame";
 import { WORK_SAMPLE_DIAGRAMS } from "@/components/work-samples/diagrams";
@@ -165,13 +166,23 @@ export default async function WorkSamplesPage() {
   const titleBySlug = new Map(projects.map((p) => [p.slug, p.title]));
 
   return (
-    <div className="mx-auto flex max-w-[1200px] flex-col gap-10 px-4 py-16 md:px-6 md:py-24">
+    <div className="mx-auto flex max-w-[1160px] flex-col gap-10 px-5 pt-24 pb-28 md:px-8 md:pt-28">
+      <SubpageBackBar
+        backHref="/#approach"
+        backLabel="Back to approach"
+        showHome
+        parentHref="/#approach"
+        parentLabel="Approach"
+        current="Work samples"
+      />
       <header className="flex flex-col gap-4">
-        <p className="text-meta text-green-dim">{"> ls ./work-samples"}</p>
-        <h1 className="text-display-1 text-green glow text-[clamp(1.25rem,5.2vw,2.75rem)]">
+        <p className="text-meta text-green-dim text-xs">
+          <span className="text-amber">&gt;</span> ls ./work-samples
+        </p>
+        <h1 className="font-display text-4xl leading-[1.04] font-bold tracking-tight text-white sm:text-5xl">
           Work samples
         </h1>
-        <p className="max-w-[68ch] text-lg">
+        <p className="text-muted max-w-[62ch] text-base leading-relaxed md:text-lg">
           The artifacts behind the projects: how requirements, process maps, data models, and tests
           turned into decisions. Sensitive details are masked.
         </p>

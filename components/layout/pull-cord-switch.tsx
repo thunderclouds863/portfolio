@@ -6,7 +6,6 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  type KeyboardEvent,
   type PointerEvent,
 } from "react";
 
@@ -59,6 +58,10 @@ function getServerSnapshot(): Theme {
   return "dark";
 }
 
+const emptySubscribe = () => () => {};
+const getHydratedSnapshot = () => true;
+const getHydratedServerSnapshot = () => false;
+
 type ViewTransitionDoc = Document & {
   startViewTransition?: (cb: () => void) => { ready: Promise<void> };
 };
@@ -73,6 +76,11 @@ type ViewTransitionDoc = Document & {
  */
 function PullCordSwitch() {
   const theme = useSyncExternalStore(subscribe, getClientSnapshot, getServerSnapshot);
+  const hydrated = useSyncExternalStore(
+    emptySubscribe,
+    getHydratedSnapshot,
+    getHydratedServerSnapshot,
+  );
   const isLight = theme === "light";
 
   const [pullY, setPullY] = useState(0);
@@ -83,6 +91,9 @@ function PullCordSwitch() {
 
   const buttonRef = useRef<HTMLButtonElement>(null);
   const knobRef = useRef<SVGCircleElement>(null);
+  const suppressNextClickRef = useRef(false);
+  const suppressTimerRef = useRef(0);
+  const pullTimerRef = useRef(0);
   const dragRef = useRef<{
     active: boolean;
     pointerId: number;
@@ -167,13 +178,22 @@ function PullCordSwitch() {
     [stopSpring],
   );
 
-  useEffect(() => stopSpring, [stopSpring]);
+  useEffect(() => {
+    return () => {
+      stopSpring();
+      window.clearTimeout(pullTimerRef.current);
+      window.clearTimeout(suppressTimerRef.current);
+    };
+  }, [stopSpring]);
 
   const toggleTheme = useCallback(() => {
     const current = getClientSnapshot();
     const next: Theme = current === "light" ? "dark" : "light";
 
+    let committed = false;
     const commit = () => {
+      if (committed) return;
+      committed = true;
       applyThemeDom(next);
       try {
         window.localStorage.setItem(STORAGE_KEY, next);
@@ -184,7 +204,7 @@ function PullCordSwitch() {
     };
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
+    if (reduced || document.visibilityState !== "visible") {
       commit();
       return;
     }
@@ -200,26 +220,37 @@ function PullCordSwitch() {
           Math.max(originX, window.innerWidth - originX),
           Math.max(originY, window.innerHeight - originY),
         ) + 48;
-      const transition = doc.startViewTransition(commit);
-      transition.ready
-        .then(() => {
-          document.documentElement.animate(
-            {
-              clipPath: [
-                `circle(0px at ${originX}px ${originY}px)`,
-                `circle(${endRadius}px at ${originX}px ${originY}px)`,
-              ],
-            },
-            {
-              duration: 400,
-              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-              pseudoElement: "::view-transition-new(root)",
-            },
-          );
-        })
-        .catch(() => {
-          // Transition interrupted; DOM is already updated.
+      // Safety net in case a browser stalls or skips invoking startViewTransition's callback.
+      const guardTimer = window.setTimeout(commit, 120);
+      try {
+        const transition = doc.startViewTransition(() => {
+          window.clearTimeout(guardTimer);
+          commit();
         });
+        transition.ready
+          .then(() => {
+            document.documentElement.animate(
+              {
+                clipPath: [
+                  `circle(0px at ${originX}px ${originY}px)`,
+                  `circle(${endRadius}px at ${originX}px ${originY}px)`,
+                ],
+              },
+              {
+                duration: 400,
+                easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                pseudoElement: "::view-transition-new(root)",
+              },
+            );
+          })
+          .catch(() => {
+            // Transition interrupted; ensure DOM is updated.
+            commit();
+          });
+      } catch {
+        window.clearTimeout(guardTimer);
+        commit();
+      }
       return;
     }
 
@@ -233,6 +264,11 @@ function PullCordSwitch() {
 
   const triggerAutomatedPull = useCallback(() => {
     stopSpring();
+    if (pullTimerRef.current) {
+      window.clearTimeout(pullTimerRef.current);
+      pullTimerRef.current = 0;
+      toggleTheme();
+    }
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
       toggleTheme();
@@ -241,17 +277,19 @@ function PullCordSwitch() {
     setPullY(36);
     setPullX(0);
     setArmed(true);
-    window.setTimeout(() => {
+    pullTimerRef.current = window.setTimeout(() => {
+      pullTimerRef.current = 0;
       toggleTheme();
       setArmed(false);
       springBack(36, 0, -2.5);
-    }, 110);
+    }, 95);
   }, [springBack, stopSpring, toggleTheme]);
 
   function onPointerDown(event: PointerEvent<HTMLButtonElement>) {
     if (event.button !== 0) return;
     stopSpring();
-    event.currentTarget.setPointerCapture(event.pointerId);
+    suppressNextClickRef.current = false;
+    window.clearTimeout(suppressTimerRef.current);
     setDragging(true);
     dragRef.current = {
       active: true,
@@ -270,6 +308,17 @@ function PullCordSwitch() {
     const rawDy = Math.max(0, event.clientY - drag.startY);
     const rawDx = event.clientX - drag.startX;
     drag.maxDy = Math.max(drag.maxDy, rawDy);
+
+    // Only capture pointer once an actual drag starts so normal clicks never hit WebKit capture quirks.
+    if (drag.maxDy >= CLICK_SLOP) {
+      try {
+        if (!event.currentTarget.hasPointerCapture(event.pointerId)) {
+          event.currentTarget.setPointerCapture(event.pointerId);
+        }
+      } catch {
+        // Ignore capture errors on synthetic pointers.
+      }
+    }
 
     // Smooth rubber-band resistance up to MAX_PULL.
     const resistedY = MAX_PULL * Math.tanh(rawDy / 68);
@@ -291,26 +340,37 @@ function PullCordSwitch() {
   function finishDrag(event: PointerEvent<HTMLButtonElement>) {
     const drag = dragRef.current;
     if (!drag.active || drag.pointerId !== event.pointerId) return;
+    const wasDrag = drag.maxDy >= CLICK_SLOP || drag.triggered;
     drag.active = false;
     setDragging(false);
     setArmed(false);
 
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
+    try {
+      if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+        event.currentTarget.releasePointerCapture(event.pointerId);
+      }
+    } catch {
+      // Ignore capture errors on synthetic pointers.
     }
 
-    if (drag.maxDy < CLICK_SLOP && !drag.triggered) {
-      triggerAutomatedPull();
-    } else {
+    if (wasDrag) {
+      // Suppress the synthetic click that some browsers fire right after pointerup on drag.
+      suppressNextClickRef.current = true;
+      window.clearTimeout(suppressTimerRef.current);
+      suppressTimerRef.current = window.setTimeout(() => {
+        suppressNextClickRef.current = false;
+      }, 150);
       springBack(springRef.current.y, springRef.current.x, drag.triggered ? -3 : 0);
     }
   }
 
-  function onKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      triggerAutomatedPull();
+  function onClick() {
+    if (suppressNextClickRef.current) {
+      suppressNextClickRef.current = false;
+      window.clearTimeout(suppressTimerRef.current);
+      return;
     }
+    triggerAutomatedPull();
   }
 
   const endX = 24 + pullX;
@@ -330,14 +390,15 @@ function PullCordSwitch() {
         role="switch"
         aria-checked={isLight}
         aria-label={`Toggle color theme (current: ${theme}). Pull cord down or press Enter.`}
+        onClick={onClick}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={finishDrag}
         onPointerCancel={finishDrag}
-        onKeyDown={onKeyDown}
         onFocus={() => setHovered(true)}
         onBlur={() => setHovered(false)}
         data-theme-cord=""
+        data-hydrated={hydrated ? "true" : "false"}
         className="group pointer-events-auto relative flex h-[62px] w-10 cursor-grab touch-none flex-col items-center overflow-visible bg-transparent p-0 focus-visible:rounded-b-full focus-visible:outline-2 focus-visible:outline-offset-2 active:cursor-grabbing"
         style={{
           transformOrigin: "top center",

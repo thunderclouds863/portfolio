@@ -4,19 +4,11 @@ import { ArrowUpRight, ChevronLeft, ChevronRight, Code2, ExternalLink } from "lu
 import Link from "next/link";
 import { useState } from "react";
 
-import { MonolithStage } from "@/components/projects/monolith-stage";
+import { MonolithStage, type MonolithNode } from "@/components/projects/monolith-stage";
 import { ProjectDetailsDrawer } from "@/components/projects/project-details-drawer";
 import { capabilityLabel, projectTypeLabel } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ProjectView } from "@/lib/views";
-
-type PipelineNode = {
-  id: string;
-  step: string;
-  label: string;
-  sub: string;
-  artifact: string;
-};
 
 type SpotlightMeta = {
   indexLabel: string;
@@ -24,10 +16,11 @@ type SpotlightMeta = {
   eyebrow: string;
   headline: string;
   metrics: readonly [{ value: string; label: string }, { value: string; label: string }];
-  pipeline: readonly PipelineNode[];
+  pipeline: readonly MonolithNode[];
 };
 
 // Strictly verified metrics and real engineering stages from content/projects/*/index.mdoc.
+// Deep stage inspector payloads live in stage-blueprint-data.ts (lazy-loaded on click).
 const SPOTLIGHT_META: Record<string, SpotlightMeta> = {
   "keystone-erp": {
     indexLabel: "01",
@@ -368,7 +361,12 @@ function ProjectSpotlight({ projects }: ProjectSpotlightProps) {
 
         {/* Right ~50% — 3D Architectural Monolith Stage + Glowing Horizontal Laser Beam */}
         <div className="min-w-0 lg:col-span-6">
-          <MonolithStage key={active.slug} nodes={meta.pipeline} />
+          <MonolithStage
+            key={active.slug}
+            nodes={meta.pipeline}
+            projectTitle={active.title}
+            caseStudyHref={`/projects/${active.slug}`}
+          />
         </div>
       </article>
     </div>

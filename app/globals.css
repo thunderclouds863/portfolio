@@ -81,6 +81,25 @@ html[data-theme="light"] {
   --shadow-dock: 0 14px 36px -10px rgb(15 23 18 / 0.18), 0 0 0 1px rgb(15 23 18 / 0.08);
 }
 
+@keyframes stage-bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.stage-bar-grow {
+  animation: stage-bar-grow 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-bar-grow {
+    animation: none;
+  }
+}
+
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -803,8 +822,10 @@ body:has([data-active-relationship="other"])
    <article>, so blocks sit one level down: match both depths. */
 @layer components {
   :is(.case-body, .case-body > article) > :is(p, ul, ol, blockquote, table) {
-    max-width: 68ch;
-    margin-top: 1rem;
+    max-width: 64ch;
+    margin-top: 1.15rem;
+    line-height: 1.75;
+    color: var(--color-muted);
   }
   :is(.case-body, .case-body > article) > :first-child {
     margin-top: 0;
@@ -840,21 +861,30 @@ body:has([data-active-relationship="other"])
     color: var(--color-white);
   }
   .case-body blockquote {
-    border-left: 4px solid var(--color-green-dim);
-    padding-left: 1rem;
+    border-left: 2px solid var(--color-green);
+    padding-left: 1.25rem;
+    color: var(--color-white);
   }
   .case-body table {
     border-collapse: collapse;
+    width: 100%;
+    font-size: 0.875rem;
   }
   .case-body th,
   .case-body td {
-    border: 1px solid var(--color-green-dim);
-    padding: 0.375rem 0.75rem;
+    border-bottom: 1px solid var(--color-border-strong);
+    padding: 0.625rem 0.875rem;
     text-align: left;
   }
+  .case-body th {
+    color: var(--color-white);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
   .case-body hr {
-    border-color: var(--color-green-dim);
-    margin-block: 2rem;
+    border-color: var(--color-border);
+    margin-block: 2.5rem;
   }
 }
 

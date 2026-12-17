@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { Missing } from "@/components/content/missing";
+import { SubpageBackBar } from "@/components/layout/subpage-nav";
 import { Reveal } from "@/components/motion/reveal";
 import { RecommendationForm } from "@/components/testimonials/recommendation-form";
 import {
@@ -32,10 +33,13 @@ export default async function TestimonialsPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-[1200px] flex-col gap-10 px-4 py-16 md:px-6 md:py-24">
+    <div className="mx-auto flex max-w-[1160px] flex-col gap-10 px-5 pt-24 pb-28 md:px-8 md:pt-28">
+      <SubpageBackBar backHref="/" backLabel="Back to home" current="Recommendations" />
       <header className="flex flex-col gap-4">
-        <p className="text-meta text-green-dim">{"> cat ./recommendations"}</p>
-        <h1 className="text-display-1 text-green glow text-[clamp(1.25rem,5.2vw,2.75rem)]">
+        <p className="text-meta text-green-dim text-xs">
+          <span className="text-amber">&gt;</span> cat ./recommendations
+        </p>
+        <h1 className="font-display text-4xl leading-[1.04] font-bold tracking-tight text-white sm:text-5xl">
           Recommendations
         </h1>
       </header>
