@@ -4,6 +4,7 @@ import { ArrowUpRight, ChevronLeft, ChevronRight, Code2, ExternalLink } from "lu
 import Link from "next/link";
 import { useState } from "react";
 
+import { MonolithStage } from "@/components/projects/monolith-stage";
 import { ProjectDetailsDrawer } from "@/components/projects/project-details-drawer";
 import { capabilityLabel, projectTypeLabel } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -163,7 +164,6 @@ type ProjectSpotlightProps = {
 
 function ProjectSpotlight({ projects }: ProjectSpotlightProps) {
   const [activeIdx, setActiveIdx] = useState(0);
-  const [hoveredNode, setHoveredNode] = useState<string | null>(null);
 
   const active = projects[activeIdx] ?? projects[0];
   if (!active) return null;
@@ -188,13 +188,9 @@ function ProjectSpotlight({ projects }: ProjectSpotlightProps) {
     ...active.capabilities.map((c) => capabilityLabel[c] ?? c),
   ];
 
-  const activeNode =
-    meta.pipeline.find((n) => n.id === hoveredNode) ?? meta.pipeline[0]!;
-
   function selectProject(idx: number) {
     const next = (idx + projects.length) % projects.length;
     setActiveIdx(next);
-    setHoveredNode(null);
   }
 
   return (
@@ -276,7 +272,7 @@ function ProjectSpotlight({ projects }: ProjectSpotlightProps) {
         className="border-border animate-fade-in grid gap-8 border-y py-8 lg:grid-cols-12 lg:gap-12 lg:py-10"
       >
         {/* Left ~52% */}
-        <div className="flex flex-col gap-6 lg:col-span-6">
+        <div className="flex min-w-0 flex-col gap-6 lg:col-span-6">
           <div className="flex flex-col gap-3">
             <p className="text-label text-green">{meta.eyebrow}</p>
             <h3 className="font-display text-2xl font-semibold tracking-tight text-white md:text-3xl lg:text-[2rem] lg:leading-[1.16]">
@@ -344,109 +340,9 @@ function ProjectSpotlight({ projects }: ProjectSpotlightProps) {
           </div>
         </div>
 
-        {/* Right ~48% — Live Animated Architecture / Flow Pipeline */}
-        <div className="border-border bg-bg/85 flex flex-col justify-between gap-6 rounded-2xl border p-6 md:p-7 lg:col-span-6">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-meta text-green-dim text-[11px] tracking-widest uppercase">
-              System Pipeline
-            </span>
-            <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-muted">
-              <span className="bg-green size-1.5 rounded-full" aria-hidden="true" />
-              Interactive flow
-            </span>
-          </div>
-
-          <div className="relative flex flex-col gap-3 pl-7">
-            {/* Vertical SVG connector rail with continuous glowing pulse */}
-            <svg
-              aria-hidden="true"
-              className="pointer-events-none absolute top-4 bottom-4 left-2.5 w-3 overflow-visible"
-              preserveAspectRatio="none"
-            >
-              <line
-                x1="2"
-                y1="0"
-                x2="2"
-                y2="100%"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                className="text-border-strong"
-              />
-              <line
-                x1="2"
-                y1="0"
-                x2="2"
-                y2="100%"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeDasharray="20 138"
-                className="text-green pipeline-pulse-line"
-              />
-              <line
-                x1="2"
-                y1="0"
-                x2="2"
-                y2="100%"
-                stroke="currentColor"
-                strokeWidth="3"
-                strokeDasharray="5 153"
-                strokeLinecap="round"
-                className="text-amber pipeline-pulse-line"
-              />
-            </svg>
-
-            {meta.pipeline.map((node) => {
-              const isSelected = activeNode.id === node.id;
-              return (
-                <button
-                  key={node.id}
-                  type="button"
-                  onMouseEnter={() => setHoveredNode(node.id)}
-                  onFocus={() => setHoveredNode(node.id)}
-                  onClick={() => setHoveredNode(node.id)}
-                  className={cn(
-                    "group/node ease-pixel relative flex w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-all duration-300",
-                    isSelected
-                      ? "border-green/50 bg-panel shadow-pixel"
-                      : "border-border bg-panel/40 hover:border-border-strong hover:bg-panel/80",
-                  )}
-                >
-                  {/* Node dot on the rail */}
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "ease-pixel absolute top-1/2 -left-[22px] size-2.5 -translate-y-1/2 rounded-full border transition-all duration-300",
-                      isSelected
-                        ? "border-green bg-green scale-125"
-                        : "border-border-strong bg-bg group-hover/node:border-green",
-                    )}
-                  />
-                  <div className="flex min-w-0 flex-col">
-                    <span className="font-display truncate text-sm font-semibold text-white">
-                      {node.label}
-                    </span>
-                    <span className="text-meta text-muted truncate text-[11px]">{node.sub}</span>
-                  </div>
-                  <span
-                    className={cn(
-                      "text-meta shrink-0 text-[11px] tabular-nums",
-                      isSelected ? "text-amber" : "text-muted/60",
-                    )}
-                  >
-                    {node.step}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Crisp 1-line artifact micro-caption */}
-          <div className="border-border bg-elevated/40 rounded-xl border px-4 py-3">
-            <p className="text-meta text-green-dim text-[10px] tracking-widest uppercase">
-              Deliverable · Stage {activeNode.step}
-            </p>
-            <p className="mt-1 text-xs leading-relaxed text-white">{activeNode.artifact}</p>
-          </div>
+        {/* Right ~50% — 3D Architectural Monolith Stage + Glowing Horizontal Laser Beam */}
+        <div className="min-w-0 lg:col-span-6">
+          <MonolithStage key={active.slug} nodes={meta.pipeline} />
         </div>
       </article>
     </div>

@@ -69,6 +69,7 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
   const [manualMode, setManualMode] = useState<"dots" | "photo" | null>(null);
   const revealed = manualMode === null ? reduced : manualMode === "photo";
   const [canvasReady, setCanvasReady] = useState(false);
+  const [dragX, setDragX] = useState(0);
 
   const revealedRef = useRef(revealed);
   useEffect(() => {
@@ -348,6 +349,9 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
       const ny = (e.clientY / window.innerHeight - 0.5) * 2;
       orbitRef.current.targetYaw = nx * ((12 * Math.PI) / 180);
       orbitRef.current.targetPitch = -ny * ((6 * Math.PI) / 180);
+      if (revealedRef.current && !window.matchMedia(REDUCED_QUERY).matches) {
+        setDragX(nx * 6);
+      }
 
       const rect = canvas.getBoundingClientRect();
       const lx = e.clientX - rect.left;
@@ -363,6 +367,7 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
       orbitRef.current.targetYaw = 0;
       orbitRef.current.targetPitch = 0;
       pointerRef.current.active = false;
+      setDragX(0);
     };
 
     img.onload = buildParticles;
@@ -392,6 +397,19 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
       data-portrait-revealed={revealed ? "true" : "false"}
       className="bg-bg relative isolate h-[100svh] min-h-[620px] w-full overflow-hidden"
     >
+      {/* Inline SVG directional motion-blur & subtle 35mm film grain filters */}
+      <svg className="sr-only" aria-hidden="true">
+        <defs>
+          <filter id="hero-shutter-drag" x="-30%" y="-5%" width="160%" height="110%">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="16 0.6" />
+          </filter>
+          <filter id="hero-film-grain">
+            <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="2" stitchTiles="stitch" />
+            <feColorMatrix type="saturate" values="0" />
+          </filter>
+        </defs>
+      </svg>
+
       {/* Layer 1 (z-0): Studio vignette + soft backlight halo + 4 corner crosshairs + coordinate */}
       <div aria-hidden="true" className="hero-vignette pointer-events-none absolute inset-0 z-0" />
       <div aria-hidden="true" className="hero-backlight pointer-events-none absolute inset-0 z-0" />
@@ -429,7 +447,7 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
         </h1>
       </div>
 
-      {/* Layer 3 (z-20): Centered Cutout Portrait (Sobel 3D Particle Cloud <-> Crisp Photo + Eye Visor) */}
+      {/* Layer 3 (z-20): Centered Cutout Portrait (Sobel 3D Particle Cloud <-> Slow-Shutter Reveal) */}
       <div
         ref={bustRef}
         className="pointer-events-none absolute bottom-0 left-1/2 z-20 -translate-x-1/2"
@@ -438,49 +456,59 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
           aspectRatio: `${cutout.width} / ${cutout.height}`,
         }}
       >
-        {/* 100% crisp, high-resolution transparent cutout PNG */}
-        <Image
-          src={cutout}
-          alt="Portrait of Desi Armanda Sari"
-          preload
-          fetchPriority="high"
-          sizes="(min-width: 1024px) 540px, 85vw"
+        {/* 3-Layer Slow-Shutter Horizontal Motion-Drag Composite (REVEAL mode) */}
+        <div
           className={cn(
-            "hero-bust-mask ease-pixel absolute inset-0 size-full object-contain object-bottom transition-opacity duration-600",
+            "hero-bust-mask ease-pixel absolute inset-0 overflow-visible transition-opacity duration-600",
             revealed || !canvasReady ? "opacity-100" : "opacity-0",
           )}
-        />
-
-        {/* Editorial elongated fluted-glass eye-blur visor strip (locked to 474/764 aspect wrapper) */}
-        <div
-          aria-hidden="true"
-          data-eye-visor=""
-          className={cn(
-            "eye-visor ease-pixel absolute overflow-hidden transition-all duration-500",
-            revealed ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
-          )}
-          style={{
-            left: "44.5%",
-            top: "9.7%",
-            width: "60%",
-            height: "6.4%",
-            transformOrigin: "center center",
-            transform: revealed
-              ? "translate(-50%, -50%) rotate(-14deg) scaleX(1)"
-              : "translate(-50%, -50%) rotate(-14deg) scaleX(0.08)",
-          }}
         >
-          {/* Hover metallic light-sheen sweep */}
-          <span className="eye-visor-sheen pointer-events-none absolute inset-0" />
-          {/* Tiny tactical corner L-ticks */}
-          <span className="border-white/55 pointer-events-none absolute top-0 left-0 size-1.5 border-t border-l" />
-          <span className="border-white/55 pointer-events-none absolute top-0 right-0 size-1.5 border-t border-r" />
-          <span className="border-white/55 pointer-events-none absolute bottom-0 left-0 size-1.5 border-b border-l" />
-          <span className="border-white/55 pointer-events-none absolute right-0 bottom-0 size-1.5 border-r border-b" />
-          {/* Ultra-subtle micro-tag tucked at the outer right end */}
-          <span className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 font-mono text-[8px] tracking-[0.2em] text-white/75 uppercase select-none sm:text-[9px]">
-            VISOR // 01
-          </span>
+          {/* Back Trail Left (z-0) */}
+          <Image
+            src={cutout}
+            alt=""
+            aria-hidden="true"
+            sizes="(min-width: 1024px) 540px, 85vw"
+            className="shutter-trail-left ease-pixel absolute inset-0 z-0 size-full object-contain object-bottom transition-transform duration-500"
+            style={{
+              transform: `translate3d(${(-10 - dragX).toFixed(1)}px, 0, 0)`,
+            }}
+          />
+          {/* Back Trail Right (z-0, warm halation bloom in dark mode) */}
+          <Image
+            src={cutout}
+            alt=""
+            aria-hidden="true"
+            sizes="(min-width: 1024px) 540px, 85vw"
+            className="shutter-trail-right ease-pixel absolute inset-0 z-0 size-full object-contain object-bottom transition-transform duration-500"
+            style={{
+              transform: `translate3d(${(12 + dragX).toFixed(1)}px, 0, 0)`,
+            }}
+          />
+          {/* Primary Anchor Layer (z-10, crisp facial features with subtle analog matte softness) */}
+          <Image
+            src={cutout}
+            alt="Portrait of Desi Armanda Sari"
+            preload
+            fetchPriority="high"
+            sizes="(min-width: 1024px) 540px, 85vw"
+            className="shutter-anchor absolute inset-0 z-10 size-full object-contain object-bottom"
+          />
+          {/* Lightweight masked 35mm film grain overlay strictly over the portrait */}
+          <div
+            aria-hidden="true"
+            className="shutter-grain pointer-events-none absolute inset-0 z-20"
+            style={{
+              WebkitMaskImage: `url(${cutout.src})`,
+              maskImage: `url(${cutout.src})`,
+              WebkitMaskSize: "contain",
+              maskSize: "contain",
+              WebkitMaskRepeat: "no-repeat",
+              maskRepeat: "no-repeat",
+              WebkitMaskPosition: "bottom center",
+              maskPosition: "bottom center",
+            }}
+          />
         </div>
 
         {/* Overscanned 3D Perspective Canvas 2D particle cloud */}

@@ -1,6 +1,5 @@
 "use client";
 
-import { Layers } from "lucide-react";
 import { useEffect, useState } from "react";
 
 const HUD_SECTIONS = [
@@ -84,7 +83,19 @@ function SpatialHud() {
         data-spatial-depth=""
         className="pointer-events-none fixed top-1/2 right-6 z-40 hidden -translate-y-1/2 flex-col items-center gap-3 select-none lg:flex print:hidden"
       >
-        <Layers aria-hidden="true" className="text-muted/60 size-3.5" />
+        {/* Crisp 3-layer isometric diamond stack SVG icon */}
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          aria-hidden="true"
+          className="text-muted/70"
+        >
+          <path d="M8 1.5L14 4.75L8 8L2 4.75L8 1.5Z" stroke="currentColor" strokeWidth="1.15" />
+          <path d="M2 8L8 11.25L14 8" stroke="currentColor" strokeWidth="1.15" />
+          <path d="M2 11.25L8 14.5L14 11.25" stroke="currentColor" strokeWidth="1.15" />
+        </svg>
         <div className="bg-border-strong relative h-28 w-px overflow-hidden">
           <div
             className="bg-green ease-pixel absolute top-0 left-0 w-full origin-top transition-transform duration-300"
@@ -131,7 +142,11 @@ function SpatialHud() {
         className="pointer-events-none fixed right-6 bottom-6 z-30 hidden items-center gap-2 font-mono text-[10px] tracking-wider text-muted opacity-50 select-none lg:flex print:hidden"
       >
         <span>
-          SYSTEMS: <span className="text-white">3 verified</span>
+          PROJECTS: <span className="text-white">3</span>
+        </span>
+        <span className="opacity-40">&middot;</span>
+        <span>
+          TESTS: <span className="text-white">312</span>
         </span>
         <span className="opacity-40">&middot;</span>
         <span>

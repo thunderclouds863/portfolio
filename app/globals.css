@@ -271,47 +271,30 @@ html[data-theme="light"] .hero-reveal-glow {
   -webkit-mask-image: linear-gradient(to top, transparent 0%, black 14%);
   mask-image: linear-gradient(to top, transparent 0%, black 14%);
 }
-/* Fluted / reeded glass directional eye-blur visor strip (REVEAL mode only). */
-.eye-visor {
-  backdrop-filter: blur(14px) saturate(1.15);
-  -webkit-backdrop-filter: blur(14px) saturate(1.15);
-  background-color: rgb(10 16 12 / 0.3);
-  background-image: repeating-linear-gradient(
-    90deg,
-    rgb(255 255 255 / 0.08) 0px,
-    rgb(255 255 255 / 0.08) 2px,
-    transparent 2px,
-    transparent 6px
-  );
-  border-top: 1px solid rgb(255 255 255 / 0.22);
-  border-bottom: 1px solid rgb(255 255 255 / 0.22);
-  box-shadow: 0 8px 28px -12px rgb(0 0 0 / 0.55);
+/* Phase 3.5: Slow-shutter horizontal motion-drag & analog film diffusion (REVEAL mode). */
+.shutter-trail-left {
+  filter: url(#hero-shutter-drag);
+  opacity: 0.36;
+  will-change: transform, opacity;
 }
-html[data-theme="light"] .eye-visor {
-  background-color: rgb(245 246 243 / 0.26);
-  background-image: repeating-linear-gradient(
-    90deg,
-    rgb(15 23 18 / 0.07) 0px,
-    rgb(15 23 18 / 0.07) 2px,
-    transparent 2px,
-    transparent 6px
-  );
-  border-top: 1px solid rgb(15 23 18 / 0.22);
-  border-bottom: 1px solid rgb(15 23 18 / 0.22);
-  box-shadow: 0 8px 24px -14px rgb(15 23 18 / 0.28);
+.shutter-trail-right {
+  filter: url(#hero-shutter-drag) saturate(1.1);
+  opacity: 0.32;
+  mix-blend-mode: screen;
+  will-change: transform, opacity;
 }
-.eye-visor-sheen {
-  background: linear-gradient(
-    110deg,
-    transparent 25%,
-    rgb(255 255 255 / 0.22) 50%,
-    transparent 75%
-  );
-  transform: translateX(-120%);
-  transition: transform 650ms var(--ease-pixel);
+html[data-theme="light"] .shutter-trail-right {
+  opacity: 0.22;
+  mix-blend-mode: normal;
 }
-.eye-visor:hover .eye-visor-sheen {
-  transform: translateX(120%);
+.shutter-anchor {
+  filter: blur(0.45px) contrast(0.95) saturate(0.94);
+  opacity: 0.94;
+}
+.shutter-grain {
+  opacity: 0.045;
+  mix-blend-mode: overlay;
+  filter: url(#hero-film-grain);
 }
 
 /* Spatial Z-axis camera-approach reveal (perspective: 1200px). */
@@ -355,6 +338,17 @@ html[data-theme="light"] .eye-visor {
 }
 .pipeline-pulse-line {
   animation: pipeline-flow 2.8s linear infinite;
+}
+@keyframes laser-sweep {
+  from {
+    stroke-dashoffset: 268;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.laser-pulse-line {
+  animation: laser-sweep 2.4s linear infinite;
 }
 
 /* Phase 3: 3D Hardcover CV Book opening & page-flip choreography. */

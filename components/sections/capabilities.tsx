@@ -164,6 +164,47 @@ function Capabilities({ settings, projects, number = "04" }: CapabilitiesProps) 
           })}
         </Reveal>
       )}
+
+      {/* Borderless CLI commit-rail preview of verified engineering deliverables */}
+      <div id="git-graph" className="border-border mt-14 border-t pt-8">
+        <p className="text-meta text-green-dim mb-4 text-xs">
+          <span className="text-amber">&gt;</span> git log --graph --oneline -n 4
+        </p>
+        <ol className="font-mono text-xs leading-relaxed">
+          <li className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-1.5">
+            <span aria-hidden="true" className="text-green">
+              *
+            </span>
+            <span className="text-amber">2026-12</span>
+            <span className="text-white">feat(erp): ship Keystone ERP v1.1.0</span>
+            <span className="text-muted">15 specs · 312 Pest tests · 0 recon diffs</span>
+          </li>
+          <li className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-1.5">
+            <span aria-hidden="true" className="text-green-dim">
+              *
+            </span>
+            <span className="text-amber">2026-11</span>
+            <span className="text-white">feat(hr): automate Overtime &amp; FPTK systems</span>
+            <span className="text-muted">Cimory Group · recap 4h &rarr; 5m</span>
+          </li>
+          <li className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-1.5">
+            <span aria-hidden="true" className="text-green-dim">
+              *
+            </span>
+            <span className="text-amber">2026-05</span>
+            <span className="text-white">feat(odoo): prototype Hospital ERP (Odoo 18)</span>
+            <span className="text-muted">5 workflows · Docker Compose</span>
+          </li>
+          <li className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-1.5">
+            <span aria-hidden="true" className="text-green-dim">
+              *
+            </span>
+            <span className="text-amber">2025-06</span>
+            <span className="text-white">perf(django): tune Inventory System &amp; publish</span>
+            <span className="text-muted">E-Journal Undip · -97.3% avg latency</span>
+          </li>
+        </ol>
+      </div>
     </Section>
   );
 }
