@@ -8,6 +8,7 @@ import { Nav } from "./nav";
 import { PullCordSwitch } from "./pull-cord-switch";
 import { ScanlineOverlay } from "./scanline-overlay";
 import { SkipLink } from "./skip-link";
+import { SpatialHud } from "./spatial-hud";
 
 // Public site chrome: skip link, minimal top wordmark, top-right pull-cord lamp switch,
 // main landmark, footer, floating bottom pill dock, and subtle background texture.
@@ -22,6 +23,7 @@ function SiteChrome({ children }: { children: ReactNode }) {
         {children}
       </main>
       <Footer />
+      <SpatialHud />
       <BottomDock />
       <ScanlineOverlay />
     </div>

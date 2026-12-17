@@ -224,7 +224,10 @@ html.theme-transitioning * {
     stroke 350ms var(--ease-pixel) !important;
 }
 
-/* Phase 3: Studio Hero Vignette (zero grid lines, zero scanlines). */
+/* Phase 3 Unified: Studio Hero Vignette + Backlight Halo + Editorial Soft-Focus Reveal. */
+:root {
+  --hero-portrait-blur: 1.35px;
+}
 .hero-vignette {
   background: radial-gradient(
     ellipse 70% 62% at 50% 44%,
@@ -241,15 +244,75 @@ html[data-theme="light"] .hero-vignette {
     rgb(225 230 221) 100%
   );
 }
+/* Subtle studio backlight halo behind center-bottom so dark blazer separates from #070A08. */
+.hero-backlight {
+  background: radial-gradient(
+    ellipse 42% 58% at 50% 68%,
+    rgb(44 255 86 / 0.14) 0%,
+    rgb(31 158 58 / 0.06) 42%,
+    transparent 74%
+  );
+}
+html[data-theme="light"] .hero-backlight {
+  background: radial-gradient(
+    ellipse 42% 58% at 50% 68%,
+    rgb(255 255 255 / 0.85) 0%,
+    transparent 70%
+  );
+}
 .hero-reveal-glow {
-  background: radial-gradient(circle at 50% 52%, rgb(44 255 86 / 0.22) 0%, transparent 62%);
+  background:
+    radial-gradient(circle at 50% 48%, rgb(44 255 86 / 0.24) 0%, transparent 56%),
+    radial-gradient(circle at 52% 38%, rgb(255 178 0 / 0.12) 0%, transparent 40%);
 }
 html[data-theme="light"] .hero-reveal-glow {
-  background: radial-gradient(circle at 50% 52%, rgb(15 118 46 / 0.14) 0%, transparent 62%);
+  background:
+    radial-gradient(circle at 50% 48%, rgb(15 118 46 / 0.16) 0%, transparent 56%),
+    radial-gradient(circle at 52% 38%, rgb(180 83 9 / 0.08) 0%, transparent 40%);
 }
 .hero-bust-mask {
-  -webkit-mask-image: linear-gradient(to top, transparent 0%, black 18%);
-  mask-image: linear-gradient(to top, transparent 0%, black 18%);
+  -webkit-mask-image: linear-gradient(to top, transparent 0%, black 14%);
+  mask-image: linear-gradient(to top, transparent 0%, black 14%);
+}
+.hero-portrait-soft {
+  filter: blur(var(--hero-portrait-blur)) contrast(1.04);
+}
+.hero-portrait-halation {
+  filter: blur(12px) saturate(1.1);
+  mix-blend-mode: screen;
+}
+html[data-theme="light"] .hero-portrait-halation {
+  mix-blend-mode: multiply;
+}
+
+/* Spatial Z-axis camera-approach reveal (perspective: 1200px). */
+.spatial-stage {
+  perspective: 1200px;
+}
+.spatial-stage [data-reveal],
+.spatial-stage [data-reveal-stagger] > * {
+  transition:
+    opacity 650ms var(--ease-pixel),
+    transform 650ms var(--ease-pixel);
+}
+.spatial-stage [data-reveal="hidden"]:not([data-reveal-stagger]),
+.spatial-stage [data-reveal="hidden"][data-reveal-stagger] > * {
+  opacity: 0;
+  transform: translate3d(0, 32px, -90px) scale(0.96);
+}
+
+/* HUD pulse waveform */
+@keyframes hud-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.hud-wave-path {
+  animation: hud-pulse 2.2s ease-in-out infinite;
 }
 
 /* Phase 3: Continuous animated pulse traveling down the spotlight system pipeline. */

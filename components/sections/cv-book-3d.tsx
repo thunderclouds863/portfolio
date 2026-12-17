@@ -208,6 +208,24 @@ function CvBook3D({ cvPdf, languages, certifications, experience }: CvBookProps)
                   />
                 ) : null}
 
+                {/* Clickable page corners for tactile page turning */}
+                {spread > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => goSpread("prev")}
+                    aria-label="Turn to previous spread"
+                    className="absolute bottom-0 left-0 z-20 hidden size-14 cursor-pointer rounded-tr-2xl bg-transparent transition-colors hover:bg-[#141916]/5 md:block"
+                  />
+                ) : null}
+                {spread < TOTAL_SPREADS - 1 ? (
+                  <button
+                    type="button"
+                    onClick={() => goSpread("next")}
+                    aria-label="Turn to next spread"
+                    className="absolute right-0 bottom-0 z-20 hidden size-14 cursor-pointer rounded-tl-2xl bg-transparent transition-colors hover:bg-[#141916]/5 md:block"
+                  />
+                ) : null}
+
                 {/* Left & Right Page Content per spread */}
                 {spread === 0 ? (
                   <>

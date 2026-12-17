@@ -88,33 +88,38 @@ function Contact({ profile, settings, experience = [], number = "07" }: ContactP
               <Missing what="availability (IN-01)" />
             )}
 
-            {/* Direct links */}
+            {/* Borderless CLI-style direct links */}
             {links.length > 0 ? (
-              <ul className="border-border flex flex-col divide-y divide-border border-y">
-                {links.map((link) => {
-                  const Icon = linkIcons[link.icon] ?? FallbackLinkIcon;
-                  const external = !link.url.startsWith("mailto:");
-                  return (
-                    <li key={link.url}>
-                      <a
-                        href={link.url}
-                        {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                        className="group text-white hover:text-amber ease-pixel flex min-h-14 items-center justify-between gap-4 py-3 font-mono text-sm transition-colors duration-200"
-                      >
-                        <span className="inline-flex items-center gap-3">
-                          <Icon aria-hidden="true" className="text-green size-4" />
-                          <span>{link.label}</span>
-                        </span>
-                        <ArrowUpRight
-                          aria-hidden="true"
-                          className="text-muted group-hover:text-amber size-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                        />
-                        {external ? <span className="sr-only"> (opens in a new tab)</span> : null}
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
+              <div className="flex flex-col gap-2">
+                <p className="text-meta text-green-dim text-xs">
+                  <span className="text-amber">&gt;</span> ls links/
+                </p>
+                <ul className="border-border divide-border flex flex-col divide-y border-y">
+                  {links.map((link) => {
+                    const Icon = linkIcons[link.icon] ?? FallbackLinkIcon;
+                    const external = !link.url.startsWith("mailto:");
+                    return (
+                      <li key={link.url}>
+                        <a
+                          href={link.url}
+                          {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                          className="group ease-pixel flex min-h-14 items-center justify-between gap-4 py-3 font-mono text-sm text-white transition-colors duration-200 hover:text-amber"
+                        >
+                          <span className="inline-flex items-center gap-3">
+                            <Icon aria-hidden="true" className="text-green size-4" />
+                            <span>{link.label}</span>
+                          </span>
+                          <ArrowUpRight
+                            aria-hidden="true"
+                            className="text-muted size-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-amber"
+                          />
+                          {external ? <span className="sr-only"> (opens in a new tab)</span> : null}
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
             ) : (
               <Missing what="email, LinkedIn, GitHub links (IN-10)" />
             )}

@@ -31,7 +31,7 @@ const SPOTLIGHT_META: Record<string, SpotlightMeta> = {
   "keystone-erp": {
     indexLabel: "01",
     shortTitle: "Keystone ERP",
-    eyebrow: "01 · Enterprise ERP",
+    eyebrow: "001 — Enterprise ERP",
     headline: "Modular single-tenant B2B ERP built from 15 formal specs to a 24/7 live sandbox.",
     metrics: [
       { value: "312", label: "Automated Pest Tests" },
@@ -78,7 +78,7 @@ const SPOTLIGHT_META: Record<string, SpotlightMeta> = {
   "inventory-system-django": {
     indexLabel: "02",
     shortTitle: "Inventory System",
-    eyebrow: "02 · Published Research & Perf Lab",
+    eyebrow: "002 — Published Research & Perf Lab",
     headline: "Centralized 3-branch RAD inventory system tuned to cut average latency by 97.3%.",
     metrics: [
       { value: "-97.3%", label: "Avg Latency Reduction" },
@@ -118,7 +118,7 @@ const SPOTLIGHT_META: Record<string, SpotlightMeta> = {
   "hospital-erp-prototype": {
     indexLabel: "03",
     shortTitle: "Hospital ERP",
-    eyebrow: "03 · Odoo 18 Prototype",
+    eyebrow: "003 — Odoo 18 Prototype",
     headline: "Containerized hospital ERP bridging procurement, pharmacy, and custom finance.",
     metrics: [
       { value: "5", label: "Connected Workflows" },
@@ -228,32 +228,52 @@ function ProjectSpotlight({ projects }: ProjectSpotlightProps) {
           })}
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => selectProject(activeIdx - 1)}
-            aria-label="Previous featured project"
-            className="border-border-strong bg-panel text-white hover:border-amber inline-flex size-10 items-center justify-center rounded-full border transition-colors"
-          >
-            <ChevronLeft aria-hidden="true" className="size-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => selectProject(activeIdx + 1)}
-            aria-label="Next featured project"
-            className="border-border-strong bg-panel text-white hover:border-amber inline-flex size-10 items-center justify-center rounded-full border transition-colors"
-          >
-            <ChevronRight aria-hidden="true" className="size-4" />
-          </button>
+        <div className="flex items-center gap-4">
+          {/* Tactical 01 / 03 counter + hairline progress segment */}
+          <div className="hidden items-center gap-3 sm:flex">
+            <span className="font-display text-lg font-semibold tracking-tight text-white tabular-nums">
+              {String(activeIdx + 1).padStart(2, "0")}
+              <span className="text-muted/50 mx-1 font-normal">/</span>
+              <span className="text-muted text-sm">{String(projects.length).padStart(2, "0")}</span>
+            </span>
+            <div className="bg-border-strong relative h-px w-16 overflow-hidden">
+              <div
+                className="bg-green ease-pixel absolute inset-y-0 left-0 origin-left transition-transform duration-500"
+                style={{
+                  width: "100%",
+                  transform: `scaleX(${(activeIdx + 1) / Math.max(1, projects.length)})`,
+                }}
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => selectProject(activeIdx - 1)}
+              aria-label="Previous featured project"
+              className="border-border-strong bg-panel text-white hover:border-amber inline-flex size-10 items-center justify-center rounded-full border transition-colors"
+            >
+              <ChevronLeft aria-hidden="true" className="size-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => selectProject(activeIdx + 1)}
+              aria-label="Next featured project"
+              className="border-border-strong bg-panel text-white hover:border-amber inline-flex size-10 items-center justify-center rounded-full border transition-colors"
+            >
+              <ChevronRight aria-hidden="true" className="size-4" />
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Single-spotlight stage */}
+      {/* Single-spotlight stage (borderless architectural feel with hairline dividers) */}
       <article
         key={active.slug}
         role="tabpanel"
         aria-label={active.title}
-        className="border-border-strong bg-panel/70 shadow-pixel animate-fade-in grid gap-8 rounded-3xl border p-6 md:p-8 lg:grid-cols-12 lg:gap-10 lg:p-10"
+        className="border-border animate-fade-in grid gap-8 border-y py-8 lg:grid-cols-12 lg:gap-12 lg:py-10"
       >
         {/* Left ~52% */}
         <div className="flex flex-col gap-6 lg:col-span-6">
@@ -279,14 +299,12 @@ function ProjectSpotlight({ projects }: ProjectSpotlightProps) {
             ))}
           </div>
 
-          {/* Monochrome tech stack pills */}
-          <ul aria-label="Technology stack" className="flex flex-wrap gap-1.5">
-            {active.stack.slice(0, 6).map((tech) => (
-              <li
-                key={tech}
-                className="border-border bg-elevated/60 text-muted rounded-full border px-3 py-1 font-mono text-[11px]"
-              >
-                {tech}
+          {/* Monochrome mono tech tags (no chunky filled pills) */}
+          <ul aria-label="Technology stack" className="text-meta text-muted flex flex-wrap gap-x-3 gap-y-1 text-xs">
+            {active.stack.slice(0, 6).map((tech, i) => (
+              <li key={tech} className="inline-flex items-center gap-3">
+                {i > 0 ? <span aria-hidden="true" className="text-border-strong">/</span> : null}
+                <span>{tech}</span>
               </li>
             ))}
           </ul>
@@ -360,9 +378,20 @@ function ProjectSpotlight({ projects }: ProjectSpotlightProps) {
                 x2="2"
                 y2="100%"
                 stroke="currentColor"
-                strokeWidth="2"
-                strokeDasharray="18 140"
+                strokeWidth="2.5"
+                strokeDasharray="20 138"
                 className="text-green pipeline-pulse-line"
+              />
+              <line
+                x1="2"
+                y1="0"
+                x2="2"
+                y2="100%"
+                stroke="currentColor"
+                strokeWidth="3"
+                strokeDasharray="5 153"
+                strokeLinecap="round"
+                className="text-amber pipeline-pulse-line"
               />
             </svg>
 

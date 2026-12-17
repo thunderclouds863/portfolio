@@ -139,7 +139,7 @@ function JourneyWave({ items, allowShowAll = false }: JourneyWaveProps) {
 
   return (
     <div
-      className="border-border-strong bg-panel/60 grid items-center gap-10 rounded-3xl border p-7 md:p-10 lg:grid-cols-12 lg:gap-12 lg:p-12 print:hidden"
+      className="border-border grid items-center gap-10 border-y py-10 lg:grid-cols-12 lg:gap-12 lg:py-14 print:hidden"
       data-journey-wave=""
     >
       {/* Left ~38%: Giant translucent year numeral + active milestone details */}

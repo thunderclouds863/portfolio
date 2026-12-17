@@ -39,7 +39,12 @@ function Capabilities({ settings, projects, number = "04" }: CapabilitiesProps) 
 
   return (
     <Section id="capabilities" number={number} title="How I Improve Systems End-to-End">
-      <DraftBadge show={!!settings?.isDraft} className="mb-6" />
+      <div className="mb-6 flex items-center gap-3">
+        <p className="text-meta text-green-dim text-xs">
+          <span className="text-amber">&gt;</span> capabilities --verified
+        </p>
+        <DraftBadge show={!!settings?.isDraft} />
+      </div>
       {items.length === 0 ? (
         <Missing what="three capabilities in Site settings (FR-CAP-01)" />
       ) : (

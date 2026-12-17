@@ -32,7 +32,7 @@ function BottomDock() {
       <nav
         aria-label="Main"
         data-bottom-dock=""
-        className="border-border-strong bg-panel/92 shadow-dock fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 z-50 max-w-[calc(100vw-1.25rem)] -translate-x-1/2 rounded-full border p-1.5 backdrop-blur-md md:bottom-6 print:hidden"
+        className="border-border-strong bg-panel/92 shadow-dock fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 z-40 max-w-[calc(100vw-1.25rem)] -translate-x-1/2 rounded-full border p-1.5 backdrop-blur-md md:bottom-5 print:hidden"
       >
         <ul className="flex items-center gap-0.5 sm:gap-1">
           {DOCK_ITEMS.map((item) => {

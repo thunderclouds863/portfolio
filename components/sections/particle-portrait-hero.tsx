@@ -9,25 +9,21 @@ import { cn } from "@/lib/utils";
 import cutout from "../../public/images/profile/desi-portrait-cutout.png";
 
 type Particle = {
-  /** Target 3D coordinates relative to stage center (px). */
   tx: number;
   ty: number;
   tz: number;
-  /** Current 3D coordinates. */
   x: number;
   y: number;
   z: number;
   vx: number;
   vy: number;
   vz: number;
-  /** Outward scatter vector for REVEAL transition. */
   sx: number;
   sy: number;
   sz: number;
   r: number;
   alpha: number;
-  tone: "highlight" | "rim" | "mid" | "shadow";
-  phase: number;
+  tone: "amber" | "green" | "edge" | "mid" | "shadow";
 };
 
 type ParticlePortraitHeroProps = {
@@ -46,25 +42,27 @@ const getReducedServer = () => false;
 
 const PALETTE = {
   dark: {
-    highlight: "#2cff56",
-    rim: "#ffb200",
-    mid: "#6df288",
+    amber: "#ffb200",
+    green: "#2cff56",
+    edge: "#6df288",
+    mid: "#4d7a5a",
     shadow: "#1f9e3a",
   },
   light: {
-    highlight: "#0f762e",
-    rim: "#b45309",
-    mid: "#166534",
-    shadow: "#2d5a3c",
+    amber: "#b45309",
+    green: "#0f762e",
+    edge: "#0f762e",
+    mid: "#1e2922",
+    shadow: "#2d4a36",
   },
 } as const;
 
 /**
- * Full-viewport 4-layer depth-sandwiched 3D Particle Portrait Hero (Phase 3):
- *   z-0  Studio vignette backdrop + reveal ambient glow (zero grid/scanlines)
+ * Phase 3 Unified — 4-Layer Depth-Sandwiched 3D Particle Portrait Hero:
+ *   z-0  Studio radial vignette + backlight halo + 4 corner crosshairs + SYS.00 // JKT
  *   z-10 Edge-to-edge giant "ANALYST" typography (~94vw)
- *   z-20 Centered cutout bust (4,500-particle 3D perspective Canvas 2D <-> crisp PNG)
- *   z-30 Minimal edge framing (bottom-left caption, bottom-center REVEAL pill, bottom-right CV/scroll)
+ *   z-20 Centered cutout bust (Sobel edge-aware 3D halftone cloud <-> editorial soft-focus PNG)
+ *   z-30 Minimal edge framing (bottom-left CLI caption, bottom-center REVEAL pill, bottom-right CV/scroll)
  */
 function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
   const reduced = useSyncExternalStore(subscribeReduced, getReducedSnapshot, getReducedServer);
@@ -75,6 +73,7 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
   const revealedRef = useRef(revealed);
   useEffect(() => {
     revealedRef.current = revealed;
+    document.documentElement.dataset.heroMode = revealed ? "revealed" : "dots";
   }, [revealed]);
 
   const bustRef = useRef<HTMLDivElement>(null);
@@ -108,7 +107,7 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
       const h = Math.max(360, Math.round(rect.height));
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-      // Overscan canvas horizontally AND at the top so 3D orbit/vortex never clips at the crown.
+      // Overscan horizontally & top so 3D orbit/vortex never clips at the crown.
       const padX = Math.round(w * 0.25);
       const padTop = Math.round(h * 0.22);
       const cw = w + padX * 2;
@@ -119,7 +118,6 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
       if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       sizeRef.current = { w, h };
 
-      // Sample on an offscreen canvas matching the exact bust pixel dimensions.
       const off = document.createElement("canvas");
       off.width = w;
       off.height = h;
@@ -128,17 +126,43 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
       octx.drawImage(img, 0, 0, w, h);
       const data = octx.getImageData(0, 0, w, h).data;
 
-      // Count opaque pixels first so we pick a uniform 2D halftone grid step (~5,000 dots, zero moire).
+      // Precompute grayscale luminance + Sobel gradient magnitude for dark-attire edge awareness.
+      const lumBuf = new Float32Array(w * h);
+      const alphaBuf = new Uint8Array(w * h);
       let opaqueCount = 0;
-      for (let y = 0; y < h; y += 2) {
-        for (let x = 0; x < w; x += 2) {
-          if ((data[(y * w + x) * 4 + 3] ?? 0) > 140) opaqueCount += 4;
-        }
+      for (let i = 0; i < w * h; i += 1) {
+        const a = data[i * 4 + 3] ?? 0;
+        alphaBuf[i] = a;
+        if (a > 140) opaqueCount += 1;
+        lumBuf[i] =
+          (0.299 * (data[i * 4] ?? 0) +
+            0.587 * (data[i * 4 + 1] ?? 0) +
+            0.114 * (data[i * 4 + 2] ?? 0)) /
+          255;
       }
 
-      const targetCount = 5000;
-      const step = Math.max(4, Math.sqrt(opaqueCount / targetCount));
-      const sizeBoost = Math.max(1, step / 5.6);
+      const sobel = (x: number, y: number): number => {
+        if (x <= 1 || y <= 1 || x >= w - 2 || y >= h - 2) return 0;
+        const tl = lumBuf[(y - 1) * w + (x - 1)]!;
+        const t = lumBuf[(y - 1) * w + x]!;
+        const tr = lumBuf[(y - 1) * w + (x + 1)]!;
+        const l = lumBuf[y * w + (x - 1)]!;
+        const r = lumBuf[y * w + (x + 1)]!;
+        const bl = lumBuf[(y + 1) * w + (x - 1)]!;
+        const b = lumBuf[(y + 1) * w + x]!;
+        const br = lumBuf[(y + 1) * w + (x + 1)]!;
+        const gx = -tl - 2 * l - bl + tr + 2 * r + br;
+        const gy = -tl - 2 * t - tr + bl + 2 * b + br;
+        // Also detect silhouette alpha edges so outer hijab & blazer outline stays crisp.
+        const aEdge =
+          Math.abs((alphaBuf[y * w + (x + 1)]! - alphaBuf[y * w + (x - 1)]!) / 255) +
+          Math.abs((alphaBuf[(y + 1) * w + x]! - alphaBuf[(y - 1) * w + x]!) / 255);
+        return Math.min(1, Math.hypot(gx, gy) * 1.35 + aEdge * 0.45);
+      };
+
+      const targetCount = 5400;
+      const step = Math.max(3.6, Math.sqrt(opaqueCount / targetCount));
+      const sizeBoost = Math.max(1, step / 5.4);
       const list: Particle[] = [];
 
       const cx = w * 0.5;
@@ -147,56 +171,63 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
       let idxCounter = 0;
 
       for (let fy = step * 0.5; fy < h; fy += step) {
-        const rowOffset = (Math.floor(fy / step) % 2) * (step * 0.25);
+        const rowOffset = (Math.floor(fy / step) % 2) * (step * 0.35);
         for (let fx = step * 0.5 + rowOffset; fx < w; fx += step) {
           const px = Math.min(w - 1, Math.round(fx));
           const py = Math.min(h - 1, Math.round(fy));
-          const idx = (py * w + px) * 4;
-          const a = data[idx + 3] ?? 0;
-          if (a <= 140) continue;
+          const pIdx = py * w + px;
+          if (alphaBuf[pIdx]! <= 140) continue;
 
           idxCounter += 1;
-          const r = (data[idx] ?? 0) / 255;
-          const g = (data[idx + 1] ?? 0) / 255;
-          const b = (data[idx + 2] ?? 0) / 255;
-          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          const lum = lumBuf[pIdx]!;
+          const edge = sobel(px, py);
+          const rCh = (data[pIdx * 4] ?? 0) / 255;
+          const bCh = (data[pIdx * 4 + 2] ?? 0) / 255;
+          const warmth = rCh - bCh;
 
           const tx = fx - cx;
           const ty = fy - cy;
           const nx = tx / cx;
           const ny = ty / cy;
 
-          // Pseudo-3D depth: luminance + radial face-center sculptural falloff.
-          const faceFalloff = Math.exp(-((nx * nx) / 0.18 + ((ny + 0.42) * (ny + 0.42)) / 0.22));
-          const torsoFalloff = Math.exp(-((nx * nx) / 0.42 + ((ny - 0.15) * (ny - 0.15)) / 0.55));
-          const tz = lum * 48 + faceFalloff * 92 + torsoFalloff * 38 - 46;
+          // Pseudo-3D depth: luminance + radial face/torso falloff.
+          const faceFalloff = Math.exp(-(((nx - 0.04) ** 2) / 0.16 + ((ny + 0.56) ** 2) / 0.14));
+          const torsoFalloff = Math.exp(-((nx ** 2) / 0.42 + ((ny - 0.08) ** 2) / 0.52));
+          const tz = lum * 44 + faceFalloff * 88 + torsoFalloff * 34 + edge * 18 - 44;
 
-          // Map luminance cleanly: glowing brand green on face highlights, warm amber ONLY on right rim-light.
+          // Dark-attire edge-aware classification (NEVER drop dark opaque pixels).
           let tone: Particle["tone"] = "shadow";
-          let radius = 1.1 * sizeBoost;
+          let radius = 0.98 * sizeBoost;
           let alpha = 0.42;
-          if (lum > 0.32) {
-            tone = nx > 0.08 && lum > 0.44 ? "rim" : "highlight";
-            radius = (1.35 + Math.min(1.05, (lum - 0.32) * 2.3)) * sizeBoost;
-            alpha = 0.85 + Math.min(0.15, (lum - 0.32) * 0.4);
-          } else if (lum > 0.13) {
+
+          if (lum > 0.36) {
+            // Warm-lit face, hands, and wristwatch shine amber + bright emerald.
+            tone = warmth > 0.22 && lum > 0.44 ? "amber" : "green";
+            radius = (1.35 + Math.min(1.0, (lum - 0.36) * 2.1 + edge * 0.45)) * sizeBoost;
+            alpha = 0.86 + Math.min(0.14, (lum - 0.36) * 0.35);
+          } else if (edge > 0.16) {
+            // Hijab folds, blazer lapels, eyes/brows, and shoulder silhouette contour dots.
+            tone = lum > 0.14 ? "edge" : "mid";
+            radius = (1.08 + Math.min(0.85, edge * 1.15)) * sizeBoost;
+            alpha = 0.58 + Math.min(0.36, edge * 0.65);
+          } else if (lum > 0.1) {
             tone = "mid";
-            radius = (1.15 + (lum - 0.13) * 1.4) * sizeBoost;
-            alpha = 0.62 + (lum - 0.13) * 0.9;
+            radius = (1.02 + (lum - 0.1) * 1.2) * sizeBoost;
+            alpha = 0.48 + (lum - 0.1) * 0.9;
           } else {
+            // Deep black blazer interior — kept sculpted & readable.
             tone = "shadow";
-            radius = (0.95 + lum * 1.2) * sizeBoost;
-            alpha = 0.34 + lum * 1.2;
+            radius = (0.86 + lum * 1.1) * sizeBoost;
+            alpha = 0.28 + lum * 1.4;
           }
 
-          // Opening 3D swirling vortex ring spawn position.
+          // Opening 3D swirling vortex ring (~1.4s).
           const angle = (idxCounter * 0.1375) % (Math.PI * 2);
           const ringR = Math.min(w, h) * (0.28 + ((idxCounter * 7) % 100) * 0.0045);
           const spawnX = isReduced ? tx : Math.cos(angle) * ringR;
           const spawnY = isReduced ? ty : Math.sin(angle) * ringR * 0.55;
           const spawnZ = isReduced ? tz : Math.sin(angle * 2) * 180;
 
-          // Outward scatter vector for REVEAL dissolve.
           const dist = Math.hypot(tx, ty, tz) || 1;
           const scatterMag = 110 + ((idxCounter * 13) % 140);
 
@@ -216,7 +247,6 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
             r: radius,
             alpha,
             tone,
-            phase: (idxCounter * 0.019) % (Math.PI * 2),
           });
         }
       }
@@ -241,7 +271,6 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
 
           const isRevealed = revealedRef.current;
           const orbit = orbitRef.current;
-          // Smooth yaw/pitch damping toward pointer target.
           orbit.yaw += ((isRevealed ? 0 : orbit.targetYaw) - orbit.yaw) * 0.065;
           orbit.pitch += ((isRevealed ? 0 : orbit.targetPitch) - orbit.pitch) * 0.065;
 
@@ -250,12 +279,10 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
           const cosX = Math.cos(orbit.pitch);
           const sinX = Math.sin(orbit.pitch);
 
-          const fov = 780;
+          const fov = 820;
           const elapsed = (now - startTimeRef.current) / 1000;
-          const introSwirl = Math.max(0, 1 - elapsed / 1.15);
+          const introSwirl = Math.max(0, 1 - elapsed / 1.4);
           const ptr = pointerRef.current;
-          const ptrLocalX = ptr.x;
-          const ptrLocalY = ptr.y;
           const pal = PALETTE[themeRef.current];
           const particles = particlesRef.current;
 
@@ -265,15 +292,14 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
             const goalY = isRevealed ? p.sy : p.ty;
             const goalZ = isRevealed ? p.sz : p.tz;
 
-            // Gentle swirling tangential drift during the 1.5s vortex assembly.
             if (introSwirl > 0.01 && !isRevealed) {
-              const swirlForce = introSwirl * 1.4;
+              const swirlForce = introSwirl * 1.35;
               p.vx += -p.z * 0.0022 * swirlForce;
               p.vz += p.x * 0.0022 * swirlForce;
             }
 
-            const spring = isRevealed ? 0.055 : introSwirl > 0 ? 0.048 : 0.085;
-            const damp = isRevealed ? 0.82 : 0.80;
+            const spring = isRevealed ? 0.055 : introSwirl > 0 ? 0.05 : 0.088;
+            const damp = isRevealed ? 0.82 : 0.8;
             p.vx = (p.vx + (goalX - p.x) * spring) * damp;
             p.vy = (p.vy + (goalY - p.y) * spring) * damp;
             p.vz = (p.vz + (goalZ - p.z) * spring) * damp;
@@ -281,32 +307,29 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
             p.y += p.vy;
             p.z += p.vz;
 
-            // 3D rotation matrix (yaw around Y, pitch around X).
             const x1 = p.x * cosY - p.z * sinY;
             const z1 = p.x * sinY + p.z * cosY;
             const y2 = p.y * cosX - z1 * sinX;
             const z2 = p.y * sinX + z1 * cosX;
 
-            // Perspective projection.
-            const scale = fov / Math.max(180, fov - z2);
+            const scale = fov / Math.max(200, fov - z2);
             let sx = cx + x1 * scale;
             let sy = cy + y2 * scale;
 
-            // Soft local cursor repulsion/ripple in dot mode.
             if (ptr.active && !isRevealed) {
-              const dx = sx - ptrLocalX;
-              const dy = sy - ptrLocalY;
+              const dx = sx - ptr.x;
+              const dy = sy - ptr.y;
               const dSq = dx * dx + dy * dy;
-              const repR = 86;
+              const repR = 84;
               if (dSq < repR * repR && dSq > 0.01) {
                 const d = Math.sqrt(dSq);
-                const push = (1 - d / repR) * 18;
+                const push = (1 - d / repR) * 16;
                 sx += (dx / d) * push;
                 sy += (dy / d) * push;
               }
             }
 
-            const depthAlpha = Math.max(0.2, Math.min(1, 0.72 + z2 / 260));
+            const depthAlpha = Math.max(0.24, Math.min(1, 0.74 + z2 / 260));
             const pr = Math.max(0.55, p.r * scale);
             ctx.globalAlpha = p.alpha * depthAlpha;
             ctx.fillStyle = pal[p.tone];
@@ -323,7 +346,6 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
     const onPointerMove = (e: PointerEvent) => {
       const nx = (e.clientX / window.innerWidth - 0.5) * 2;
       const ny = (e.clientY / window.innerHeight - 0.5) * 2;
-      // ±12 deg yaw, ±6 deg pitch.
       orbitRef.current.targetYaw = nx * ((12 * Math.PI) / 180);
       orbitRef.current.targetPitch = -ny * ((6 * Math.PI) / 180);
 
@@ -368,10 +390,11 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
       id="top"
       aria-labelledby="hero-title"
       data-portrait-revealed={revealed ? "true" : "false"}
-      className="relative isolate h-[100svh] min-h-[620px] w-full overflow-hidden bg-bg"
+      className="bg-bg relative isolate h-[100svh] min-h-[620px] w-full overflow-hidden"
     >
-      {/* Layer 1 (z-0): Clean Studio Vignette Backdrop + soft Reveal ambient glow */}
+      {/* Layer 1 (z-0): Studio vignette + soft backlight halo + 4 corner crosshairs + coordinate */}
       <div aria-hidden="true" className="hero-vignette pointer-events-none absolute inset-0 z-0" />
+      <div aria-hidden="true" className="hero-backlight pointer-events-none absolute inset-0 z-0" />
       <div
         aria-hidden="true"
         className={cn(
@@ -379,6 +402,16 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
           revealed ? "opacity-100" : "opacity-0",
         )}
       />
+      {/* 4 ultra-faint technical corner crosshairs + top coordinate annotation */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 font-mono text-[11px] text-muted/25 select-none">
+        <span className="absolute top-14 left-6">+</span>
+        <span className="absolute top-14 right-14 md:right-16">+</span>
+        <span className="absolute bottom-28 left-6 hidden sm:inline">+</span>
+        <span className="absolute right-6 bottom-28 hidden sm:inline">+</span>
+        <span className="absolute top-4 left-1/2 hidden -translate-x-1/2 text-[10px] tracking-[0.26em] text-muted/45 md:inline">
+          SYS.00 // JKT
+        </span>
+      </div>
 
       {/* Layer 2 (z-10): Edge-to-Edge Giant Background Typography (~94vw) */}
       <div className="pointer-events-none absolute inset-x-0 top-[42%] z-10 flex -translate-y-1/2 justify-center overflow-hidden px-2 select-none">
@@ -388,7 +421,7 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
             "font-display ease-pixel text-center text-[clamp(4.75rem,20.5vw,22rem)] leading-[0.84] font-bold tracking-[-0.045em] whitespace-nowrap uppercase transition-all duration-700",
             revealed
               ? "text-green opacity-95"
-              : "text-white opacity-20 [html[data-theme=light]_&]:opacity-15",
+              : "text-white opacity-25 [html[data-theme=light]_&]:opacity-16",
           )}
         >
           ANALYST
@@ -396,24 +429,38 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
         </h1>
       </div>
 
-      {/* Layer 3 (z-20): Centered Transparent Cutout Bust (3D Particle Cloud <-> Crisp Photo) */}
+      {/* Layer 3 (z-20): Centered Cutout Portrait (Sobel 3D Particle Cloud <-> Soft-Focus Photo) */}
       <div
         ref={bustRef}
         className="hero-bust-mask pointer-events-none absolute bottom-0 left-1/2 z-20 -translate-x-1/2"
         style={{
-          height: "clamp(460px, 78svh, 840px)",
+          height: "clamp(480px, 80svh, 860px)",
           aspectRatio: `${cutout.width} / ${cutout.height}`,
         }}
       >
-        {/* Crisp transparent cutout PNG (exact pixel alignment with particle canvas) */}
+        {/* Atmospheric halation/bloom duplicate layer (visible only in REVEAL mode) */}
+        <Image
+          src={cutout}
+          alt=""
+          aria-hidden="true"
+          sizes="(min-width: 1024px) 540px, 85vw"
+          className={cn(
+            "hero-portrait-halation ease-pixel absolute inset-0 size-full scale-[1.015] object-contain object-bottom transition-opacity duration-600",
+            revealed || !canvasReady
+              ? "opacity-16 [html[data-theme=light]_&]:opacity-6"
+              : "opacity-0",
+          )}
+        />
+
+        {/* Editorial soft-focus transparent cutout PNG (--hero-portrait-blur: 1.35px) */}
         <Image
           src={cutout}
           alt="Portrait of Desi Armanda Sari"
           preload
           fetchPriority="high"
-          sizes="(min-width: 1024px) 520px, 85vw"
+          sizes="(min-width: 1024px) 540px, 85vw"
           className={cn(
-            "ease-pixel absolute inset-0 size-full object-contain object-bottom transition-opacity duration-600",
+            "hero-portrait-soft ease-pixel absolute inset-0 size-full object-contain object-bottom transition-opacity duration-600",
             revealed || !canvasReady ? "opacity-100" : "opacity-0",
           )}
         />
@@ -429,11 +476,16 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
         />
       </div>
 
-      {/* Layer 4 (z-30): Minimal Edge Framing Only (80%+ viewport stays open) */}
+      {/* Layer 4 (z-30): Minimal Edge Framing (strictly clear above bottom telemetry & dock) */}
       <div className="pointer-events-none absolute inset-0 z-30">
-        {/* Bottom-left subtle 2-line caption */}
-        <p className="text-muted absolute bottom-20 left-5 hidden max-w-[260px] text-xs leading-relaxed sm:block md:bottom-24 md:left-10 md:text-sm">
-          System Analyst — Industrial Engineering &times; Verified Systems.
+        {/* Bottom-left crisp CLI caption with blinking block cursor */}
+        <p className="text-muted absolute bottom-20 left-6 hidden max-w-[280px] font-mono text-[11px] leading-relaxed sm:block md:bottom-24">
+          <span className="text-green-dim">{"// "}</span>
+          turning operational bottlenecks into verified systems
+          <span
+            aria-hidden="true"
+            className="animate-blink bg-green ml-0.5 inline-block h-[11px] w-[6px] translate-y-[1px]"
+          />
         </p>
 
         {/* Bottom-center frosted-glass REVEAL / BACK TO DOTS pill */}
@@ -457,15 +509,15 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
         </div>
 
         {/* Bottom-right minimal Download CV + Scroll indicator */}
-        <div className="pointer-events-auto absolute right-5 bottom-20 hidden items-center gap-5 sm:flex md:right-10 md:bottom-24">
+        <div className="pointer-events-auto absolute right-6 bottom-20 hidden items-center gap-5 sm:flex md:bottom-24">
           {cvPdf ? (
             <a
               href={cvPdf}
               download="desi-armanda-sari-cv.pdf"
               className="text-muted hover:text-white inline-flex min-h-10 items-center gap-1 font-mono text-[11px] tracking-wider uppercase transition-colors"
             >
-              Download CV
-              <ArrowUpRight aria-hidden="true" className="size-3.5 text-amber" />
+              [ Download CV
+              <ArrowUpRight aria-hidden="true" className="size-3.5 text-amber" /> ]
             </a>
           ) : null}
           <a
