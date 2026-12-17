@@ -1,17 +1,15 @@
 "use client";
 
 import { ArrowUpRight } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useState, type PointerEvent } from "react";
 
-import { StageBlueprintModal } from "@/components/projects/stage-blueprint-modal";
 import { cn } from "@/lib/utils";
 
-export type StageBlueprintStep = {
-  id: string;
-  label: string;
-  value?: string;
-  detail: string;
-};
+const LazyStageBlueprintModal = dynamic(
+  () => import("./stage-blueprint-modal").then((m) => m.StageBlueprintModal),
+  { ssr: false },
+);
 
 export type MonolithNode = {
   id: string;
@@ -19,13 +17,6 @@ export type MonolithNode = {
   label: string;
   sub: string;
   artifact: string;
-  visual?: "discovery" | "schema" | "build" | "qa" | "deploy";
-  summary?: string;
-  highlights?: readonly string[];
-  deliverables?: readonly string[];
-  evidence?: string;
-  blueprint?: readonly StageBlueprintStep[];
-  bars?: readonly { label: string; value: string; pct: number; accent?: boolean }[];
 };
 
 type MonolithStageProps = {
@@ -274,18 +265,20 @@ function MonolithStage({ nodes, projectTitle, caseStudyHref }: MonolithStageProp
         </button>
       </div>
 
-      <StageBlueprintModal
-        open={modalOpen}
-        onOpenChange={setModalOpen}
-        nodes={nodes}
-        activeIndex={activeIndex}
-        onSelectIndex={(idx) => {
-          const next = nodes[idx];
-          if (next) setSelectedId(next.id);
-        }}
-        projectTitle={projectTitle}
-        caseStudyHref={caseStudyHref}
-      />
+      {modalOpen ? (
+        <LazyStageBlueprintModal
+          open={modalOpen}
+          onOpenChange={setModalOpen}
+          nodes={nodes}
+          activeIndex={activeIndex}
+          onSelectIndex={(idx) => {
+            const next = nodes[idx];
+            if (next) setSelectedId(next.id);
+          }}
+          projectTitle={projectTitle}
+          caseStudyHref={caseStudyHref}
+        />
+      ) : null}
     </div>
   );
 }

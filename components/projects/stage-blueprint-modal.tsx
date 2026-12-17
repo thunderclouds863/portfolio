@@ -14,6 +14,10 @@ import { Dialog as DialogPrimitive } from "radix-ui";
 import { useState } from "react";
 
 import type { MonolithNode } from "@/components/projects/monolith-stage";
+import {
+  STAGE_BLUEPRINT_DETAILS,
+  type StageBlueprintDetail,
+} from "@/components/projects/stage-blueprint-data";
 import { cn } from "@/lib/utils";
 
 type StageBlueprintModalProps = {
@@ -26,11 +30,11 @@ type StageBlueprintModalProps = {
   caseStudyHref?: string;
 };
 
-function InteractiveBlueprint({ node }: { node: MonolithNode }) {
-  const steps = node.blueprint ?? [];
+function InteractiveBlueprint({ detail }: { detail: StageBlueprintDetail | undefined }) {
+  const steps = detail?.blueprint ?? [];
   const [focusedStepId, setFocusedStepId] = useState<string>(steps[0]?.id ?? "");
   const focused = steps.find((s) => s.id === focusedStepId) ?? steps[0];
-  const visual = node.visual ?? "schema";
+  const visual = detail?.visual ?? "schema";
 
   return (
     <div className="border-border bg-bg/90 flex flex-col gap-5 rounded-xl border p-4 sm:p-5">
@@ -43,9 +47,9 @@ function InteractiveBlueprint({ node }: { node: MonolithNode }) {
       </div>
 
       {/* Animated metric/comparison bars for discovery or qa */}
-      {node.bars && node.bars.length > 0 ? (
+      {detail?.bars && detail.bars.length > 0 ? (
         <div className="flex flex-col gap-3">
-          {node.bars.map((bar, i) => (
+          {detail.bars.map((bar, i) => (
             <div key={bar.label} className="flex flex-col gap-1">
               <div className="flex items-baseline justify-between gap-2 font-mono text-xs">
                 <span className={bar.accent ? "font-medium text-white" : "text-muted"}>
@@ -220,6 +224,7 @@ function StageBlueprintModal({
   const node = nodes[activeIndex] ?? nodes[0];
   if (!node) return null;
 
+  const detail = STAGE_BLUEPRINT_DETAILS[node.id];
   const total = nodes.length;
   const goPrev = () => onSelectIndex((activeIndex - 1 + total) % total);
   const goNext = () => onSelectIndex((activeIndex + 1) % total);
@@ -257,20 +262,20 @@ function StageBlueprintModal({
 
             {/* Scrollable body */}
             <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">
-              <InteractiveBlueprint key={node.id} node={node} />
+              <InteractiveBlueprint key={node.id} detail={detail} />
 
-              {node.summary ? (
-                <p className="text-muted max-w-[64ch] text-sm leading-relaxed">{node.summary}</p>
+              {detail?.summary ? (
+                <p className="text-muted max-w-[64ch] text-sm leading-relaxed">{detail.summary}</p>
               ) : null}
 
-              {(node.highlights && node.highlights.length > 0) ||
-              (node.deliverables && node.deliverables.length > 0) ? (
+              {(detail?.highlights && detail.highlights.length > 0) ||
+              (detail?.deliverables && detail.deliverables.length > 0) ? (
                 <div className="border-border grid gap-6 border-t pt-5 sm:grid-cols-12">
-                  {node.highlights && node.highlights.length > 0 ? (
+                  {detail.highlights && detail.highlights.length > 0 ? (
                     <div className="flex flex-col gap-2.5 sm:col-span-7">
                       <h3 className="text-label text-green text-[11px]">What was done</h3>
                       <ul className="flex flex-col gap-2 text-xs leading-relaxed text-white/95 sm:text-sm">
-                        {node.highlights.map((item) => (
+                        {detail.highlights.map((item) => (
                           <li key={item} className="flex items-start gap-2">
                             <span aria-hidden="true" className="text-amber mt-0.5 shrink-0">
                               ▸
@@ -281,11 +286,11 @@ function StageBlueprintModal({
                       </ul>
                     </div>
                   ) : null}
-                  {node.deliverables && node.deliverables.length > 0 ? (
+                  {detail.deliverables && detail.deliverables.length > 0 ? (
                     <div className="flex flex-col gap-2.5 sm:col-span-5">
                       <h3 className="text-label text-green text-[11px]">Deliverables</h3>
                       <ul className="flex flex-wrap gap-1.5">
-                        {node.deliverables.map((d) => (
+                        {detail.deliverables.map((d) => (
                           <li
                             key={d}
                             className="border-border-strong bg-bg text-muted rounded-md border px-2 py-1 font-mono text-[11px]"
@@ -294,9 +299,9 @@ function StageBlueprintModal({
                           </li>
                         ))}
                       </ul>
-                      {node.evidence ? (
+                      {detail.evidence ? (
                         <p className="text-muted mt-1 font-mono text-[11px] leading-relaxed">
-                          Evidence: {node.evidence}
+                          Evidence: {detail.evidence}
                         </p>
                       ) : null}
                     </div>

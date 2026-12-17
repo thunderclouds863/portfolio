@@ -7,6 +7,7 @@ test.describe("Phase 3 UX refinement (desktop 1280px)", () => {
     await page.goto("/");
     const cord = page.locator("[data-theme-cord]");
     await expect(cord).toBeVisible();
+    await expect(cord).toHaveAttribute("data-hydrated", "true");
     await expect(async () => {
       const isLight = (await page.locator("html").getAttribute("data-theme")) === "light";
       const checked = (await cord.getAttribute("aria-checked")) === "true";
@@ -24,6 +25,7 @@ test.describe("Phase 3 UX refinement (desktop 1280px)", () => {
     }
 
     await page.reload();
+    await expect(cord).toHaveAttribute("data-hydrated", "true");
     await expect(cord).toHaveAttribute("aria-checked", toggled);
 
     await cord.focus();

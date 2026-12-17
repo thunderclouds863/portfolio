@@ -9,7 +9,6 @@ import { DEFAULT_AVAILABILITY_SUMMARY } from "@/lib/schema";
 import type { ExperienceView, ProfileView, SettingsView } from "@/lib/views";
 
 import { ContactActions } from "./contact-actions";
-import { ContactForm } from "./contact-form";
 import { CvBook3D } from "./cv-book-3d";
 
 type ContactProps = {
@@ -124,10 +123,7 @@ function Contact({ profile, settings, experience = [], number = "07" }: ContactP
               <Missing what="email, LinkedIn, GitHub links (IN-10)" />
             )}
 
-            <ContactActions
-              email={rawEmail}
-              formSlot={<ContactForm fallbackEmail={emailLink?.url ?? null} />}
-            />
+            <ContactActions email={rawEmail} fallbackEmail={emailLink?.url ?? null} />
           </div>
 
           {/* Right: True 3D Page-Flipping Hardcover CV Book */}

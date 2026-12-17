@@ -52,21 +52,27 @@ function ApproachStory({ stages }: ApproachStoryProps) {
     // Match Reveal's progressive pattern: content is SSR-visible; prime animation
     // only when the section is still below the viewport, then reveal once on entry.
     let first = true;
+    let enterRaf = 0;
+    const handleInitialPosition = (isIntersecting: boolean, top: number) => {
+      if (!first) return;
+      first = false;
+      if (!isIntersecting && top >= 0) {
+        setRevealState("pending");
+        return;
+      }
+      // Already in view (e.g. direct /#approach load): play entrance once.
+      setRevealState("pending");
+      enterRaf = requestAnimationFrame(() => {
+        enterRaf = requestAnimationFrame(() => setRevealState("revealed"));
+      });
+      observer.disconnect();
+    };
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry) return;
         if (first) {
-          first = false;
-          if (!entry.isIntersecting && entry.boundingClientRect.top >= 0) {
-            setRevealState("pending");
-            return;
-          }
-          // Already in view (e.g. direct /#approach load): play entrance once.
-          setRevealState("pending");
-          requestAnimationFrame(() => {
-            requestAnimationFrame(() => setRevealState("revealed"));
-          });
-          observer.disconnect();
+          handleInitialPosition(entry.isIntersecting, entry.boundingClientRect.top);
           return;
         }
         if (entry.isIntersecting || entry.boundingClientRect.top < 0) {
@@ -78,7 +84,18 @@ function ApproachStory({ stages }: ApproachStoryProps) {
     );
 
     observer.observe(el);
-    return () => observer.disconnect();
+    // Fallback for WebKit when initial off-screen IO callback is deferred across paint ticks.
+    const primeRaf = requestAnimationFrame(() => {
+      if (!first) return;
+      const rect = el.getBoundingClientRect();
+      const inView = rect.top < window.innerHeight && rect.bottom > 0;
+      handleInitialPosition(inView, rect.top);
+    });
+    return () => {
+      cancelAnimationFrame(primeRaf);
+      cancelAnimationFrame(enterRaf);
+      observer.disconnect();
+    };
   }, []);
 
   const active = stages[activeIndex] ?? stages[0];

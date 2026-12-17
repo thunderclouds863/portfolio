@@ -1,19 +1,25 @@
 "use client";
 
-import { Check, Copy, Mail, Send, XIcon } from "lucide-react";
-import { Dialog as DialogPrimitive } from "radix-ui";
-import { useState, type ReactNode } from "react";
+import { Check, Copy, Mail, Send } from "lucide-react";
+import dynamic from "next/dynamic";
+import { useState } from "react";
+
+const LazyContactMessageDialog = dynamic(
+  () => import("./contact-message-dialog").then((m) => m.ContactMessageDialog),
+  { ssr: false },
+);
 
 type ContactActionsProps = {
   email: string | null;
-  formSlot: ReactNode;
+  fallbackEmail: string | null;
 };
 
 /**
  * Interactive 1-click email copy + clean borderless "Send a message" dialog
  * preserving the real Cloudflare Turnstile + Resend ContactForm without heavy chrome.
  */
-function ContactActions({ email, formSlot }: ContactActionsProps) {
+function ContactActions({ email, fallbackEmail }: ContactActionsProps) {
+  const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
   async function copyEmail() {
@@ -30,46 +36,30 @@ function ContactActions({ email, formSlot }: ContactActionsProps) {
 
   return (
     <div className="flex flex-wrap items-center gap-3 pt-2">
-      <DialogPrimitive.Root>
-        <DialogPrimitive.Trigger asChild>
-          <button
-            type="button"
-            data-contact-form-trigger=""
-            className="bg-amber text-bg shadow-pixel-amber ease-pixel inline-flex min-h-11 items-center gap-2 rounded-full px-6 py-3 font-mono text-xs font-medium tracking-wider uppercase transition-all duration-300 hover:brightness-105"
-          >
-            <Send aria-hidden="true" className="size-3.5" />
-            Send a message
-          </button>
-        </DialogPrimitive.Trigger>
-        <DialogPrimitive.Portal>
-          <DialogPrimitive.Overlay className="bg-bg/80 data-[state=open]:animate-fade-in fixed inset-0 z-300 backdrop-blur-md" />
-          <DialogPrimitive.Content className="border-border-strong bg-panel shadow-dock data-[state=open]:animate-rise-in fixed top-1/2 left-1/2 z-300 max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl border p-6 md:p-8">
-            <div className="mb-6 flex items-start justify-between gap-4">
-              <div>
-                <DialogPrimitive.Title className="font-display text-2xl font-semibold text-white">
-                  Send a message
-                </DialogPrimitive.Title>
-                <DialogPrimitive.Description className="text-muted mt-1 text-sm">
-                  Typically replies within 1–2 business days.
-                </DialogPrimitive.Description>
-              </div>
-              <DialogPrimitive.Close
-                aria-label="Close message form"
-                className="border-border-strong text-muted hover:border-amber inline-flex size-10 items-center justify-center rounded-full border transition-colors hover:text-white"
-              >
-                <XIcon aria-hidden="true" className="size-4" />
-              </DialogPrimitive.Close>
-            </div>
-            {formSlot}
-          </DialogPrimitive.Content>
-        </DialogPrimitive.Portal>
-      </DialogPrimitive.Root>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        data-contact-form-trigger=""
+        aria-expanded={open}
+        className="bg-amber text-bg shadow-pixel-amber ease-pixel inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-6 py-3 font-mono text-xs font-medium tracking-wider uppercase transition-all duration-300 hover:brightness-105"
+      >
+        <Send aria-hidden="true" className="size-3.5" />
+        Send a message
+      </button>
+
+      {open ? (
+        <LazyContactMessageDialog
+          open={open}
+          onOpenChange={setOpen}
+          fallbackEmail={fallbackEmail}
+        />
+      ) : null}
 
       {email ? (
         <button
           type="button"
           onClick={copyEmail}
-          className="border-border-strong bg-panel hover:border-amber hover:bg-elevated ease-pixel inline-flex min-h-11 items-center gap-2 rounded-full border px-5 py-3 font-mono text-xs text-white transition-colors duration-300"
+          className="border-border-strong bg-panel hover:border-amber hover:bg-elevated ease-pixel inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-5 py-3 font-mono text-xs text-white transition-colors duration-300"
         >
           {copied ? (
             <>
