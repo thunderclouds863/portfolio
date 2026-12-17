@@ -3,7 +3,7 @@
 import { ArrowRight, ChevronLeft, ChevronRight, Download, XIcon } from "lucide-react";
 import Link from "next/link";
 import { Dialog as DialogPrimitive } from "radix-ui";
-import { useState } from "react";
+import { useRef, useState, type PointerEvent } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -19,7 +19,9 @@ type CvBookSpreadDialogProps = {
 const TOTAL_SPREADS = 3;
 
 /**
- * Lazy-loaded interactive two-page cream paper CV spread dialog (3 flippable spreads).
+ * Lazy-loaded interactive 3D page-flipping CV spread dialog.
+ * Works across both desktop (two-page open spread + center gutter + 3D leaf turn)
+ * and mobile (bound left spine + full-leaf 3D turn + swipe & corner curls).
  */
 function CvBookSpreadDialog({
   open,
@@ -31,16 +33,40 @@ function CvBookSpreadDialog({
 }: CvBookSpreadDialogProps) {
   const [spread, setSpread] = useState(0);
   const [flipping, setFlipping] = useState<"next" | "prev" | null>(null);
+  const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
 
   function goSpread(dir: "next" | "prev") {
     if (flipping) return;
     const next = dir === "next" ? Math.min(TOTAL_SPREADS - 1, spread + 1) : Math.max(0, spread - 1);
     if (next === spread) return;
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      setSpread(next);
+      return;
+    }
+
     setFlipping(dir);
     window.setTimeout(() => {
       setSpread(next);
       setFlipping(null);
-    }, 260);
+    }, 320);
+  }
+
+  function onBookPointerDown(e: PointerEvent<HTMLDivElement>) {
+    swipeStartRef.current = { x: e.clientX, y: e.clientY };
+  }
+
+  function onBookPointerUp(e: PointerEvent<HTMLDivElement>) {
+    const start = swipeStartRef.current;
+    swipeStartRef.current = null;
+    if (!start) return;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      if (dx < 0) goSpread("next");
+      else goSpread("prev");
+    }
   }
 
   return (
@@ -48,17 +74,20 @@ function CvBookSpreadDialog({
       open={open}
       onOpenChange={(next) => {
         onOpenChange(next);
-        if (next) setSpread(0);
+        if (next) {
+          setSpread(0);
+          setFlipping(null);
+        }
       }}
     >
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="bg-bg/85 data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out fixed inset-0 z-300 backdrop-blur-md" />
         <DialogPrimitive.Content
           data-cv-book-spread=""
-          className="fixed inset-0 z-300 flex items-center justify-center p-4 md:p-8"
+          className="fixed inset-0 z-300 flex items-center justify-center p-3 sm:p-5 md:p-8"
         >
           <div
-            className="relative flex w-full max-w-4xl flex-col gap-4"
+            className="relative flex w-full max-w-4xl flex-col gap-3 sm:gap-4"
             style={{ perspective: "2200px" }}
           >
             {/* Top modal bar */}
@@ -68,7 +97,7 @@ function CvBookSpreadDialog({
                   Curriculum Vitae — Spread {spread + 1} / {TOTAL_SPREADS}
                 </DialogPrimitive.Title>
                 <DialogPrimitive.Description className="sr-only">
-                  Interactive two-page Curriculum Vitae spread for Desi Armanda Sari.
+                  Interactive 3D page-flipping Curriculum Vitae spread for Desi Armanda Sari.
                 </DialogPrimitive.Description>
               </div>
               <DialogPrimitive.Close
@@ -79,11 +108,23 @@ function CvBookSpreadDialog({
               </DialogPrimitive.Close>
             </div>
 
-            {/* Open Two-Page Hardcover Spread */}
+            {/* Open Book Spread (3D spine on left for mobile, center spine on md+) */}
             <div
-              className="book-open-anim relative grid max-h-[76dvh] grid-cols-1 overflow-y-auto rounded-2xl border-4 border-[#151e18] bg-[#faf9f6] text-[#141916] shadow-[0_32px_90px_-16px_rgba(0,0,0,0.85)] md:grid-cols-2 md:overflow-hidden"
+              onPointerDown={onBookPointerDown}
+              onPointerUp={onBookPointerUp}
+              className="book-open-anim relative grid max-h-[74dvh] grid-cols-1 overflow-x-hidden overflow-y-auto rounded-l-md rounded-r-2xl border-4 border-l-[8px] border-[#151e18] bg-[#faf9f6] text-[#141916] shadow-[0_32px_90px_-16px_rgba(0,0,0,0.85)] md:grid-cols-2 md:overflow-hidden md:rounded-2xl md:border-l-4"
               style={{ transformStyle: "preserve-3d" }}
             >
+              {/* Mobile left-spine inner shadow */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-0 z-10 w-6 md:hidden"
+                style={{
+                  background:
+                    "linear-gradient(to right, rgba(15,23,18,0.16) 0%, rgba(15,23,18,0.05) 45%, transparent 100%)",
+                }}
+              />
+
               {/* Realistic center binding gutter shadow (desktop) */}
               <div
                 aria-hidden="true"
@@ -94,41 +135,71 @@ function CvBookSpreadDialog({
                 }}
               />
 
-              {/* Flipping overlay leaf during transition */}
+              {/* Flipping 3D paper leaf overlay (visible on BOTH mobile and desktop!) */}
               {flipping ? (
                 <div
                   aria-hidden="true"
                   className={cn(
-                    "pointer-events-none absolute inset-y-0 z-20 hidden w-1/2 bg-[#f3f1ea] shadow-xl md:block",
+                    "pointer-events-none absolute inset-y-0 z-30 shadow-2xl",
+                    // Mobile: full-width leaf anchored to left spine; Desktop: half-width leaf anchored to center spine
                     flipping === "next"
-                      ? "book-leaf-next right-0 origin-left"
-                      : "book-leaf-prev left-0 origin-right",
+                      ? "book-leaf-next inset-0 origin-left md:right-0 md:left-auto md:w-1/2"
+                      : "book-leaf-prev inset-0 origin-left md:right-auto md:left-0 md:w-1/2 md:origin-right",
                   )}
-                />
+                  style={{
+                    background:
+                      "linear-gradient(105deg, #ebe7dc 0%, #faf9f6 42%, #f1eee5 76%, #ded8ca 100%)",
+                  }}
+                >
+                  <div className="flex h-full flex-col justify-between p-8 opacity-40">
+                    <span className="h-px w-24 bg-[#141916]/25" />
+                    <span className="self-end font-mono text-[10px] text-[#4a5a4f]">
+                      turning page...
+                    </span>
+                  </div>
+                </div>
               ) : null}
 
-              {/* Clickable page corners for tactile page turning */}
+              {/* Tactile clickable dog-ear corners on BOTH mobile and desktop */}
               {spread > 0 ? (
                 <button
                   type="button"
                   onClick={() => goSpread("prev")}
                   aria-label="Turn to previous spread"
-                  className="absolute bottom-0 left-0 z-20 hidden size-14 cursor-pointer rounded-tr-2xl bg-transparent transition-colors hover:bg-[#141916]/5 md:block"
-                />
+                  className="group/corner absolute bottom-0 left-0 z-20 size-12 cursor-pointer overflow-hidden rounded-tr-xl bg-transparent focus-visible:outline-none md:size-14"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="block size-full origin-bottom-left transition-transform duration-200 group-hover/corner:scale-110"
+                    style={{
+                      background:
+                        "linear-gradient(45deg, rgba(15,23,18,0.12) 0%, rgba(15,23,18,0.06) 46%, transparent 50%)",
+                    }}
+                  />
+                </button>
               ) : null}
               {spread < TOTAL_SPREADS - 1 ? (
                 <button
                   type="button"
                   onClick={() => goSpread("next")}
                   aria-label="Turn to next spread"
-                  className="absolute right-0 bottom-0 z-20 hidden size-14 cursor-pointer rounded-tl-2xl bg-transparent transition-colors hover:bg-[#141916]/5 md:block"
-                />
+                  className="group/corner absolute right-0 bottom-0 z-20 size-12 cursor-pointer overflow-hidden rounded-tl-xl bg-transparent focus-visible:outline-none md:size-14"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="block size-full origin-bottom-right transition-transform duration-200 group-hover/corner:scale-110"
+                    style={{
+                      background:
+                        "linear-gradient(-45deg, rgba(180,83,9,0.22) 0%, rgba(15,23,18,0.08) 46%, transparent 50%)",
+                    }}
+                  />
+                </button>
               ) : null}
 
               {/* Left & Right Page Content per spread */}
               {spread === 0 ? (
                 <>
-                  <div className="flex flex-col justify-between gap-6 border-b border-[#141916]/10 p-7 md:border-r md:border-b-0 md:p-10">
+                  <div className="flex flex-col justify-between gap-6 border-b border-[#141916]/10 p-6 pl-8 md:border-r md:border-b-0 md:p-10">
                     <div className="flex flex-col gap-4">
                       <p className="font-mono text-[10px] tracking-[0.22em] text-[#0f762e] uppercase">
                         01 · Executive Profile
@@ -152,7 +223,7 @@ function CvBookSpreadDialog({
                     </div>
                     <p className="font-mono text-[10px] text-[#4a5a4f]">Page 01</p>
                   </div>
-                  <div className="flex flex-col justify-between gap-6 p-7 md:p-10">
+                  <div className="flex flex-col justify-between gap-6 p-6 pl-8 md:p-10">
                     <div className="flex flex-col gap-5">
                       <p className="font-mono text-[10px] tracking-[0.22em] text-[#0f762e] uppercase">
                         Core Capabilities
@@ -192,7 +263,7 @@ function CvBookSpreadDialog({
                 </>
               ) : spread === 1 ? (
                 <>
-                  <div className="flex flex-col justify-between gap-6 border-b border-[#141916]/10 p-7 md:border-r md:border-b-0 md:p-10">
+                  <div className="flex flex-col justify-between gap-6 border-b border-[#141916]/10 p-6 pl-8 md:border-r md:border-b-0 md:p-10">
                     <div className="flex flex-col gap-4">
                       <p className="font-mono text-[10px] tracking-[0.22em] text-[#0f762e] uppercase">
                         02 · Key Experience
@@ -214,7 +285,7 @@ function CvBookSpreadDialog({
                     </div>
                     <p className="font-mono text-[10px] text-[#4a5a4f]">Page 03</p>
                   </div>
-                  <div className="flex flex-col justify-between gap-6 p-7 md:p-10">
+                  <div className="flex flex-col justify-between gap-6 p-6 pl-8 md:p-10">
                     <div className="flex flex-col gap-4">
                       <p className="font-mono text-[10px] tracking-[0.22em] text-[#0f762e] uppercase">
                         Featured Verified Systems
@@ -254,7 +325,7 @@ function CvBookSpreadDialog({
                 </>
               ) : (
                 <>
-                  <div className="flex flex-col justify-between gap-6 border-b border-[#141916]/10 p-7 md:border-r md:border-b-0 md:p-10">
+                  <div className="flex flex-col justify-between gap-6 border-b border-[#141916]/10 p-6 pl-8 md:border-r md:border-b-0 md:p-10">
                     <div className="flex flex-col gap-5">
                       <p className="font-mono text-[10px] tracking-[0.22em] text-[#0f762e] uppercase">
                         03 · Stack &amp; Credentials
@@ -302,7 +373,7 @@ function CvBookSpreadDialog({
                     </div>
                     <p className="font-mono text-[10px] text-[#4a5a4f]">Page 05</p>
                   </div>
-                  <div className="flex flex-col items-start justify-between gap-6 bg-[#f3f1ea]/70 p-7 md:p-10">
+                  <div className="flex flex-col items-start justify-between gap-6 bg-[#f3f1ea]/70 p-6 pl-8 md:p-10">
                     <div className="flex flex-col gap-4">
                       <p className="font-mono text-[10px] tracking-[0.22em] text-[#0f762e] uppercase">
                         Full Document
@@ -342,37 +413,42 @@ function CvBookSpreadDialog({
               )}
             </div>
 
-            {/* Spread pagination */}
-            <div className="flex items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={() => goSpread("prev")}
-                disabled={spread === 0 || !!flipping}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/15 bg-black/50 px-4 py-2 font-mono text-xs text-white transition-colors hover:border-[#ffb200] disabled:opacity-35"
-              >
-                <ChevronLeft aria-hidden="true" className="size-4" />
-                Prev
-              </button>
-              <div className="flex items-center gap-1.5">
-                {Array.from({ length: TOTAL_SPREADS }).map((_, i) => (
-                  <span
-                    key={i}
-                    className={cn(
-                      "h-1.5 rounded-full transition-all duration-300",
-                      i === spread ? "w-6 bg-[#ffb200]" : "w-1.5 bg-white/30",
-                    )}
-                  />
-                ))}
+            {/* Spread pagination + swipe hint on mobile */}
+            <div className="flex flex-col items-center gap-2">
+              <div className="flex items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => goSpread("prev")}
+                  disabled={spread === 0 || !!flipping}
+                  className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-black/50 px-4 py-2 font-mono text-xs text-white transition-colors hover:border-[#ffb200] disabled:opacity-35"
+                >
+                  <ChevronLeft aria-hidden="true" className="size-4" />
+                  Prev
+                </button>
+                <div className="flex items-center gap-1.5">
+                  {Array.from({ length: TOTAL_SPREADS }).map((_, i) => (
+                    <span
+                      key={i}
+                      className={cn(
+                        "h-1.5 rounded-full transition-all duration-300",
+                        i === spread ? "w-6 bg-[#ffb200]" : "w-1.5 bg-white/30",
+                      )}
+                    />
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => goSpread("next")}
+                  disabled={spread === TOTAL_SPREADS - 1 || !!flipping}
+                  className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-black/50 px-4 py-2 font-mono text-xs text-white transition-colors hover:border-[#ffb200] disabled:opacity-35"
+                >
+                  Next
+                  <ChevronRight aria-hidden="true" className="size-4" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => goSpread("next")}
-                disabled={spread === TOTAL_SPREADS - 1 || !!flipping}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/15 bg-black/50 px-4 py-2 font-mono text-xs text-white transition-colors hover:border-[#ffb200] disabled:opacity-35"
-              >
-                Next
-                <ChevronRight aria-hidden="true" className="size-4" />
-              </button>
+              <p className="font-mono text-[10px] text-white/60 md:hidden">
+                Swipe or tap corner curl to flip page
+              </p>
             </div>
           </div>
         </DialogPrimitive.Content>

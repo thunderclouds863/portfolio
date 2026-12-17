@@ -72,7 +72,7 @@ function StackExplorer({ categories, projectTitles }: StackExplorerProps) {
   }
 
   function onStagePointerMove(e: PointerEvent<HTMLDivElement>) {
-    if (!stageRef.current) return;
+    if (!stageRef.current || e.pointerType === "touch") return;
     const sr = stageRef.current.getBoundingClientRect();
     const x = e.clientX - sr.left;
     const y = e.clientY - sr.top;
@@ -82,6 +82,18 @@ function StackExplorer({ categories, projectTitles }: StackExplorerProps) {
       y: (y / Math.max(1, sr.height)) * 2 - 1,
     });
     syncOrbCenter();
+  }
+
+  function handleSelect(skill: SkillItem, el: HTMLElement | null) {
+    handleHover(skill, el);
+    if (el && stageRef.current) {
+      const sr = stageRef.current.getBoundingClientRect();
+      const ir = el.getBoundingClientRect();
+      setNormPtr({
+        x: ((ir.left + ir.width * 0.5 - sr.left) / Math.max(1, sr.width)) * 2 - 1,
+        y: ((ir.top + ir.height * 0.5 - sr.top) / Math.max(1, sr.height)) * 2 - 1,
+      });
+    }
   }
 
   function onStagePointerLeave() {
@@ -149,6 +161,96 @@ function StackExplorer({ categories, projectTitles }: StackExplorerProps) {
           </button>
         </div>
       </div>
+
+      {/* Mobile/Tablet compact 3D Wireframe Orb + Oscilloscope telemetry stage (< lg) */}
+      {activeKey !== "all" ? (
+        <div
+          data-stack-mobile-telemetry=""
+          className="border-border grid grid-cols-[96px_1fr] items-center gap-4 border-t pt-6 sm:grid-cols-[120px_1fr] sm:gap-6 lg:hidden"
+        >
+          <div className="relative flex items-center justify-center">
+            <WireframeOrb
+              highlighted={!!hoveredSkill}
+              className="h-[96px] w-[96px] sm:h-[120px] sm:w-[120px]"
+            />
+          </div>
+          <div className="flex min-w-0 flex-col gap-2.5">
+            {/* Animated dashed horizontal tether line connecting Orb -> Active skill readout */}
+            <div className="flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "size-2 shrink-0 rounded-full border",
+                  hoveredSkill ? "border-amber bg-green" : "border-green-dim bg-bg",
+                )}
+              />
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 120 8"
+                preserveAspectRatio="none"
+                className="h-2 flex-1"
+              >
+                <line
+                  x1="0"
+                  y1="4"
+                  x2="120"
+                  y2="4"
+                  stroke="currentColor"
+                  strokeWidth="1"
+                  strokeDasharray="4 4"
+                  className={cn(
+                    "pipeline-pulse-line",
+                    hoveredSkill ? "text-amber" : "text-green-dim/70",
+                  )}
+                />
+              </svg>
+              <span className="text-amber shrink-0 font-mono text-[9px] tracking-widest uppercase">
+                {hoveredSkill ? "LOCKED" : "READY"}
+              </span>
+            </div>
+
+            {hoveredSkill ? (
+              <div className="animate-fade-in flex flex-col gap-0.5">
+                <p className="text-amber truncate font-mono text-[10px] tracking-wider uppercase">
+                  &gt; inspect {hoveredSkill.name}
+                </p>
+                {hoveredSkill.evidenceSlugs.length > 0 ? (
+                  <p className="text-meta text-muted text-[11px] leading-snug">
+                    Used in:{" "}
+                    {hoveredSkill.evidenceSlugs.map((slug, i) => (
+                      <span key={slug}>
+                        {i > 0 ? ", " : null}
+                        <Link
+                          href={`/projects/${slug}`}
+                          className="text-green hover:text-amber underline underline-offset-4"
+                        >
+                          {projectTitles[slug] ?? slug}
+                        </Link>
+                      </span>
+                    ))}
+                  </p>
+                ) : (
+                  <p className="text-meta text-muted text-[11px]">
+                    Level:{" "}
+                    {hoveredSkill.level === "unset" ? "Verified" : levelLabel[hoveredSkill.level]}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <p className="text-muted font-mono text-[11px] leading-snug">
+                &gt; tap a skill below to tether evidence_
+              </p>
+            )}
+
+            <TwinOscilloscope
+              ptrX={normPtr.x}
+              ptrY={normPtr.y}
+              active={cursorPt.active || !!hoveredSkill}
+              className="w-full"
+            />
+          </div>
+        </div>
+      ) : null}
 
       {/* Borderless 2-column engineering workspace: skills left, rotating 3D orb + dual tethers right */}
       <div
@@ -251,8 +353,9 @@ function StackExplorer({ categories, projectTitles }: StackExplorerProps) {
                       key={skill.id}
                       onMouseEnter={(e) => handleHover(skill, e.currentTarget)}
                       onFocus={(e) => handleHover(skill, e.currentTarget)}
+                      onClick={(e) => handleSelect(skill, e.currentTarget)}
                       className={cn(
-                        "ease-pixel group flex flex-col gap-1.5 px-2 py-3 transition-colors duration-200",
+                        "ease-pixel group flex cursor-pointer flex-col gap-1.5 px-2 py-3 transition-colors duration-200",
                         isHovered ? "bg-elevated/45" : "hover:bg-elevated/25",
                       )}
                     >
@@ -269,11 +372,11 @@ function StackExplorer({ categories, projectTitles }: StackExplorerProps) {
                             </span>
                           ) : null}
                         </span>
-                        <span className="text-meta flex shrink-0 items-center gap-2.5 text-[11px]">
+                        <span className="text-meta flex shrink-0 items-center gap-2 text-[11px]">
                           <span
                             aria-hidden="true"
                             className={cn(
-                              "hidden tracking-tighter sm:inline",
+                              "text-[9px] tracking-tighter sm:text-[11px]",
                               isHovered ? "text-amber" : "text-green-dim",
                             )}
                           >

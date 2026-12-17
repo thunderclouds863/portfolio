@@ -41,9 +41,15 @@ test.describe("home sections (1280px)", () => {
     const dock = page.getByRole("navigation", { name: "Main" });
     await expect(dock).toBeVisible();
 
-    await dock.getByRole("link", { name: "Work" }).click();
+    await dock.getByRole("link", { name: "Projects" }).click();
     await expect(page).toHaveURL(/#projects$/);
-    await expect(dock.getByRole("link", { name: "Work" })).toHaveAttribute("aria-current", "true");
+    await expect(dock.getByRole("link", { name: "Projects" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+
+    await dock.getByRole("link", { name: "About" }).click();
+    await expect(page).toHaveURL(/#about$/);
 
     await dock.getByRole("link", { name: "Journey" }).click();
     await expect(page).toHaveURL(/#journey$/);

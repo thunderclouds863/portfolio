@@ -132,6 +132,15 @@ function CvBook3D({ cvPdf, languages, certifications, experience }: CvBookProps)
               <span>S.T. · UNDIP</span>
               <span className="text-[#ffb200]/75">Jakarta, ID</span>
             </div>
+            {/* Subtle bottom-right interactive page-corner cue */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute right-0 bottom-0 size-7 opacity-65 transition-transform duration-300 group-hover:scale-125"
+              style={{
+                background:
+                  "linear-gradient(-45deg, rgba(250,249,246,0.22) 0%, rgba(255,178,0,0.24) 48%, transparent 52%)",
+              }}
+            />
           </div>
         </div>
       </button>

@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { formatYearMonth, isYearMonth, scopeShortLabel } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -45,8 +45,33 @@ function JourneyWave({ items, allowShowAll = false }: JourneyWaveProps) {
   const [activeIdx, setActiveIdx] = useState(Math.max(0, ordered.length - 1));
   const [expanded, setExpanded] = useState(false);
   const [showAll, setShowAll] = useState(false);
+  const waveScrollRef = useRef<HTMLDivElement>(null);
+  const hasInteractedRef = useRef(false);
 
   const active = ordered[activeIdx] ?? ordered[0];
+
+  // Center the active sine-wave milestone inside the horizontal scroll stage on narrow phones.
+  useEffect(() => {
+    const el = waveScrollRef.current;
+    if (!el || ordered.length <= 1) return;
+    const ratio = activeIdx / (ordered.length - 1);
+    const syncScroll = (smooth: boolean) => {
+      const targetLeft = Math.max(0, ratio * (el.scrollWidth - el.clientWidth));
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!smooth || reduced) {
+        el.scrollLeft = targetLeft;
+      } else {
+        el.scrollTo({ left: targetLeft, behavior: "smooth" });
+      }
+    };
+    syncScroll(hasInteractedRef.current);
+    hasInteractedRef.current = true;
+
+    const ro = new ResizeObserver(() => syncScroll(false));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [activeIdx, ordered.length]);
+
   if (!active) return null;
 
   if (showAll && allowShowAll) {
@@ -219,148 +244,156 @@ function JourneyWave({ items, allowShowAll = false }: JourneyWaveProps) {
       </div>
 
       {/* Right ~62%: Continuous Organic SVG Sine-Wave Curve */}
-      <div className="relative min-w-0 [scrollbar-width:none] overflow-x-auto lg:col-span-7 [&::-webkit-scrollbar]:hidden">
-        <div className="relative min-w-[540px] py-2">
-          <svg
-            viewBox={`0 0 ${width} 260`}
-            className="h-auto w-full overflow-visible"
-            role="group"
-            aria-label="Career journey sine wave timeline"
-          >
-            {/* Base wave */}
-            <path
-              d={wavePath}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              className="text-border-strong"
-            />
-            {/* Illuminated active segment */}
-            <path
-              d={wavePath}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              pathLength={100}
-              strokeDasharray="100"
-              strokeDashoffset={100 - progress * 100}
-              strokeLinecap="round"
-              className="text-green ease-pixel transition-[stroke-dashoffset] duration-700"
-            />
+      <div className="min-w-0 lg:col-span-7">
+        <p className="text-muted mb-1 flex items-center justify-end font-mono text-[10px] tracking-wider md:hidden">
+          Swipe curve to explore &rarr;
+        </p>
+        <div
+          ref={waveScrollRef}
+          className="relative min-w-0 [scrollbar-width:none] overflow-x-auto [&::-webkit-scrollbar]:hidden"
+        >
+          <div className="relative min-w-[540px] py-2">
+            <svg
+              viewBox={`0 0 ${width} 260`}
+              className="h-auto w-full overflow-visible"
+              role="group"
+              aria-label="Career journey sine wave timeline"
+            >
+              {/* Base wave */}
+              <path
+                d={wavePath}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                className="text-border-strong"
+              />
+              {/* Illuminated active segment */}
+              <path
+                d={wavePath}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                pathLength={100}
+                strokeDasharray="100"
+                strokeDashoffset={100 - progress * 100}
+                strokeLinecap="round"
+                className="text-green ease-pixel transition-[stroke-dashoffset] duration-700"
+              />
 
-            {/* Milestone nodes */}
-            {nodes.map(({ item, x, y, isPeak }, idx) => {
-              const isSelected = idx === activeIdx;
-              const stemEndY = isPeak ? y - 28 : y + 28;
-              const labelY = isPeak ? y - 40 : y + 48;
-              const yearY = isPeak ? y - 54 : y + 63;
-              const short = SHORT_LABELS[item.slug] ?? item.organization.slice(0, 12);
+              {/* Milestone nodes */}
+              {nodes.map(({ item, x, y, isPeak }, idx) => {
+                const isSelected = idx === activeIdx;
+                const stemEndY = isPeak ? y - 28 : y + 28;
+                const labelY = isPeak ? y - 40 : y + 48;
+                const yearY = isPeak ? y - 54 : y + 63;
+                const short = SHORT_LABELS[item.slug] ?? item.organization.slice(0, 12);
 
-              const hitTop = Math.min(y - 28, yearY - 14);
-              const hitBottom = Math.max(y + 28, yearY + 10);
+                const hitTop = Math.min(y - 28, yearY - 14);
+                const hitBottom = Math.max(y + 28, yearY + 10);
 
-              return (
-                <g key={item.slug}>
-                  <g
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`${shortYear(item.start)} ${short} — ${item.role} at ${item.organization}`}
-                    aria-pressed={isSelected}
-                    onClick={() => {
-                      setActiveIdx(idx);
-                      setExpanded(false);
-                    }}
-                    onMouseEnter={() => {
-                      setActiveIdx(idx);
-                      setExpanded(false);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
+                return (
+                  <g key={item.slug}>
+                    <g
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`${shortYear(item.start)} ${short} — ${item.role} at ${item.organization}`}
+                      aria-pressed={isSelected}
+                      onClick={() => {
                         setActiveIdx(idx);
                         setExpanded(false);
-                      }
-                    }}
-                    className="cursor-pointer focus:outline-none"
-                  >
-                    {/* Invisible hit area covering node, stem, and label */}
-                    <rect
-                      x={x - 42}
-                      y={hitTop}
-                      width="84"
-                      height={hitBottom - hitTop}
-                      fill="transparent"
-                    />
-                    {/* Soft halo ring for active dot */}
-                    {isSelected ? (
+                      }}
+                      onMouseEnter={() => {
+                        setActiveIdx(idx);
+                        setExpanded(false);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setActiveIdx(idx);
+                          setExpanded(false);
+                        }
+                      }}
+                      className="cursor-pointer focus:outline-none"
+                    >
+                      {/* Invisible hit area covering node, stem, and label */}
+                      <rect
+                        x={x - 42}
+                        y={hitTop}
+                        width="84"
+                        height={hitBottom - hitTop}
+                        fill="transparent"
+                      />
+                      {/* Soft halo ring for active dot */}
+                      {isSelected ? (
+                        <circle
+                          cx={x}
+                          cy={y}
+                          r="14"
+                          fill="rgb(44 255 86 / 0.16)"
+                          stroke="currentColor"
+                          strokeWidth="1"
+                          className="text-green/50"
+                        />
+                      ) : null}
+                      {/* Node dot */}
                       <circle
                         cx={x}
                         cy={y}
-                        r="14"
-                        fill="rgb(44 255 86 / 0.16)"
-                        stroke="currentColor"
-                        strokeWidth="1"
-                        className="text-green/50"
+                        r={isSelected ? 6.5 : 4.5}
+                        className={cn(
+                          "ease-pixel transition-all duration-300",
+                          isSelected
+                            ? "fill-amber stroke-bg stroke-2"
+                            : idx <= activeIdx
+                              ? "fill-green stroke-bg stroke-[1.5]"
+                              : "fill-panel stroke-border-strong stroke-2",
+                        )}
                       />
-                    ) : null}
-                    {/* Node dot */}
-                    <circle
-                      cx={x}
-                      cy={y}
-                      r={isSelected ? 6.5 : 4.5}
+                    </g>
+                    {/* Vertical stem & compact label (siblings so SVG text stays outside role="button" aria-label check) */}
+                    <line
+                      x1={x}
+                      y1={y}
+                      x2={x}
+                      y2={stemEndY}
+                      stroke="currentColor"
+                      strokeWidth="1"
+                      strokeDasharray="2 3"
+                      aria-hidden="true"
                       className={cn(
-                        "ease-pixel transition-all duration-300",
-                        isSelected
-                          ? "fill-amber stroke-bg stroke-2"
-                          : idx <= activeIdx
-                            ? "fill-green stroke-bg stroke-[1.5]"
-                            : "fill-panel stroke-border-strong stroke-2",
+                        "pointer-events-none",
+                        isSelected ? "text-amber" : "text-border-strong",
                       )}
                     />
+                    <text
+                      x={x}
+                      y={yearY}
+                      textAnchor="middle"
+                      aria-hidden="true"
+                      className={cn(
+                        "pointer-events-none font-mono text-[10px] font-medium",
+                        isSelected ? "fill-amber" : "fill-muted",
+                      )}
+                    >
+                      {shortYear(item.start)}
+                    </text>
+                    <text
+                      x={x}
+                      y={labelY}
+                      textAnchor="middle"
+                      aria-hidden="true"
+                      className={cn(
+                        "pointer-events-none font-mono text-[11px]",
+                        isSelected ? "fill-white font-medium" : "fill-muted",
+                      )}
+                    >
+                      {short}
+                    </text>
                   </g>
-                  {/* Vertical stem & compact label (siblings so SVG text stays outside role="button" aria-label check) */}
-                  <line
-                    x1={x}
-                    y1={y}
-                    x2={x}
-                    y2={stemEndY}
-                    stroke="currentColor"
-                    strokeWidth="1"
-                    strokeDasharray="2 3"
-                    aria-hidden="true"
-                    className={cn(
-                      "pointer-events-none",
-                      isSelected ? "text-amber" : "text-border-strong",
-                    )}
-                  />
-                  <text
-                    x={x}
-                    y={yearY}
-                    textAnchor="middle"
-                    aria-hidden="true"
-                    className={cn(
-                      "pointer-events-none font-mono text-[10px] font-medium",
-                      isSelected ? "fill-amber" : "fill-muted",
-                    )}
-                  >
-                    {shortYear(item.start)}
-                  </text>
-                  <text
-                    x={x}
-                    y={labelY}
-                    textAnchor="middle"
-                    aria-hidden="true"
-                    className={cn(
-                      "pointer-events-none font-mono text-[11px]",
-                      isSelected ? "fill-white font-medium" : "fill-muted",
-                    )}
-                  >
-                    {short}
-                  </text>
-                </g>
-              );
-            })}
-          </svg>
+                );
+              })}
+            </svg>
+          </div>
         </div>
       </div>
     </div>
