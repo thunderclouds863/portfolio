@@ -271,9 +271,18 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
           ctx.clearRect(0, 0, cw, ch);
 
           const isRevealed = revealedRef.current;
+          const elapsed = (now - startTimeRef.current) / 1000;
           const orbit = orbitRef.current;
-          orbit.yaw += ((isRevealed ? 0 : orbit.targetYaw) - orbit.yaw) * 0.065;
-          orbit.pitch += ((isRevealed ? 0 : orbit.targetPitch) - orbit.pitch) * 0.065;
+          const ptr = pointerRef.current;
+          // Subtle idle micro-orbit when pointer isn't hovered so mobile phones also show 3D volume.
+          const isReducedMotion = window.matchMedia(REDUCED_QUERY).matches;
+          const idleYaw =
+            !isReducedMotion && !ptr.active && !isRevealed ? Math.sin(elapsed * 0.6) * 0.08 : 0;
+          const idlePitch =
+            !isReducedMotion && !ptr.active && !isRevealed ? Math.cos(elapsed * 0.45) * 0.04 : 0;
+
+          orbit.yaw += ((isRevealed ? 0 : orbit.targetYaw + idleYaw) - orbit.yaw) * 0.065;
+          orbit.pitch += ((isRevealed ? 0 : orbit.targetPitch + idlePitch) - orbit.pitch) * 0.065;
 
           const cosY = Math.cos(orbit.yaw);
           const sinY = Math.sin(orbit.yaw);
@@ -281,9 +290,7 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
           const sinX = Math.sin(orbit.pitch);
 
           const fov = 820;
-          const elapsed = (now - startTimeRef.current) / 1000;
           const introSwirl = Math.max(0, 1 - elapsed / 1.4);
-          const ptr = pointerRef.current;
           const pal = PALETTE[themeRef.current];
           const particles = particlesRef.current;
 
@@ -532,24 +539,24 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
 
       {/* Layer 4 (z-30): Minimal Edge Framing (strictly clear above bottom telemetry & dock) */}
       <div className="pointer-events-none absolute inset-0 z-30">
-        {/* Bottom-left crisp CLI caption with blinking block cursor */}
-        <p className="text-muted absolute bottom-20 left-6 hidden max-w-[280px] font-mono text-[11px] leading-relaxed sm:block md:bottom-24">
+        {/* Positioning CLI caption: top-left below header on narrow phones, bottom-left on sm+ */}
+        <p className="text-muted absolute top-14 left-3.5 max-w-[240px] font-mono text-[10px] leading-snug sm:top-auto sm:bottom-24 sm:left-6 sm:max-w-[280px] sm:text-[11px] sm:leading-relaxed">
           <span className="text-green-dim">{"// "}</span>
           turning operational bottlenecks into verified systems
           <span
             aria-hidden="true"
-            className="animate-blink bg-green ml-0.5 inline-block h-[11px] w-[6px] translate-y-[1px]"
+            className="animate-blink bg-green ml-0.5 inline-block h-[10px] w-[5px] translate-y-[1px] sm:h-[11px] sm:w-[6px]"
           />
         </p>
 
         {/* Bottom-center frosted-glass REVEAL / BACK TO DOTS pill */}
-        <div className="pointer-events-auto absolute bottom-20 left-1/2 -translate-x-1/2 md:bottom-24">
+        <div className="pointer-events-auto absolute bottom-[5.25rem] left-1/2 -translate-x-1/2 md:bottom-24">
           <button
             type="button"
             onClick={() => setManualMode(revealed ? "dots" : "photo")}
             aria-pressed={revealed}
             data-portrait-toggle=""
-            className="border-border-strong bg-panel/88 hover:border-amber hover:text-amber shadow-pixel ease-pixel inline-flex min-h-10 items-center gap-2 rounded-full border px-5 py-2 font-mono text-[11px] font-medium tracking-[0.16em] whitespace-nowrap text-white uppercase backdrop-blur-md transition-all duration-300"
+            className="border-border-strong bg-panel/88 hover:border-amber hover:text-amber shadow-pixel ease-pixel inline-flex min-h-10 items-center gap-2 rounded-full border px-4 py-2 font-mono text-[11px] font-medium tracking-[0.14em] whitespace-nowrap text-white uppercase backdrop-blur-md transition-all duration-300 sm:px-5 sm:tracking-[0.16em]"
           >
             <span
               aria-hidden="true"
@@ -562,13 +569,13 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
           </button>
         </div>
 
-        {/* Bottom-right minimal Download CV + Scroll indicator */}
-        <div className="pointer-events-auto absolute right-6 bottom-20 hidden items-center gap-5 sm:flex md:bottom-24">
+        {/* Bottom-right minimal Download CV (sm+) + Scroll indicator (all viewports) */}
+        <div className="pointer-events-auto absolute right-4 bottom-[5.25rem] flex items-center gap-4 sm:right-6 sm:gap-5 md:bottom-24">
           {cvPdf ? (
             <a
               href={cvPdf}
               download="desi-armanda-sari-cv.pdf"
-              className="text-muted inline-flex min-h-10 items-center gap-1 font-mono text-[11px] tracking-wider uppercase transition-colors hover:text-white"
+              className="text-muted hidden min-h-10 items-center gap-1 font-mono text-[11px] tracking-wider uppercase transition-colors hover:text-white sm:inline-flex"
             >
               [ Download CV
               <ArrowUpRight aria-hidden="true" className="text-amber size-3.5" /> ]
@@ -576,7 +583,7 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
           ) : null}
           <a
             href="#projects"
-            className="text-muted hover:text-green inline-flex min-h-10 items-center gap-1 font-mono text-[11px] tracking-wider uppercase transition-colors"
+            className="text-muted hover:text-green inline-flex min-h-10 items-center gap-1 font-mono text-[10px] tracking-wider uppercase transition-colors sm:text-[11px]"
           >
             Scroll
             <ArrowDown aria-hidden="true" className="size-3.5" />

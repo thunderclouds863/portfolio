@@ -40,11 +40,11 @@ test.describe("Phase 3 UX refinement (desktop 1280px)", () => {
     await page.goto("/");
     const dock = page.locator("[data-bottom-dock]");
     await expect(dock).toBeVisible();
-    for (const label of ["Work", "Demos", "Journey", "Contact", "CV"]) {
+    for (const label of ["Projects", "About", "Journey", "Contact", "CV"]) {
       await expect(dock.getByRole("link", { name: label })).toBeVisible();
     }
 
-    await dock.getByRole("link", { name: "Work" }).click();
+    await dock.getByRole("link", { name: "Projects" }).click();
     await expect(page).toHaveURL(/#projects$/);
   });
 
@@ -94,6 +94,37 @@ test.describe("Phase 3 UX refinement (desktop 1280px)", () => {
     await expect(spread).toBeVisible();
     await expect(spread).toContainText("Spread 1 / 3");
 
+    await spread.getByRole("button", { name: "Next", exact: true }).click();
+    await expect(spread).toContainText("Spread 2 / 3");
+    await page.keyboard.press("Escape");
+  });
+});
+
+test.describe("Phase 3 mobile polish (375px)", { tag: "@mobile" }, () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+
+  test("full name, stack orb/oscilloscope, and 3D CV book work cleanly on mobile", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(page.getByRole("banner").getByText("Armanda Sari")).toBeVisible();
+
+    const mobileTelemetry = page.locator("[data-stack-mobile-telemetry]");
+    await mobileTelemetry.scrollIntoViewIfNeeded();
+    await expect(mobileTelemetry).toBeVisible();
+    await expect(mobileTelemetry.locator("[data-wireframe-orb]")).toBeVisible();
+    await expect(mobileTelemetry.locator("[data-oscilloscope]")).toBeVisible();
+
+    // Tapping a skill on mobile updates the telemetry readout.
+    await page.locator("[data-stack-category] ul li").first().click();
+    await expect(mobileTelemetry).toContainText(/Used in:|Level:/i);
+
+    // 3D book flips pages on mobile too.
+    const trigger = page.locator("[data-cv-book-trigger]");
+    await trigger.scrollIntoViewIfNeeded();
+    await trigger.click();
+    const spread = page.locator("[data-cv-book-spread]");
+    await expect(spread).toContainText("Spread 1 / 3");
     await spread.getByRole("button", { name: "Next", exact: true }).click();
     await expect(spread).toContainText("Spread 2 / 3");
     await page.keyboard.press("Escape");

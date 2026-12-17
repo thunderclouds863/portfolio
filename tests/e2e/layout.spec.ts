@@ -41,7 +41,7 @@ test.describe("desktop (1280px)", () => {
 
     const dock = page.getByRole("navigation", { name: "Main" });
     await expect(dock).toBeVisible();
-    for (const label of ["Work", "Demos", "Journey", "Contact", "CV"]) {
+    for (const label of ["Projects", "About", "Journey", "Contact", "CV"]) {
       await expect(dock.getByRole("link", { name: label })).toBeVisible();
     }
   });
@@ -78,6 +78,8 @@ test.describe("mobile (375px)", { tag: "@mobile" }, () => {
     page,
   }) => {
     await page.goto("/");
+    const header = page.getByRole("banner");
+    await expect(header.getByText("Armanda Sari")).toBeVisible();
     const dock = page.getByRole("navigation", { name: "Main" });
     await expect(dock).toBeVisible();
     await expect(page.locator("[data-telemetry-left]")).toBeHidden();

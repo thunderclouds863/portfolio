@@ -11,9 +11,13 @@ export function setPendingSectionTarget(id: string | null) {
 }
 
 /** Marks nav links ([data-nav-id]) for the active section or route; used by MobileMenu too. */
-export function markActiveNavLinks(activeId: string | null, current: "true" | "page" = "true") {
+export function markActiveNavLinks(
+  activeId: string | null,
+  current: "true" | "page" = "true",
+  navTargetId: string | null = activeId,
+) {
   document.querySelectorAll<HTMLElement>("[data-nav-id]").forEach((link) => {
-    if (link.dataset.navId === activeId) link.setAttribute("aria-current", current);
+    if (link.dataset.navId === navTargetId) link.setAttribute("aria-current", current);
     else link.removeAttribute("aria-current");
   });
   if (activeId) document.documentElement.dataset.activeSection = activeId;
@@ -41,27 +45,37 @@ export function scrollToSection(
 }
 
 const ROUTE_NAV_ID: Record<string, string> = {
-  "/testimonials": "testimonials",
-  "/projects": "demos",
+  "/testimonials": "about",
+  "/work-samples": "about",
+  "/projects": "projects",
   "/cv": "cv",
 };
 
 /**
  * FR-NAV-02: the link of the section that occupies the viewport centre gets
- * aria-current="true" (styled amber); dedicated routes get aria-current="page".
+ * aria-current="true" (styled green); dedicated routes get aria-current="page".
  * Also handles authoritative hash scrolling on initial /#section load,
  * cross-route App Router landings, hashchange, and Back/Forward (popstate).
  */
-function ActiveSection({ ids }: { ids: readonly string[] }) {
+function ActiveSection({
+  ids,
+  aliases = {},
+}: {
+  ids: readonly string[];
+  aliases?: Record<string, string>;
+}) {
   const pathname = usePathname();
 
   useEffect(() => {
     const routeId =
       ROUTE_NAV_ID[pathname] ?? (pathname.startsWith("/projects/") ? "projects" : null);
     if (routeId) {
-      markActiveNavLinks(routeId, "page");
+      markActiveNavLinks(routeId, "page", routeId);
       return () => markActiveNavLinks(null);
     }
+
+    const resolveNavId = (sectionId: string | null) =>
+      sectionId ? (aliases[sectionId] ?? sectionId) : null;
 
     const sections = ids
       .map((id) => document.getElementById(id))
@@ -106,9 +120,9 @@ function ActiveSection({ ids }: { ids: readonly string[] }) {
         }
         const visibleId = ids.find((id) => crossing.has(id)) ?? null;
         if (visibleId) {
-          markActiveNavLinks(visibleId, "true");
+          markActiveNavLinks(visibleId, "true", resolveNavId(visibleId));
         } else if (window.scrollY < Math.max(0, firstSectionTop - 80)) {
-          markActiveNavLinks(null, "true");
+          markActiveNavLinks(null, "true", null);
         }
       },
       { rootMargin: "-50% 0px -50% 0px", threshold: 0 },
@@ -121,7 +135,7 @@ function ActiveSection({ ids }: { ids: readonly string[] }) {
       observer.disconnect();
       markActiveNavLinks(null);
     };
-  }, [ids, pathname]);
+  }, [aliases, ids, pathname]);
 
   return null;
 }

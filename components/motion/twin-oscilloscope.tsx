@@ -12,11 +12,13 @@ type TwinOscilloscopeProps = {
 
 /**
  * Minimalist borderless twin-curve Canvas 2D parametric oscilloscope (OSC // LIVE).
- * Displays two subtle sine/Lissajous waveforms + live normalized [ptr-x] / [ptr-y] readouts.
+ * Displays two subtle sine/Lissajous waveforms + live normalized [ptr-x] / [ptr-y] readouts
+ * on both desktop (mouse hover) and mobile (responsive canvas sizing + tap boost).
  */
 function TwinOscilloscope({ ptrX, ptrY, active, className }: TwinOscilloscopeProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stateRef = useRef({ ptrX, ptrY, active });
+  const sizeRef = useRef({ w: 280, h: 58 });
 
   useEffect(() => {
     stateRef.current = { ptrX, ptrY, active };
@@ -30,12 +32,26 @@ function TwinOscilloscope({ ptrX, ptrY, active, className }: TwinOscilloscopePro
     let phase = 0;
     let raf = 0;
 
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(140, Math.round(rect.width) || 280);
+      const h = Math.max(44, Math.round(rect.height) || 58);
+      sizeRef.current = { w, h };
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+      }
+    };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
+
     const draw = () => {
       const ctx = canvas.getContext("2d");
       if (ctx) {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const w = 280;
-        const h = 58;
+        const { w, h } = sizeRef.current;
         if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
           canvas.width = w * dpr;
           canvas.height = h * dpr;
@@ -44,7 +60,7 @@ function TwinOscilloscope({ ptrX, ptrY, active, className }: TwinOscilloscopePro
         ctx.clearRect(0, 0, w, h);
 
         const { ptrX: px, ptrY: py, active: isAct } = stateRef.current;
-        if (!reduced) phase += isAct ? 0.055 : 0.022;
+        if (!reduced) phase += isAct ? 0.055 : 0.024;
 
         const isLight = document.documentElement.dataset.theme === "light";
         const c1 = isLight ? "rgba(15, 118, 46, 0.72)" : "rgba(44, 255, 86, 0.7)";
@@ -61,7 +77,8 @@ function TwinOscilloscope({ ptrX, ptrY, active, className }: TwinOscilloscopePro
 
         // Curve 1: Sine modulated by ptrX
         const freq1 = 2.4 + Math.abs(px) * 1.4;
-        const amp1 = (isAct ? 14 : 9) + Math.abs(py) * 6;
+        const ampScale = h / 58;
+        const amp1 = ((isAct ? 14 : 9) + Math.abs(py) * 6) * ampScale;
         ctx.strokeStyle = c1;
         ctx.lineWidth = 1.25;
         ctx.beginPath();
@@ -76,7 +93,7 @@ function TwinOscilloscope({ ptrX, ptrY, active, className }: TwinOscilloscopePro
 
         // Curve 2: Harmonic counter-wave modulated by ptrY
         const freq2 = 3.6 + Math.abs(py) * 1.2;
-        const amp2 = (isAct ? 10 : 6) + Math.abs(px) * 5;
+        const amp2 = ((isAct ? 10 : 6) + Math.abs(px) * 5) * ampScale;
         ctx.strokeStyle = c2;
         ctx.lineWidth = 1;
         ctx.beginPath();
@@ -93,27 +110,30 @@ function TwinOscilloscope({ ptrX, ptrY, active, className }: TwinOscilloscopePro
     };
 
     draw();
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+    };
   }, []);
 
-  const fx = ptrX >= 0 ? `+${ptrX.toFixed(2)}` : ptrX.toFixed(2);
-  const fy = ptrY >= 0 ? `+${ptrY.toFixed(2)}` : ptrY.toFixed(2);
+  const fx = ptrX >= 0 ? `+${ptrX.toFixed(1)}` : ptrX.toFixed(1);
+  const fy = ptrY >= 0 ? `+${ptrY.toFixed(1)}` : ptrY.toFixed(1);
 
   return (
     <div className={className} data-oscilloscope="">
-      <div className="text-muted/75 mb-1.5 flex items-center justify-between font-mono text-[9px] tracking-widest uppercase">
-        <span className="inline-flex items-center gap-1.5">
+      <div className="text-muted mb-1.5 flex items-center justify-between gap-2 font-mono text-[9px] tracking-wide uppercase sm:tracking-widest">
+        <span className="inline-flex shrink-0 items-center gap-1.5">
           <span className="bg-green size-1.5 rounded-full" aria-hidden="true" />
           OSC // LIVE
         </span>
         <span className="tabular-nums">
-          [x:{fx}] [y:{fy}]
+          [x:{fx} y:{fy}]
         </span>
       </div>
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className="border-border h-[58px] w-[280px] border-y"
+        className="border-border h-[48px] w-full border-y sm:h-[58px]"
       />
     </div>
   );
