@@ -20,16 +20,24 @@ function WorkspaceDeckRail() {
 
   useEffect(() => {
     const onScroll = () => {
-      const mid = window.scrollY + window.innerHeight * 0.45;
+      const mid = window.scrollY + window.innerHeight * 0.35;
       let current: string = DECK_TILES[0].id;
       for (const tile of DECK_TILES) {
         const el = document.getElementById(tile.id);
-        if (el && el.offsetTop <= mid) current = tile.id;
+        if (!el) continue;
+        // Use document-relative top instead of offsetTop (nested offsetParents skew #git-graph).
+        const top = el.getBoundingClientRect().top + window.scrollY;
+        if (top <= mid) current = tile.id;
       }
       setActiveId(current);
     };
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
   function jump(id: string) {

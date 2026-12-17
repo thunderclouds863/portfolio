@@ -34,11 +34,13 @@ function SpatialHud() {
       const pct = Math.min(1, Math.max(0, window.scrollY / max));
       setScrollPct(pct);
 
-      const mid = window.scrollY + window.innerHeight * 0.42;
+      const mid = window.scrollY + window.innerHeight * 0.38;
       let found = 0;
       for (let i = 0; i < HUD_SECTIONS.length; i += 1) {
         const el = document.getElementById(HUD_SECTIONS[i]!.id);
-        if (el && el.offsetTop <= mid) found = i;
+        if (!el) continue;
+        const top = el.getBoundingClientRect().top + window.scrollY;
+        if (top <= mid) found = i;
       }
       setActiveIndex(found);
 
@@ -61,6 +63,7 @@ function SpatialHud() {
     const mo = new MutationObserver(syncHeroMode);
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-hero-mode"] });
 
+    updateScroll();
     window.addEventListener("scroll", updateScroll, { passive: true });
     window.addEventListener("pointermove", onPointerMove, { passive: true });
 
