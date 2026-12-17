@@ -429,30 +429,16 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
         </h1>
       </div>
 
-      {/* Layer 3 (z-20): Centered Cutout Portrait (Sobel 3D Particle Cloud <-> Soft-Focus Photo) */}
+      {/* Layer 3 (z-20): Centered Cutout Portrait (Sobel 3D Particle Cloud <-> Crisp Photo + Eye Visor) */}
       <div
         ref={bustRef}
-        className="hero-bust-mask pointer-events-none absolute bottom-0 left-1/2 z-20 -translate-x-1/2"
+        className="pointer-events-none absolute bottom-0 left-1/2 z-20 -translate-x-1/2"
         style={{
           height: "clamp(480px, 80svh, 860px)",
           aspectRatio: `${cutout.width} / ${cutout.height}`,
         }}
       >
-        {/* Atmospheric halation/bloom duplicate layer (visible only in REVEAL mode) */}
-        <Image
-          src={cutout}
-          alt=""
-          aria-hidden="true"
-          sizes="(min-width: 1024px) 540px, 85vw"
-          className={cn(
-            "hero-portrait-halation ease-pixel absolute inset-0 size-full scale-[1.015] object-contain object-bottom transition-opacity duration-600",
-            revealed || !canvasReady
-              ? "opacity-16 [html[data-theme=light]_&]:opacity-6"
-              : "opacity-0",
-          )}
-        />
-
-        {/* Editorial soft-focus transparent cutout PNG (--hero-portrait-blur: 1.35px) */}
+        {/* 100% crisp, high-resolution transparent cutout PNG */}
         <Image
           src={cutout}
           alt="Portrait of Desi Armanda Sari"
@@ -460,17 +446,49 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
           fetchPriority="high"
           sizes="(min-width: 1024px) 540px, 85vw"
           className={cn(
-            "hero-portrait-soft ease-pixel absolute inset-0 size-full object-contain object-bottom transition-opacity duration-600",
+            "hero-bust-mask ease-pixel absolute inset-0 size-full object-contain object-bottom transition-opacity duration-600",
             revealed || !canvasReady ? "opacity-100" : "opacity-0",
           )}
         />
+
+        {/* Editorial elongated fluted-glass eye-blur visor strip (locked to 474/764 aspect wrapper) */}
+        <div
+          aria-hidden="true"
+          data-eye-visor=""
+          className={cn(
+            "eye-visor ease-pixel absolute overflow-hidden transition-all duration-500",
+            revealed ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
+          )}
+          style={{
+            left: "44.5%",
+            top: "9.7%",
+            width: "60%",
+            height: "6.4%",
+            transformOrigin: "center center",
+            transform: revealed
+              ? "translate(-50%, -50%) rotate(-14deg) scaleX(1)"
+              : "translate(-50%, -50%) rotate(-14deg) scaleX(0.08)",
+          }}
+        >
+          {/* Hover metallic light-sheen sweep */}
+          <span className="eye-visor-sheen pointer-events-none absolute inset-0" />
+          {/* Tiny tactical corner L-ticks */}
+          <span className="border-white/55 pointer-events-none absolute top-0 left-0 size-1.5 border-t border-l" />
+          <span className="border-white/55 pointer-events-none absolute top-0 right-0 size-1.5 border-t border-r" />
+          <span className="border-white/55 pointer-events-none absolute bottom-0 left-0 size-1.5 border-b border-l" />
+          <span className="border-white/55 pointer-events-none absolute right-0 bottom-0 size-1.5 border-r border-b" />
+          {/* Ultra-subtle micro-tag tucked at the outer right end */}
+          <span className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 font-mono text-[8px] tracking-[0.2em] text-white/75 uppercase select-none sm:text-[9px]">
+            VISOR // 01
+          </span>
+        </div>
 
         {/* Overscanned 3D Perspective Canvas 2D particle cloud */}
         <canvas
           ref={canvasRef}
           aria-hidden="true"
           className={cn(
-            "ease-pixel pointer-events-none absolute top-[-22%] left-[-25%] h-[122%] w-[150%] transition-opacity duration-600",
+            "hero-bust-mask ease-pixel pointer-events-none absolute top-[-22%] left-[-25%] h-[122%] w-[150%] transition-opacity duration-600",
             !revealed && canvasReady ? "opacity-100" : "opacity-0",
           )}
         />
