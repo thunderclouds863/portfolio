@@ -211,8 +211,11 @@ test("a featured card on the home page opens its case study", async ({ page }) =
   await expect(async () => {
     await page
       .locator("#projects")
-      .getByRole("link", { name: "Inventory System (Django)" })
-      .first()
+      .getByRole("tab", { name: /Inventory System/i })
+      .click();
+    await page
+      .locator("#projects")
+      .getByRole("link", { name: /Full case study/i })
       .click();
     await expect(page).toHaveURL(/\/projects\/inventory-system-django$/, { timeout: 15_000 });
   }).toPass({ timeout: 60_000 });
@@ -244,7 +247,7 @@ test("demo links open the running app in a new tab, from the card and the case s
   await expect(demo).toHaveAttribute("href", "https://fptkdemo-desi.streamlit.app");
   await expect(demo).toHaveAttribute("target", "_blank");
   await expect(demo).toHaveAccessibleName(
-    /live demo.*of FPTK & Sourcing Database.*opens in a new tab/,
+    /live demo.*of FPTK & Sourcing Database.*opens in a new tab/i,
   );
   // The demo link sits above the card's stretched link, so a click reaches it.
   // Scroll into the viewport first because document.elementFromPoint returns null off-screen.

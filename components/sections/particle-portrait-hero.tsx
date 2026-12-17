@@ -447,7 +447,7 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
             "font-display ease-pixel text-center text-[clamp(4.75rem,20.5vw,22rem)] leading-[0.84] font-bold tracking-[-0.045em] whitespace-nowrap uppercase transition-all duration-700",
             revealed
               ? "text-green opacity-95"
-              : "text-white opacity-40 [html[data-theme=light]_&]:opacity-30",
+              : "text-white opacity-40 [html[data-theme=light]_&]:opacity-42",
           )}
         >
           ANALYST

@@ -16,18 +16,19 @@ const PEOPLE = [
 
 test("home shows the recommendations after Stack, verbatim, without dates", async ({ page }) => {
   await page.goto("/");
-  const ids = await page.locator("main > section[id]").evaluateAll((els) => els.map((e) => e.id));
+  const ids = await page.locator("main section[id]").evaluateAll((els) => els.map((e) => e.id));
   expect(ids.slice(1)).toEqual([
     "projects",
     "about",
+    "journey",
     "capabilities",
     "approach",
     "stack",
     "testimonials",
     "contact",
   ]);
-  await expect(page.locator("#approach h2")).toContainText("04 //");
-  await expect(page.locator("#testimonials h2")).toContainText("06 //");
+  await expect(page.locator("#approach h2")).toContainText("05 //");
+  await expect(page.locator("#testimonials h2")).toContainText("07 //");
   await expect(page.locator("#contact h2")).toContainText("07 //");
 
   const section = page.locator("#testimonials");

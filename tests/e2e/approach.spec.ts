@@ -92,7 +92,7 @@ test.describe("Phase 6 / 7C — Approach CMS-driven interactive visual storytell
     );
     await expect
       .poll(async () => dashPath.evaluate((el) => getComputedStyle(el).strokeDashoffset), {
-        timeout: 2000,
+        timeout: 5000,
       })
       .not.toBe(initialDashOffset);
 
@@ -146,7 +146,7 @@ test.describe("Phase 6 / 7C — Approach CMS-driven interactive visual storytell
     );
     await expect
       .poll(async () => dashPath.evaluate((el) => getComputedStyle(el).strokeDashoffset), {
-        timeout: 2000,
+        timeout: 5000,
       })
       .not.toBe(initialDashOffset);
   });

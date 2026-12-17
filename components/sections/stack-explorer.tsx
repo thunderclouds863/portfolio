@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRef, useState, type PointerEvent } from "react";
 
 import { Missing } from "@/components/content/missing";
-import { DraftBadge } from "@/components/content/val";
 import { TwinOscilloscope } from "@/components/motion/twin-oscilloscope";
 import { WireframeOrb } from "@/components/motion/wireframe-orb";
 import { TechIcon } from "@/components/ui/tech-icon";
@@ -264,7 +263,11 @@ function StackExplorer({ categories, projectTitles }: StackExplorerProps) {
                             className={cn("shrink-0", isHovered ? "text-amber" : "text-green")}
                           />
                           <span className="truncate">{skill.name}</span>
-                          <DraftBadge show={skill.isDraft} />
+                          {skill.isDraft ? (
+                            <span className="border-yellow text-yellow shrink-0 border px-1 font-mono text-[10px] uppercase">
+                              Draft
+                            </span>
+                          ) : null}
                         </span>
                         <span className="text-meta flex shrink-0 items-center gap-2.5 text-[11px]">
                           <span

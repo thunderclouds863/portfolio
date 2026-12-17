@@ -105,7 +105,7 @@ function SpatialHud() {
             }}
           />
         </div>
-        <span className="text-muted/75 font-mono text-[10px] tracking-widest tabular-nums">
+        <span className="text-muted font-mono text-[10px] tracking-widest tabular-nums">
           {current.index}
         </span>
       </aside>

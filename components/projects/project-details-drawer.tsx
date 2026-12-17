@@ -12,9 +12,11 @@ import Link from "next/link";
 import { Dialog as DialogPrimitive } from "radix-ui";
 
 import { Tag } from "@/components/ui/tag";
-import { isFilled } from "@/components/content/val";
 import { scopeLabel } from "@/lib/format";
 import type { ProjectView } from "@/lib/views";
+
+const isFilled = (value: string | null | undefined): value is string =>
+  !!value && value.trim().length > 0 && !value.includes("TODO(");
 
 type ProjectDetailsDrawerProps = {
   project: ProjectView;

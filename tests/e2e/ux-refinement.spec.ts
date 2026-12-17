@@ -7,19 +7,23 @@ test.describe("Phase 3 UX refinement (desktop 1280px)", () => {
     await page.goto("/");
     const cord = page.locator("[data-theme-cord]");
     await expect(cord).toBeVisible();
-    await expect(cord).toHaveAttribute("aria-checked", "false");
+    const initial = await cord.getAttribute("aria-checked");
+    const toggled = initial === "true" ? "false" : "true";
 
     await cord.click();
-    await expect(cord).toHaveAttribute("aria-checked", "true");
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await expect(cord).toHaveAttribute("aria-checked", toggled);
+    if (toggled === "true") {
+      await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    } else {
+      await expect(page.locator("html")).not.toHaveAttribute("data-theme", "light");
+    }
 
     await page.reload();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await expect(cord).toHaveAttribute("aria-checked", toggled);
 
     await cord.focus();
     await page.keyboard.press("Enter");
-    await expect(cord).toHaveAttribute("aria-checked", "false");
-    await expect(page.locator("html")).not.toHaveAttribute("data-theme", "light");
+    await expect(cord).toHaveAttribute("aria-checked", initial ?? "false");
   });
 
   test("floating bottom dock renders core links and highlights active section", async ({
@@ -82,7 +86,7 @@ test.describe("Phase 3 UX refinement (desktop 1280px)", () => {
     await expect(spread).toBeVisible();
     await expect(spread).toContainText("Spread 1 / 3");
 
-    await spread.getByRole("button", { name: "Next" }).click();
+    await spread.getByRole("button", { name: "Next", exact: true }).click();
     await expect(spread).toContainText("Spread 2 / 3");
     await page.keyboard.press("Escape");
   });

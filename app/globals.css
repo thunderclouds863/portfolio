@@ -66,7 +66,7 @@ html[data-theme="light"] {
   --color-bg: rgb(245 246 243);
   --color-panel: rgb(255 255 255);
   --color-elevated: rgb(236 239 233);
-  --color-green: rgb(15 118 46);
+  --color-green: rgb(10 92 36);
   --color-green-dim: rgb(22 101 52);
   --color-muted: rgb(74 90 79);
   --color-amber: rgb(180 83 9);
@@ -917,15 +917,15 @@ body:has([data-active-relationship="other"])
 @media print {
   html,
   body {
-    background: var(--color-white) !important;
+    background: #ffffff !important;
   }
   body {
-    color: var(--color-bg) !important;
+    color: #050505 !important;
   }
   body * {
-    color: var(--color-bg) !important;
+    color: #050505 !important;
     background: transparent !important;
-    border-color: var(--color-bg) !important;
+    border-color: #050505 !important;
     box-shadow: none !important;
     text-shadow: none !important;
     animation: none !important;
