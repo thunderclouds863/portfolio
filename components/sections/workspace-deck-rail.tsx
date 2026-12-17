@@ -67,7 +67,7 @@ function WorkspaceDeckRail() {
                 className="bg-amber absolute top-1.5 right-1.5 size-1.5 rounded-full shadow-[0_0_8px_rgb(255,178,0,0.9)]"
               />
             ) : null}
-            <span className="text-muted/60 text-[9px] tabular-nums">{tile.code}</span>
+            <span className="text-muted text-[9px] tabular-nums">{tile.code}</span>
             <span className="text-[9px] font-medium tracking-wider uppercase">{tile.label}</span>
           </button>
         );

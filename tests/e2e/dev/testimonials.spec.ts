@@ -29,7 +29,7 @@ test("home shows the recommendations after Stack, verbatim, without dates", asyn
   ]);
   await expect(page.locator("#approach h2")).toContainText("05 //");
   await expect(page.locator("#testimonials h2")).toContainText("07 //");
-  await expect(page.locator("#contact h2")).toContainText("07 //");
+  await expect(page.locator("#contact h2")).toContainText("Let's talk.");
 
   const section = page.locator("#testimonials");
   const cards = section.locator("figure");

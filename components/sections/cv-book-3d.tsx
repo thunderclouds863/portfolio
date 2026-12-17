@@ -66,10 +66,10 @@ function CvBook3D({ cvPdf, languages, certifications, experience }: CvBookProps)
             onPointerMove={onPointerMove}
             onPointerLeave={onPointerLeave}
             data-cv-book-trigger=""
-            aria-label="Open interactive 3D Curriculum Vitae book"
             className="group relative cursor-pointer bg-transparent p-4 focus-visible:outline-none"
             style={{ perspective: "1800px" }}
           >
+            <span className="sr-only">Open interactive 3D Curriculum Vitae book — </span>
             {/* 3D Book Assembly */}
             <div
               className="ease-pixel relative aspect-[3/4] w-[248px] transition-transform duration-300 sm:w-[268px]"

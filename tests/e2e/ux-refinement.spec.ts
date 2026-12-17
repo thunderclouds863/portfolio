@@ -7,6 +7,11 @@ test.describe("Phase 3 UX refinement (desktop 1280px)", () => {
     await page.goto("/");
     const cord = page.locator("[data-theme-cord]");
     await expect(cord).toBeVisible();
+    await expect(async () => {
+      const isLight = (await page.locator("html").getAttribute("data-theme")) === "light";
+      const checked = (await cord.getAttribute("aria-checked")) === "true";
+      expect(checked).toBe(isLight);
+    }).toPass();
     const initial = await cord.getAttribute("aria-checked");
     const toggled = initial === "true" ? "false" : "true";
 
@@ -22,7 +27,8 @@ test.describe("Phase 3 UX refinement (desktop 1280px)", () => {
     await expect(cord).toHaveAttribute("aria-checked", toggled);
 
     await cord.focus();
-    await page.keyboard.press("Enter");
+    await expect(cord).toBeFocused();
+    await cord.press("Enter");
     await expect(cord).toHaveAttribute("aria-checked", initial ?? "false");
   });
 

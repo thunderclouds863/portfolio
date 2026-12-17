@@ -144,7 +144,7 @@ function JourneyWave({ items, allowShowAll = false }: JourneyWaveProps) {
         <div className="flex items-start justify-between gap-4">
           <span
             aria-hidden="true"
-            className="font-display text-[clamp(4.25rem,8.5vw,7.5rem)] leading-[0.82] font-bold tracking-tighter text-white/40 tabular-nums select-none"
+            className="font-display text-[clamp(4.25rem,8.5vw,7.5rem)] leading-[0.82] font-bold tracking-tighter text-white/55 tabular-nums select-none"
           >
             {shortYear(active.start)}
           </span>
@@ -256,33 +256,69 @@ function JourneyWave({ items, allowShowAll = false }: JourneyWaveProps) {
               const yearY = isPeak ? y - 54 : y + 63;
               const short = SHORT_LABELS[item.slug] ?? item.organization.slice(0, 12);
 
+              const hitTop = Math.min(y - 28, yearY - 14);
+              const hitBottom = Math.max(y + 28, yearY + 10);
+
               return (
-                <g
-                  key={item.slug}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`${shortYear(item.start)} ${short} — ${item.role} at ${item.organization}`}
-                  aria-pressed={isSelected}
-                  onClick={() => {
-                    setActiveIdx(idx);
-                    setExpanded(false);
-                  }}
-                  onMouseEnter={() => {
-                    setActiveIdx(idx);
-                    setExpanded(false);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
+                <g key={item.slug}>
+                  <g
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`${shortYear(item.start)} ${short} — ${item.role} at ${item.organization}`}
+                    aria-pressed={isSelected}
+                    onClick={() => {
                       setActiveIdx(idx);
                       setExpanded(false);
-                    }
-                  }}
-                  className="cursor-pointer focus:outline-none"
-                >
-                  {/* Invisible hit area */}
-                  <circle cx={x} cy={y} r="28" fill="transparent" />
-                  {/* Vertical stem */}
+                    }}
+                    onMouseEnter={() => {
+                      setActiveIdx(idx);
+                      setExpanded(false);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setActiveIdx(idx);
+                        setExpanded(false);
+                      }
+                    }}
+                    className="cursor-pointer focus:outline-none"
+                  >
+                    {/* Invisible hit area covering node, stem, and label */}
+                    <rect
+                      x={x - 42}
+                      y={hitTop}
+                      width="84"
+                      height={hitBottom - hitTop}
+                      fill="transparent"
+                    />
+                    {/* Soft halo ring for active dot */}
+                    {isSelected ? (
+                      <circle
+                        cx={x}
+                        cy={y}
+                        r="14"
+                        fill="rgb(44 255 86 / 0.16)"
+                        stroke="currentColor"
+                        strokeWidth="1"
+                        className="text-green/50"
+                      />
+                    ) : null}
+                    {/* Node dot */}
+                    <circle
+                      cx={x}
+                      cy={y}
+                      r={isSelected ? 6.5 : 4.5}
+                      className={cn(
+                        "ease-pixel transition-all duration-300",
+                        isSelected
+                          ? "fill-amber stroke-bg stroke-2"
+                          : idx <= activeIdx
+                            ? "fill-green stroke-bg stroke-[1.5]"
+                            : "fill-panel stroke-border-strong stroke-2",
+                      )}
+                    />
+                  </g>
+                  {/* Vertical stem & compact label (siblings so SVG text stays outside role="button" aria-label check) */}
                   <line
                     x1={x}
                     y1={y}
@@ -291,41 +327,19 @@ function JourneyWave({ items, allowShowAll = false }: JourneyWaveProps) {
                     stroke="currentColor"
                     strokeWidth="1"
                     strokeDasharray="2 3"
-                    className={isSelected ? "text-amber" : "text-border-strong"}
-                  />
-                  {/* Soft halo ring for active dot */}
-                  {isSelected ? (
-                    <circle
-                      cx={x}
-                      cy={y}
-                      r="14"
-                      fill="rgb(44 255 86 / 0.16)"
-                      stroke="currentColor"
-                      strokeWidth="1"
-                      className="text-green/50"
-                    />
-                  ) : null}
-                  {/* Node dot */}
-                  <circle
-                    cx={x}
-                    cy={y}
-                    r={isSelected ? 6.5 : 4.5}
+                    aria-hidden="true"
                     className={cn(
-                      "ease-pixel transition-all duration-300",
-                      isSelected
-                        ? "fill-amber stroke-bg stroke-2"
-                        : idx <= activeIdx
-                          ? "fill-green stroke-bg stroke-[1.5]"
-                          : "fill-panel stroke-border-strong stroke-2",
+                      "pointer-events-none",
+                      isSelected ? "text-amber" : "text-border-strong",
                     )}
                   />
-                  {/* Compact label */}
                   <text
                     x={x}
                     y={yearY}
                     textAnchor="middle"
+                    aria-hidden="true"
                     className={cn(
-                      "font-mono text-[10px] font-medium",
+                      "pointer-events-none font-mono text-[10px] font-medium",
                       isSelected ? "fill-amber" : "fill-muted",
                     )}
                   >
@@ -335,8 +349,9 @@ function JourneyWave({ items, allowShowAll = false }: JourneyWaveProps) {
                     x={x}
                     y={labelY}
                     textAnchor="middle"
+                    aria-hidden="true"
                     className={cn(
-                      "font-mono text-[11px]",
+                      "pointer-events-none font-mono text-[11px]",
                       isSelected ? "fill-white font-medium" : "fill-muted",
                     )}
                   >

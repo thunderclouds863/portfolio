@@ -114,7 +114,7 @@ function SpatialHud() {
       <div
         aria-hidden="true"
         data-telemetry-left=""
-        className="text-muted pointer-events-none fixed bottom-6 left-6 z-30 hidden items-center gap-2.5 font-mono text-[10px] tracking-wider opacity-50 select-none lg:flex print:hidden"
+        className="text-muted pointer-events-none fixed bottom-6 left-6 z-30 hidden items-center gap-2.5 font-mono text-[10px] tracking-wider opacity-80 select-none lg:flex print:hidden [html[data-theme=light]_&]:opacity-95"
       >
         <svg width="18" height="10" viewBox="0 0 18 10" fill="none" className="text-green">
           <path
@@ -129,7 +129,7 @@ function SpatialHud() {
         <span>
           STATE: <span className="text-white">{activity}</span>
         </span>
-        <span className="opacity-40">&middot;</span>
+        <span className="opacity-80">&middot;</span>
         <span>
           MODE: <span className="text-white">{heroMode}</span>
         </span>
@@ -139,16 +139,16 @@ function SpatialHud() {
       <div
         aria-hidden="true"
         data-telemetry-right=""
-        className="text-muted pointer-events-none fixed right-6 bottom-6 z-30 hidden items-center gap-2 font-mono text-[10px] tracking-wider opacity-50 select-none lg:flex print:hidden"
+        className="text-muted pointer-events-none fixed right-6 bottom-6 z-30 hidden items-center gap-2 font-mono text-[10px] tracking-wider opacity-80 select-none lg:flex print:hidden [html[data-theme=light]_&]:opacity-95"
       >
         <span>
           PROJECTS: <span className="text-white">3</span>
         </span>
-        <span className="opacity-40">&middot;</span>
+        <span className="opacity-80">&middot;</span>
         <span>
           TESTS: <span className="text-white">312</span>
         </span>
-        <span className="opacity-40">&middot;</span>
+        <span className="opacity-80">&middot;</span>
         <span>
           LOC: <span className="text-white">JKT</span>
         </span>
