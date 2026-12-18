@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { FallbackLinkIcon, linkIcons } from "@/components/content/link-icons";
 import { Missing } from "@/components/content/missing";
 import { DraftBadge, Val, isFilled } from "@/components/content/val";
+import { ContactVortexCanvas } from "@/components/motion/contact-vortex-canvas";
 import { Reveal } from "@/components/motion/reveal";
 import { formatYearMonth, isYearMonth, joinOr, workModeLabel } from "@/lib/format";
 import { DEFAULT_AVAILABILITY_SUMMARY } from "@/lib/schema";
@@ -45,8 +46,13 @@ function Contact({ profile, settings, experience = [], number = "07" }: ContactP
       id="contact"
       aria-labelledby="contact-title"
       data-section="contact"
-      className="border-border relative overflow-x-clip border-t py-24 md:py-32"
+      className="border-border/70 relative isolate overflow-hidden border-t py-24 md:py-32"
     >
+      <ContactVortexCanvas />
+      <div
+        aria-hidden="true"
+        className="from-bg pointer-events-none absolute inset-x-0 top-0 -z-10 h-28 bg-gradient-to-b to-transparent"
+      />
       <div className="mx-auto max-w-[1140px] px-5 md:px-8">
         <Reveal stagger className="grid items-center gap-14 lg:grid-cols-12 lg:gap-12">
           {/* Left: Editorial "Let's talk." */}

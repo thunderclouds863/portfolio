@@ -570,7 +570,7 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
       id="top"
       aria-labelledby="hero-title"
       data-portrait-revealed={revealed ? "true" : "false"}
-      className="bg-bg relative isolate h-[100svh] min-h-[620px] w-full overflow-hidden"
+      className="relative isolate h-[100svh] min-h-[620px] w-full overflow-hidden"
     >
       {/* Inline SVG directional motion-blur & subtle 35mm film grain filters */}
       <svg className="sr-only" aria-hidden="true">
@@ -654,6 +654,7 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
           {/* Back Trail Left (z-0) */}
           <Image
             src={cutout}
+          loading="eager"
             alt=""
             aria-hidden="true"
             sizes="(min-width: 1024px) 540px, 85vw"
@@ -785,11 +786,11 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
           </a>
         </div>
       </div>
-      {/* Seamless bottom fade so Hero glow & bust dissolve cleanly into #projects */}
+      {/* Soft transparent edge so Hero melts seamlessly into #projects */}
       <div
         aria-hidden="true"
         data-hero-bottom-blend=""
-        className="from-bg via-bg/70 pointer-events-none absolute inset-x-0 bottom-0 z-30 h-36 bg-gradient-to-t to-transparent"
+        className="from-bg via-bg/75 pointer-events-none absolute inset-x-0 bottom-0 z-30 h-32 bg-gradient-to-t to-transparent"
       />
     </section>
   );

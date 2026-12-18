@@ -4,6 +4,7 @@ import { MarkdocContent } from "@/components/markdoc/markdoc-content";
 import { formatYearOrMonth } from "@/lib/format";
 import { nodeFromJson } from "@/lib/markdoc";
 import type { EducationView, ProfileView } from "@/lib/views";
+import { ParallaxDepthLayer } from "@/components/motion/parallax-depth-layer";
 import { Reveal } from "@/components/motion/reveal";
 
 import { Section } from "./section";
@@ -53,10 +54,15 @@ function About({ profile, education }: AboutProps) {
           )}
         </div>
 
+        <ParallaxDepthLayer offset={24} className="lg:col-span-5">
         <aside
           aria-label="Facts"
-          className="border-border flex flex-col gap-4 border-t pt-6 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10"
+          className="border-border bg-panel/25 relative flex flex-col gap-4 overflow-hidden rounded-2xl border p-6 backdrop-blur-sm lg:p-7"
         >
+          <div
+            aria-hidden="true"
+            className="from-green/10 via-transparent to-amber/5 pointer-events-none absolute inset-0 -z-10 bg-gradient-to-br"
+          />
           <p className="text-meta text-green-dim text-xs">
             <span className="text-amber">&gt;</span> cat about.txt
           </p>
@@ -85,6 +91,7 @@ function About({ profile, education }: AboutProps) {
             ) : null}
           </dl>
         </aside>
+        </ParallaxDepthLayer>
       </Reveal>
     </Section>
   );

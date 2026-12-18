@@ -270,8 +270,14 @@ function ApproachStory({ stages }: ApproachStoryProps) {
           {active.samples.length > 0 ? (
             <div
               data-approach-samples=""
-              className="border-green-dim/50 flex flex-wrap items-center gap-2.5 border-t border-dashed pt-4 text-xs"
+              data-artifact-reasoning=""
+              className="border-green-dim/50 flex flex-col gap-2.5 border-t border-dashed pt-4 text-xs"
             >
+              <div className="flex items-center gap-2 font-mono text-[10px] tracking-[0.14em] text-amber uppercase">
+                <span className="bg-amber inline-block size-1.5 rounded-full" />
+                <span>How I think — verified artifact callouts</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5">
               <span className="text-meta text-green-dim">Real artifact:</span>
               {active.samples.map((w) => (
                 <Link
@@ -284,8 +290,10 @@ function ApproachStory({ stages }: ApproachStoryProps) {
                     <span className="bg-amber relative inline-flex size-2" />
                   </span>
                   <span>{`[ ${w.title} ↗ ]`}</span>
+                  <span className="text-muted font-mono text-[10px]">· {w.artifactType}</span>
                 </Link>
               ))}
+              </div>
             </div>
           ) : null}
 
