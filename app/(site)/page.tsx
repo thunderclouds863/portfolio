@@ -1,3 +1,4 @@
+import { PageDepthBackdrop } from "@/components/motion/page-depth-backdrop";
 import { About } from "@/components/sections/about";
 import { Approach } from "@/components/sections/approach";
 import { Capabilities } from "@/components/sections/capabilities";
@@ -27,6 +28,7 @@ export default async function Home() {
   return (
     <>
       <JsonLd data={personJsonLd(data)} />
+      <PageDepthBackdrop />
       <Hero profile={data.profile} settings={data.settings} />
       <Projects projects={data.featuredProjects} number="01" />
       {/* Engineering Workspace with Left Miniature Visual Deck Rail (xl+) */}

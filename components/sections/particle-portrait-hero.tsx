@@ -7,7 +7,6 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
 
 import cutout from "../../public/images/profile/desi-portrait-cutout.png";
-import type { DrawHeroOrbitFn } from "./hero-orbit-ring";
 
 type Particle = {
   tx: number;
@@ -76,11 +75,6 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
   useEffect(() => {
     revealedRef.current = revealed;
     document.documentElement.dataset.heroMode = revealed ? "revealed" : "dots";
-    if (revealed && !drawOrbitRef.current) {
-      void import("./hero-orbit-ring").then((m) => {
-        drawOrbitRef.current = m.drawHeroOrbitRing;
-      });
-    }
   }, [revealed]);
 
   const sectionRef = useRef<HTMLElement>(null);
@@ -89,7 +83,6 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
   const backOrbitRef = useRef<HTMLCanvasElement>(null);
   const frontOrbitRef = useRef<HTMLCanvasElement>(null);
   const orbitAlphaRef = useRef(reduced ? 1 : 0);
-  const drawOrbitRef = useRef<DrawHeroOrbitFn | null>(null);
   const particlesRef = useRef<Particle[]>([]);
   const orbitRef = useRef({ targetYaw: 0, targetPitch: 0, yaw: 0, pitch: 0 });
   const pointerRef = useRef({ x: -9999, y: -9999, active: false });
@@ -361,20 +354,165 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
         }
       }
 
-      // 3D Extruded Cylindrical Orbiting "ANALYST" Ring (lazy-loaded on REVEAL mode).
-      const drawOrbit = drawOrbitRef.current;
-      if (drawOrbit && backOrbitRef.current && frontOrbitRef.current) {
-        drawOrbit({
-          section,
-          backOrbit: backOrbitRef.current,
-          frontOrbit: frontOrbitRef.current,
-          revealed: revealedRef.current,
-          isReducedMotion: window.matchMedia(REDUCED_QUERY).matches,
-          isLight: themeRef.current === "light",
-          yaw: orbitRef.current.yaw,
-          now,
-          alphaRef: orbitAlphaRef,
-        });
+      // 3D Extruded Cylindrical Orbiting "ANALYST" Ring (REVEAL mode only, dual-canvas sandwich).
+      const backOrbit = backOrbitRef.current;
+      const frontOrbit = frontOrbitRef.current;
+      if (backOrbit && frontOrbit) {
+        const targetAlpha = revealedRef.current ? 1 : 0;
+        const isReducedMotion = window.matchMedia(REDUCED_QUERY).matches;
+        if (isReducedMotion) {
+          orbitAlphaRef.current = targetAlpha;
+        } else {
+          orbitAlphaRef.current += (targetAlpha - orbitAlphaRef.current) * 0.08;
+        }
+        const oAlpha = orbitAlphaRef.current;
+        const sw = section.clientWidth;
+        const sh = section.clientHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        if (backOrbit.width !== Math.round(sw * dpr) || backOrbit.height !== Math.round(sh * dpr)) {
+          backOrbit.width = Math.round(sw * dpr);
+          backOrbit.height = Math.round(sh * dpr);
+          frontOrbit.width = Math.round(sw * dpr);
+          frontOrbit.height = Math.round(sh * dpr);
+        }
+
+        const bCtx = backOrbit.getContext("2d");
+        const fCtx = frontOrbit.getContext("2d");
+        if (bCtx && fCtx) {
+          bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          fCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          bCtx.clearRect(0, 0, sw, sh);
+          fCtx.clearRect(0, 0, sw, sh);
+
+          if (oAlpha > 0.008 && sw > 0 && sh > 0) {
+            const isLight = themeRef.current === "light";
+            const ringText = "ANALYST  ·  ANALYST  ·  ";
+            const chars = ringText.length;
+            const isMobile = sw < 768;
+            const radius = isMobile
+              ? Math.max(128, Math.min(sw * 0.38, 175))
+              : Math.max(210, Math.min(sw * 0.39, 410));
+            const centerX = sw * 0.5;
+            // Mid-torso center so back arc sits behind shoulders/head & front arc dips across lower blazer/waist.
+            const centerY = sh * (isMobile ? 0.68 : 0.61);
+            const pitch = (15 * Math.PI) / 180;
+            const roll = (-6 * Math.PI) / 180;
+            const cosP = Math.cos(pitch);
+            const sinP = Math.sin(pitch);
+            const cosR = Math.cos(roll);
+            const sinR = Math.sin(roll);
+            const fov = 920;
+
+            const ptrYawOff = orbitRef.current.yaw * 0.5;
+            const spin = isReducedMotion ? 0.35 : (now / 1000) * 0.18 + ptrYawOff;
+            const baseFont = isMobile ? Math.max(28, Math.min(sw * 0.088, 42)) : Math.max(44, Math.min(sw * 0.068, 92));
+            const titleEl = document.getElementById("hero-title");
+            const displayFont = titleEl
+              ? getComputedStyle(titleEl).fontFamily
+              : '"Space Grotesk", system-ui, sans-serif';
+
+            type Glyph = {
+              ch: string;
+              sx: number;
+              sy: number;
+              sz: number;
+              scale: number;
+              cosT: number;
+              sinT: number;
+              normZ: number;
+            };
+            const backGlyphs: Glyph[] = [];
+            const frontGlyphs: Glyph[] = [];
+
+            for (let i = 0; i < chars; i += 1) {
+              const ch = ringText[i]!;
+              if (ch === " ") continue;
+              const theta = (i / chars) * Math.PI * 2 + spin;
+              const sinT = Math.sin(theta);
+              const cosT = Math.cos(theta);
+
+              // Cylinder point: front facing viewer when cosT > 0.
+              const x0 = sinT * radius;
+              const z0 = cosT * radius;
+              const y0 = 0;
+
+              // Tilt pitch around X (front dips down when z0 > 0, back rises up when z0 < 0).
+              const y1 = y0 * cosP + z0 * sinP;
+              const z1 = -y0 * sinP + z0 * cosP;
+
+              // Subtle diagonal roll around Z.
+              const x2 = x0 * cosR - y1 * sinR;
+              const y2 = x0 * sinR + y1 * cosR;
+
+              const scale = fov / Math.max(260, fov - z1);
+              const sx = centerX + x2 * scale;
+              const sy = centerY + y2 * scale;
+              const normZ = z1 / radius;
+              const g: Glyph = { ch, sx, sy, sz: z1, scale, cosT, sinT, normZ };
+              if (z1 < 0) backGlyphs.push(g);
+              else frontGlyphs.push(g);
+            }
+
+            const drawPass = (
+              targetCtx: CanvasRenderingContext2D,
+              list: Glyph[],
+              isFront: boolean,
+            ) => {
+              // Painter's algorithm: farthest first.
+              list.sort((a, b) => a.sz - b.sz);
+              targetCtx.textAlign = "center";
+              targetCtx.textBaseline = "middle";
+              const depthSlices = isFront ? 5 : 3;
+
+              for (let i = 0; i < list.length; i += 1) {
+                const g = list[i]!;
+                const horizSquash = Math.max(0.14, Math.abs(g.cosT));
+                const alpha = isFront
+                  ? (0.62 + 0.38 * Math.min(1, g.normZ)) * oAlpha
+                  : (0.26 + 0.19 * Math.max(0, 1 + g.normZ)) * oAlpha;
+
+                targetCtx.save();
+                targetCtx.translate(g.sx, g.sy);
+                targetCtx.rotate(roll);
+                targetCtx.scale(horizSquash, 1);
+                targetCtx.font = `700 ${Math.round(baseFont * g.scale)}px ${displayFont}`;
+
+                // 3D stepped extrusion slices behind the front glyph face.
+                for (let d = depthSlices; d >= 1; d -= 1) {
+                  const ox = -g.sinT * d * 1.45 * g.scale;
+                  const oy = d * 1.65 * g.scale;
+                  targetCtx.globalAlpha = alpha * (isFront ? 0.58 : 0.42);
+                  targetCtx.fillStyle = isLight ? "#0b3b1b" : d > 2 ? "#0d4a22" : "#166534";
+                  targetCtx.fillText(g.ch, ox, oy);
+                }
+
+                // Crisp front glyph face.
+                targetCtx.globalAlpha = alpha;
+                targetCtx.fillStyle = isLight
+                  ? isFront
+                    ? "#0f762e"
+                    : "#14532d"
+                  : isFront
+                    ? "#2cff56"
+                    : "#1f9e3a";
+                targetCtx.fillText(g.ch, 0, 0);
+
+                // Subtle specular top-edge highlight on near-front glyphs.
+                if (isFront && !isLight && g.normZ > 0.45) {
+                  targetCtx.globalAlpha = alpha * 0.32 * (g.normZ - 0.45) * 1.8;
+                  targetCtx.fillStyle = "#d9ffe2";
+                  targetCtx.fillText(g.ch, 0, -1.2);
+                }
+                targetCtx.restore();
+              }
+              targetCtx.globalAlpha = 1;
+            };
+
+            drawPass(bCtx, backGlyphs, false);
+            drawPass(fCtx, frontGlyphs, true);
+          }
+        }
       }
 
       rafRef.current = requestAnimationFrame(render);
@@ -477,7 +615,7 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
       </div>
 
       {/* Layer 2 (z-10): Edge-to-Edge Giant Background Typography (Dot Mode) + Back 3D Orbit Canvas (Reveal Mode) */}
-      <div className="pointer-events-none absolute inset-x-0 top-[42%] z-10 flex -translate-y-1/2 justify-center overflow-hidden px-2 select-none">
+      <div className="pointer-events-none absolute inset-x-0 top-[56%] z-10 flex -translate-y-1/2 justify-center overflow-hidden px-2 select-none md:top-[42%]">
         <h1
           id="hero-title"
           className={cn(
@@ -491,21 +629,18 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
           <span className="sr-only"> — Desi Armanda Sari. {headline}</span>
         </h1>
       </div>
-      {revealed ? (
-        <canvas
-          ref={backOrbitRef}
-          aria-hidden="true"
-          data-hero-orbit-back=""
-          className="pointer-events-none absolute inset-0 z-10 size-full blur-[1.1px]"
-        />
-      ) : null}
+      <canvas
+        ref={backOrbitRef}
+        aria-hidden="true"
+        data-hero-orbit-back=""
+        className="pointer-events-none absolute inset-0 z-10 size-full blur-[1.1px]"
+      />
 
       {/* Layer 3 (z-20): Centered Cutout Portrait (Sobel 3D Particle Cloud <-> Slow-Shutter Reveal) */}
       <div
         ref={bustRef}
-        className="pointer-events-none absolute bottom-0 left-1/2 z-20 -translate-x-1/2"
+        className="pointer-events-none absolute bottom-0 left-1/2 z-20 h-[56svh] max-w-[92vw] -translate-x-1/2 sm:h-[62svh] md:h-[clamp(480px,80svh,860px)] md:max-w-none"
         style={{
-          height: "clamp(480px, 80svh, 860px)",
           aspectRatio: `${cutout.width} / ${cutout.height}`,
         }}
       >
@@ -576,19 +711,31 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
       </div>
 
       {/* Front 3D Orbit Canvas (z-30, sweeps in front of lower blazer/waist, never obscures face) */}
-      {revealed ? (
-        <canvas
-          ref={frontOrbitRef}
-          aria-hidden="true"
-          data-hero-orbit-front=""
-          className="pointer-events-none absolute inset-0 z-30 size-full"
-        />
-      ) : null}
+      <canvas
+        ref={frontOrbitRef}
+        aria-hidden="true"
+        data-hero-orbit-front=""
+        className="pointer-events-none absolute inset-0 z-30 size-full"
+      />
 
       {/* Layer 4 (z-40): Minimal Edge Framing (strictly clear above orbit canvas, telemetry & dock) */}
       <div className="pointer-events-none absolute inset-0 z-40">
-        {/* Positioning CLI caption: top-left below header on narrow phones, bottom-left on sm+ */}
-        <p className="text-muted absolute top-14 left-3.5 max-w-[240px] font-mono text-[10px] leading-snug sm:top-auto sm:bottom-24 sm:left-6 sm:max-w-[280px] sm:text-[11px] sm:leading-relaxed">
+        {/* Mobile-only upper editorial focal block so tall 9:20 phone screens feel balanced */}
+        <div className="absolute inset-x-0 top-16 flex flex-col items-center px-6 text-center md:hidden">
+          <p className="text-green font-mono text-[10px] tracking-[0.22em] uppercase">
+            System Analyst · Industrial Engineering
+          </p>
+          <p className="font-display mt-2.5 max-w-[22ch] text-[1.45rem] leading-[1.18] font-semibold tracking-tight text-white sm:text-[1.75rem] [html[data-theme=light]_&]:text-ink">
+            {headline}
+          </p>
+          <div
+            aria-hidden="true"
+            className="from-transparent via-green/45 to-transparent mt-4 h-px w-24 bg-gradient-to-r"
+          />
+        </div>
+
+        {/* Positioning CLI caption: shown on md+ (mobile uses the upper editorial block above) */}
+        <p className="text-muted absolute bottom-24 left-6 hidden max-w-[280px] font-mono text-[11px] leading-relaxed md:block">
           <span className="text-green-dim">{"// "}</span>
           turning operational bottlenecks into verified systems
           <span
