@@ -59,6 +59,7 @@ const nextConfig: NextConfig = {
   // Dev only: allow HMR and dev resources when the site is opened at 127.0.0.1.
   allowedDevOrigins: ["127.0.0.1"],
   cacheComponents: true,
+  experimental: { optimizePackageImports: ["radix-ui", "lucide-react"] },
   partialPrefetching: true,
   // PRD section 11: modern image formats for next/image.
   images: { formats: ["image/avif", "image/webp"] },

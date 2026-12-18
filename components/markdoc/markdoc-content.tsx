@@ -6,7 +6,7 @@ import { Missing } from "@/components/content/missing";
 import { markdocConfig, validateMarkdoc } from "@/lib/markdoc";
 import { cn } from "@/lib/utils";
 
-import { ZoomableFigure } from "./zoomable-figure";
+const ZoomableFigure = dynamic(() => import("./zoomable-figure").then((m) => m.ZoomableFigure));
 
 const ArtifactModal = dynamic(() => import("./artifact-modal").then((m) => m.ArtifactModal));
 

@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
 
 import cutout from "../../public/images/profile/desi-portrait-cutout.png";
+import type { DrawHeroOrbitFn } from "./hero-orbit-ring";
 
 type Particle = {
   tx: number;
@@ -75,6 +76,11 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
   useEffect(() => {
     revealedRef.current = revealed;
     document.documentElement.dataset.heroMode = revealed ? "revealed" : "dots";
+    if (revealed && !drawOrbitRef.current) {
+      void import("./hero-orbit-ring").then((m) => {
+        drawOrbitRef.current = m.drawHeroOrbitRing;
+      });
+    }
   }, [revealed]);
 
   const sectionRef = useRef<HTMLElement>(null);
@@ -83,6 +89,7 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
   const backOrbitRef = useRef<HTMLCanvasElement>(null);
   const frontOrbitRef = useRef<HTMLCanvasElement>(null);
   const orbitAlphaRef = useRef(reduced ? 1 : 0);
+  const drawOrbitRef = useRef<DrawHeroOrbitFn | null>(null);
   const particlesRef = useRef<Particle[]>([]);
   const orbitRef = useRef({ targetYaw: 0, targetPitch: 0, yaw: 0, pitch: 0 });
   const pointerRef = useRef({ x: -9999, y: -9999, active: false });
@@ -354,162 +361,20 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
         }
       }
 
-      // 3D Extruded Cylindrical Orbiting "ANALYST" Ring (REVEAL mode only, dual-canvas sandwich).
-      const backOrbit = backOrbitRef.current;
-      const frontOrbit = frontOrbitRef.current;
-      if (backOrbit && frontOrbit) {
-        const targetAlpha = revealedRef.current ? 1 : 0;
-        const isReducedMotion = window.matchMedia(REDUCED_QUERY).matches;
-        if (isReducedMotion) {
-          orbitAlphaRef.current = targetAlpha;
-        } else {
-          orbitAlphaRef.current += (targetAlpha - orbitAlphaRef.current) * 0.08;
-        }
-        const oAlpha = orbitAlphaRef.current;
-        const sw = section.clientWidth;
-        const sh = section.clientHeight;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-        if (backOrbit.width !== Math.round(sw * dpr) || backOrbit.height !== Math.round(sh * dpr)) {
-          backOrbit.width = Math.round(sw * dpr);
-          backOrbit.height = Math.round(sh * dpr);
-          frontOrbit.width = Math.round(sw * dpr);
-          frontOrbit.height = Math.round(sh * dpr);
-        }
-
-        const bCtx = backOrbit.getContext("2d");
-        const fCtx = frontOrbit.getContext("2d");
-        if (bCtx && fCtx) {
-          bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          fCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          bCtx.clearRect(0, 0, sw, sh);
-          fCtx.clearRect(0, 0, sw, sh);
-
-          if (oAlpha > 0.008 && sw > 0 && sh > 0) {
-            const isLight = themeRef.current === "light";
-            const ringText = "ANALYST  ·  ANALYST  ·  ";
-            const chars = ringText.length;
-            const radius = Math.max(195, Math.min(sw * 0.39, 410));
-            const centerX = sw * 0.5;
-            // Mid-torso center so back arc sits behind shoulders/head & front arc dips across lower blazer/waist.
-            const centerY = sh * (sw < 640 ? 0.63 : 0.61);
-            const pitch = (15 * Math.PI) / 180;
-            const roll = (-6 * Math.PI) / 180;
-            const cosP = Math.cos(pitch);
-            const sinP = Math.sin(pitch);
-            const cosR = Math.cos(roll);
-            const sinR = Math.sin(roll);
-            const fov = 920;
-
-            const ptrYawOff = orbitRef.current.yaw * 0.5;
-            const spin = isReducedMotion ? 0.35 : (now / 1000) * 0.18 + ptrYawOff;
-            const baseFont = Math.max(44, Math.min(sw * 0.068, 92));
-            const titleEl = document.getElementById("hero-title");
-            const displayFont = titleEl
-              ? getComputedStyle(titleEl).fontFamily
-              : '"Space Grotesk", system-ui, sans-serif';
-
-            type Glyph = {
-              ch: string;
-              sx: number;
-              sy: number;
-              sz: number;
-              scale: number;
-              cosT: number;
-              sinT: number;
-              normZ: number;
-            };
-            const backGlyphs: Glyph[] = [];
-            const frontGlyphs: Glyph[] = [];
-
-            for (let i = 0; i < chars; i += 1) {
-              const ch = ringText[i]!;
-              if (ch === " ") continue;
-              const theta = (i / chars) * Math.PI * 2 + spin;
-              const sinT = Math.sin(theta);
-              const cosT = Math.cos(theta);
-
-              // Cylinder point: front facing viewer when cosT > 0.
-              const x0 = sinT * radius;
-              const z0 = cosT * radius;
-              const y0 = 0;
-
-              // Tilt pitch around X (front dips down when z0 > 0, back rises up when z0 < 0).
-              const y1 = y0 * cosP + z0 * sinP;
-              const z1 = -y0 * sinP + z0 * cosP;
-
-              // Subtle diagonal roll around Z.
-              const x2 = x0 * cosR - y1 * sinR;
-              const y2 = x0 * sinR + y1 * cosR;
-
-              const scale = fov / Math.max(260, fov - z1);
-              const sx = centerX + x2 * scale;
-              const sy = centerY + y2 * scale;
-              const normZ = z1 / radius;
-              const g: Glyph = { ch, sx, sy, sz: z1, scale, cosT, sinT, normZ };
-              if (z1 < 0) backGlyphs.push(g);
-              else frontGlyphs.push(g);
-            }
-
-            const drawPass = (
-              targetCtx: CanvasRenderingContext2D,
-              list: Glyph[],
-              isFront: boolean,
-            ) => {
-              // Painter's algorithm: farthest first.
-              list.sort((a, b) => a.sz - b.sz);
-              targetCtx.textAlign = "center";
-              targetCtx.textBaseline = "middle";
-              const depthSlices = isFront ? 5 : 3;
-
-              for (let i = 0; i < list.length; i += 1) {
-                const g = list[i]!;
-                const horizSquash = Math.max(0.14, Math.abs(g.cosT));
-                const alpha = isFront
-                  ? (0.62 + 0.38 * Math.min(1, g.normZ)) * oAlpha
-                  : (0.26 + 0.19 * Math.max(0, 1 + g.normZ)) * oAlpha;
-
-                targetCtx.save();
-                targetCtx.translate(g.sx, g.sy);
-                targetCtx.rotate(roll);
-                targetCtx.scale(horizSquash, 1);
-                targetCtx.font = `700 ${Math.round(baseFont * g.scale)}px ${displayFont}`;
-
-                // 3D stepped extrusion slices behind the front glyph face.
-                for (let d = depthSlices; d >= 1; d -= 1) {
-                  const ox = -g.sinT * d * 1.45 * g.scale;
-                  const oy = d * 1.65 * g.scale;
-                  targetCtx.globalAlpha = alpha * (isFront ? 0.58 : 0.42);
-                  targetCtx.fillStyle = isLight ? "#0b3b1b" : d > 2 ? "#0d4a22" : "#166534";
-                  targetCtx.fillText(g.ch, ox, oy);
-                }
-
-                // Crisp front glyph face.
-                targetCtx.globalAlpha = alpha;
-                targetCtx.fillStyle = isLight
-                  ? isFront
-                    ? "#0f762e"
-                    : "#14532d"
-                  : isFront
-                    ? "#2cff56"
-                    : "#1f9e3a";
-                targetCtx.fillText(g.ch, 0, 0);
-
-                // Subtle specular top-edge highlight on near-front glyphs.
-                if (isFront && !isLight && g.normZ > 0.45) {
-                  targetCtx.globalAlpha = alpha * 0.32 * (g.normZ - 0.45) * 1.8;
-                  targetCtx.fillStyle = "#d9ffe2";
-                  targetCtx.fillText(g.ch, 0, -1.2);
-                }
-                targetCtx.restore();
-              }
-              targetCtx.globalAlpha = 1;
-            };
-
-            drawPass(bCtx, backGlyphs, false);
-            drawPass(fCtx, frontGlyphs, true);
-          }
-        }
+      // 3D Extruded Cylindrical Orbiting "ANALYST" Ring (lazy-loaded on REVEAL mode).
+      const drawOrbit = drawOrbitRef.current;
+      if (drawOrbit && backOrbitRef.current && frontOrbitRef.current) {
+        drawOrbit({
+          section,
+          backOrbit: backOrbitRef.current,
+          frontOrbit: frontOrbitRef.current,
+          revealed: revealedRef.current,
+          isReducedMotion: window.matchMedia(REDUCED_QUERY).matches,
+          isLight: themeRef.current === "light",
+          yaw: orbitRef.current.yaw,
+          now,
+          alphaRef: orbitAlphaRef,
+        });
       }
 
       rafRef.current = requestAnimationFrame(render);

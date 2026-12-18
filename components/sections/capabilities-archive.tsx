@@ -3,7 +3,7 @@
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -75,7 +75,6 @@ function CapabilitiesArchive({ items }: { items: readonly DossierItem[] }) {
 
   const railRef = useRef<HTMLOListElement>(null);
   const cardRefs = useRef<(HTMLLIElement | null)[]>([]);
-  const rafRef = useRef<number>(0);
 
   const openItem = items.find((item) => item.key === openKey) ?? null;
 
@@ -88,75 +87,34 @@ function CapabilitiesArchive({ items }: { items: readonly DossierItem[] }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [openKey]);
 
-  // Continuous scroll-driven depth-of-field focus blur on mobile (< 768px).
-  // Uses optical blur + desaturation + 3D perspective scale without lowering CSS opacity
-  // so WCAG AA foreground/background text contrast remains >= 4.5:1 in Light & Dark modes.
-  const updateMobileFocus = useCallback(() => {
-    const rail = railRef.current;
-    if (!rail) return;
-    const isMobile = window.innerWidth < 768;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (!isMobile) {
-      cardRefs.current.forEach((el) => {
-        if (!el) return;
-        el.style.transform = "";
-        el.style.filter = "";
-      });
-      return;
-    }
-
-    const railRect = rail.getBoundingClientRect();
-    const railCenter = railRect.left + railRect.width * 0.5;
-    let closestIdx = 0;
-    let closestDist = Infinity;
-
-    cardRefs.current.forEach((el, idx) => {
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const cardCenter = rect.left + rect.width * 0.5;
-      const signed = (cardCenter - railCenter) / Math.max(1, railRect.width * 0.58);
-      const d = Math.min(1, Math.abs(signed));
-      if (d < closestDist) {
-        closestDist = d;
-        closestIdx = idx;
-      }
-      if (reduced) {
-        el.style.transform = "";
-        el.style.filter = "";
-      } else {
-        const scale = 1 - d * 0.14;
-        const blur = d * 3.5;
-        const sat = 1 - d * 0.4;
-        const rotY = Math.max(-14, Math.min(14, -signed * 14));
-        el.style.transform = `perspective(900px) scale(${scale.toFixed(3)}) rotateY(${rotY.toFixed(1)}deg)`;
-        el.style.filter =
-          blur > 0.15 ? `blur(${blur.toFixed(2)}px) saturate(${sat.toFixed(2)})` : "none";
-      }
-    });
-
-    setMobileIdx(closestIdx);
-  }, []);
-
+  // Load mobile DOF focus logic only on narrow (< 768px) viewports.
   useEffect(() => {
     if (openKey) return;
     const rail = railRef.current;
     if (!rail) return;
 
-    const schedule = () => {
-      cancelAnimationFrame(rafRef.current);
-      rafRef.current = requestAnimationFrame(updateMobileFocus);
+    let cancelled = false;
+    let detach: (() => void) | null = null;
+    let loading = false;
+
+    const ensureMobileDof = () => {
+      if (window.innerWidth >= 768 || detach || loading) return;
+      loading = true;
+      void import("./capabilities-mobile-dof").then((m) => {
+        loading = false;
+        if (cancelled) return;
+        detach = m.attachMobileDofFocus(rail, () => cardRefs.current, setMobileIdx);
+      });
     };
 
-    schedule();
-    rail.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule, { passive: true });
+    ensureMobileDof();
+    window.addEventListener("resize", ensureMobileDof, { passive: true });
     return () => {
-      cancelAnimationFrame(rafRef.current);
-      rail.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      cancelled = true;
+      window.removeEventListener("resize", ensureMobileDof);
+      detach?.();
     };
-  }, [openKey, updateMobileFocus]);
+  }, [openKey]);
 
   function scrollToMobileCard(idx: number) {
     const clamped = Math.max(0, Math.min(items.length - 1, idx));
