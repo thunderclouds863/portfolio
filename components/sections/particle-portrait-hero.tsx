@@ -491,12 +491,14 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
           <span className="sr-only"> — Desi Armanda Sari. {headline}</span>
         </h1>
       </div>
-      <canvas
-        ref={backOrbitRef}
-        aria-hidden="true"
-        data-hero-orbit-back=""
-        className="pointer-events-none absolute inset-0 z-10 size-full blur-[1.1px]"
-      />
+      {revealed ? (
+        <canvas
+          ref={backOrbitRef}
+          aria-hidden="true"
+          data-hero-orbit-back=""
+          className="pointer-events-none absolute inset-0 z-10 size-full blur-[1.1px]"
+        />
+      ) : null}
 
       {/* Layer 3 (z-20): Centered Cutout Portrait (Sobel 3D Particle Cloud <-> Slow-Shutter Reveal) */}
       <div
@@ -574,12 +576,14 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
       </div>
 
       {/* Front 3D Orbit Canvas (z-30, sweeps in front of lower blazer/waist, never obscures face) */}
-      <canvas
-        ref={frontOrbitRef}
-        aria-hidden="true"
-        data-hero-orbit-front=""
-        className="pointer-events-none absolute inset-0 z-30 size-full"
-      />
+      {revealed ? (
+        <canvas
+          ref={frontOrbitRef}
+          aria-hidden="true"
+          data-hero-orbit-front=""
+          className="pointer-events-none absolute inset-0 z-30 size-full"
+        />
+      ) : null}
 
       {/* Layer 4 (z-40): Minimal Edge Framing (strictly clear above orbit canvas, telemetry & dock) */}
       <div className="pointer-events-none absolute inset-0 z-40">

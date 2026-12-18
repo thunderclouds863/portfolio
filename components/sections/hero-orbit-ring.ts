@@ -1,3 +1,5 @@
+let cachedDisplayFont: string | null = null;
+
 export type HeroOrbitParams = {
   section: HTMLElement;
   backOrbit: HTMLCanvasElement;
@@ -75,10 +77,15 @@ export function drawHeroOrbitRing({
   const fov = 920;
   const spin = isReducedMotion ? 0.35 : (now / 1000) * 0.18 + yaw * 0.5;
   const baseFont = Math.max(44, Math.min(sw * 0.068, 92));
-  const titleEl = document.getElementById("hero-title");
-  const displayFont = titleEl
-    ? getComputedStyle(titleEl).fontFamily
-    : '"Space Grotesk", system-ui, sans-serif';
+  const displayFont =
+    cachedDisplayFont ??
+    (() => {
+      const titleEl = document.getElementById("hero-title");
+      cachedDisplayFont = titleEl
+        ? getComputedStyle(titleEl).fontFamily
+        : '"Space Grotesk", system-ui, sans-serif';
+      return cachedDisplayFont;
+    })();
 
   const backGlyphs: Glyph[] = [];
   const frontGlyphs: Glyph[] = [];
