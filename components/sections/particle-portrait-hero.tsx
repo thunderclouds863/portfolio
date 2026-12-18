@@ -389,10 +389,13 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
             const isLight = themeRef.current === "light";
             const ringText = "ANALYST  ·  ANALYST  ·  ";
             const chars = ringText.length;
-            const radius = Math.max(195, Math.min(sw * 0.39, 410));
+            const isMobile = sw < 768;
+            const radius = isMobile
+              ? Math.max(128, Math.min(sw * 0.38, 175))
+              : Math.max(210, Math.min(sw * 0.39, 410));
             const centerX = sw * 0.5;
             // Mid-torso center so back arc sits behind shoulders/head & front arc dips across lower blazer/waist.
-            const centerY = sh * (sw < 640 ? 0.63 : 0.61);
+            const centerY = sh * (isMobile ? 0.68 : 0.61);
             const pitch = (15 * Math.PI) / 180;
             const roll = (-6 * Math.PI) / 180;
             const cosP = Math.cos(pitch);
@@ -403,7 +406,7 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
 
             const ptrYawOff = orbitRef.current.yaw * 0.5;
             const spin = isReducedMotion ? 0.35 : (now / 1000) * 0.18 + ptrYawOff;
-            const baseFont = Math.max(44, Math.min(sw * 0.068, 92));
+            const baseFont = isMobile ? Math.max(28, Math.min(sw * 0.088, 42)) : Math.max(44, Math.min(sw * 0.068, 92));
             const titleEl = document.getElementById("hero-title");
             const displayFont = titleEl
               ? getComputedStyle(titleEl).fontFamily
@@ -612,7 +615,7 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
       </div>
 
       {/* Layer 2 (z-10): Edge-to-Edge Giant Background Typography (Dot Mode) + Back 3D Orbit Canvas (Reveal Mode) */}
-      <div className="pointer-events-none absolute inset-x-0 top-[42%] z-10 flex -translate-y-1/2 justify-center overflow-hidden px-2 select-none">
+      <div className="pointer-events-none absolute inset-x-0 top-[56%] z-10 flex -translate-y-1/2 justify-center overflow-hidden px-2 select-none md:top-[42%]">
         <h1
           id="hero-title"
           className={cn(
@@ -636,9 +639,8 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
       {/* Layer 3 (z-20): Centered Cutout Portrait (Sobel 3D Particle Cloud <-> Slow-Shutter Reveal) */}
       <div
         ref={bustRef}
-        className="pointer-events-none absolute bottom-0 left-1/2 z-20 -translate-x-1/2"
+        className="pointer-events-none absolute bottom-0 left-1/2 z-20 h-[56svh] max-w-[92vw] -translate-x-1/2 sm:h-[62svh] md:h-[clamp(480px,80svh,860px)] md:max-w-none"
         style={{
-          height: "clamp(480px, 80svh, 860px)",
           aspectRatio: `${cutout.width} / ${cutout.height}`,
         }}
       >
@@ -718,8 +720,22 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
 
       {/* Layer 4 (z-40): Minimal Edge Framing (strictly clear above orbit canvas, telemetry & dock) */}
       <div className="pointer-events-none absolute inset-0 z-40">
-        {/* Positioning CLI caption: top-left below header on narrow phones, bottom-left on sm+ */}
-        <p className="text-muted absolute top-14 left-3.5 max-w-[240px] font-mono text-[10px] leading-snug sm:top-auto sm:bottom-24 sm:left-6 sm:max-w-[280px] sm:text-[11px] sm:leading-relaxed">
+        {/* Mobile-only upper editorial focal block so tall 9:20 phone screens feel balanced */}
+        <div className="absolute inset-x-0 top-16 flex flex-col items-center px-6 text-center md:hidden">
+          <p className="text-green font-mono text-[10px] tracking-[0.22em] uppercase">
+            System Analyst · Industrial Engineering
+          </p>
+          <p className="font-display mt-2.5 max-w-[22ch] text-[1.45rem] leading-[1.18] font-semibold tracking-tight text-white sm:text-[1.75rem] [html[data-theme=light]_&]:text-ink">
+            {headline}
+          </p>
+          <div
+            aria-hidden="true"
+            className="from-transparent via-green/45 to-transparent mt-4 h-px w-24 bg-gradient-to-r"
+          />
+        </div>
+
+        {/* Positioning CLI caption: shown on md+ (mobile uses the upper editorial block above) */}
+        <p className="text-muted absolute bottom-24 left-6 hidden max-w-[280px] font-mono text-[11px] leading-relaxed md:block">
           <span className="text-green-dim">{"// "}</span>
           turning operational bottlenecks into verified systems
           <span

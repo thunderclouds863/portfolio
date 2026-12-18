@@ -3,7 +3,9 @@ import { Suspense } from "react";
 
 import { Missing } from "@/components/content/missing";
 import { SubpageBackBar } from "@/components/layout/subpage-nav";
+import { PageDepthBackdrop } from "@/components/motion/page-depth-backdrop";
 import { FilterChips } from "@/components/projects/filter-chips";
+import { ProjectDepthStack } from "@/components/projects/project-depth-stack";
 import { ProjectsVisitedTracker } from "@/components/projects/project-discovery";
 import { ProjectFilter } from "@/components/projects/project-filter";
 import { ProjectCard } from "@/components/ui/project-card";
@@ -39,6 +41,7 @@ export default async function ProjectsPage() {
 
   return (
     <div className="mx-auto flex max-w-[1160px] flex-col gap-10 px-5 pt-24 pb-28 md:px-8 md:pt-28">
+      <PageDepthBackdrop />
       <ProjectsVisitedTracker projects={discoveryProjects} />
       <SubpageBackBar backHref="/" backLabel="Back to home" current="Projects" />
 
@@ -69,21 +72,30 @@ export default async function ProjectsPage() {
       {projects.length === 0 ? (
         <Missing what="published projects (IN-05)" />
       ) : (
-        <ul
-          data-project-list=""
-          className="border-border divide-border flex flex-col divide-y border-y"
-        >
-          {projects.map((project, i) => (
-            <li key={project.slug} data-caps={values[i]} className="py-10 first:pt-8 md:py-14">
-              <ProjectCard
-                project={project}
-                headingLevel="h2"
-                lcp={i === 0}
-                badge={String(i + 1).padStart(2, "0")}
-              />
-            </li>
-          ))}
-        </ul>
+        <ProjectDepthStack>
+          <ul data-project-list="" className="flex flex-col gap-6 md:gap-10">
+            {projects.map((project, i) => (
+              <li
+                key={project.slug}
+                data-caps={values[i]}
+                className="md:sticky md:top-24"
+                style={{ zIndex: i + 1 }}
+              >
+                <div
+                  data-depth-card=""
+                  className="bg-bg/95 border-border rounded-2xl border p-6 shadow-2xl backdrop-blur-md transition-[transform,opacity,filter] duration-150 ease-out will-change-transform sm:p-8"
+                >
+                  <ProjectCard
+                    project={project}
+                    headingLevel="h2"
+                    lcp={i === 0}
+                    badge={String(i + 1).padStart(2, "0")}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </ProjectDepthStack>
       )}
     </div>
   );
