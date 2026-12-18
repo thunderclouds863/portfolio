@@ -10,7 +10,6 @@ export type ArtifactCallout = {
   id: string;
   label: string;
   detail: string;
-  /** Optional percentage coordinates (0-100) for pointer pin; omit to hide pin. */
   x?: number;
   y?: number;
   targetId?: string;
@@ -55,9 +54,9 @@ function AnnotatedArtifactSplit({ items, fallbackVisual, className }: AnnotatedA
   const active = items.find((i) => i.id === activeId) ?? items[0];
 
   return (
-    <div className={cn("grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-10", className)}>
-      {/* Artifact Stage + Pointer Callout */}
-      <div className="flex flex-col gap-3 lg:sticky lg:top-[calc(var(--nav-height)+2rem)] lg:col-span-7">
+    <div className={cn("grid min-w-0 gap-8 lg:grid-cols-12 lg:items-start lg:gap-10", className)}>
+      {/* Stage artefak + pin penunjuk */}
+      <div className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-[calc(var(--nav-height)+2rem)] lg:col-span-7">
         <div className="border-border/75 bg-panel/40 relative overflow-hidden rounded-2xl border">
           {active.visual ?? fallbackVisual}
 
@@ -74,15 +73,17 @@ function AnnotatedArtifactSplit({ items, fallbackVisual, className }: AnnotatedA
           ) : null}
         </div>
 
-        {/* Active Leader Line + Caption */}
-        <div className="border-border/60 bg-bg/70 flex items-start justify-between gap-4 rounded-xl border px-4 py-3 backdrop-blur-md">
+        {/* Leader line + reasoning aktif */}
+        <div className="border-border/60 bg-bg/70 flex min-w-0 items-start justify-between gap-4 rounded-xl border px-4 py-3 backdrop-blur-md">
           <div className="flex min-w-0 items-start gap-3">
             <span aria-hidden="true" className="bg-amber mt-2 h-px w-6 shrink-0" />
             <div className="min-w-0">
               <p className="text-amber font-mono text-[11px] tracking-[0.14em] uppercase">
                 {active.label}
               </p>
-              <p className="text-muted mt-0.5 text-xs leading-relaxed">{active.detail}</p>
+              <p className="text-muted mt-0.5 text-xs leading-relaxed break-words">
+                {active.detail}
+              </p>
             </div>
           </div>
           {active.targetId ? (
@@ -96,12 +97,12 @@ function AnnotatedArtifactSplit({ items, fallbackVisual, className }: AnnotatedA
         </div>
       </div>
 
-      {/* Reasoning Index (no inner scrollbar) */}
-      <ol className="flex flex-col gap-3 lg:col-span-5">
+      {/* Daftar callout (tanpa inner scrollbar) */}
+      <ol className="flex min-w-0 flex-col gap-3 lg:col-span-5">
         {items.map((item, idx) => {
           const isActive = item.id === active.id;
           return (
-            <li key={item.id}>
+            <li key={item.id} className="min-w-0">
               <button
                 type="button"
                 onClick={() => {
@@ -113,25 +114,25 @@ function AnnotatedArtifactSplit({ items, fallbackVisual, className }: AnnotatedA
                   }
                 }}
                 className={cn(
-                  "group flex w-full flex-col gap-1.5 rounded-xl border p-4 text-left transition-colors duration-(--dur-fast)",
+                  "group flex w-full min-w-0 flex-col gap-1.5 rounded-xl border p-4 text-left transition-colors duration-(--dur-fast)",
                   isActive
                     ? "border-amber/70 bg-panel/75"
                     : "border-border/60 bg-bg/45 hover:border-green/50",
                 )}
               >
-                <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
-                  <span className={isActive ? "text-amber" : "text-green-dim"}>
+                <div className="flex min-w-0 items-center justify-between gap-2 font-mono text-[11px]">
+                  <span className={cn("truncate", isActive ? "text-amber" : "text-green-dim")}>
                     {`${String(idx + 1).padStart(2, "0")} // ${item.label}`}
                   </span>
                   <ArrowUpRight
                     aria-hidden="true"
                     className={cn(
-                      "size-3.5 transition-transform",
+                      "size-3.5 shrink-0 transition-transform",
                       isActive ? "text-amber translate-x-0.5 -translate-y-0.5" : "text-muted",
                     )}
                   />
                 </div>
-                <p className="text-muted text-xs leading-relaxed">{item.detail}</p>
+                <p className="text-muted text-xs leading-relaxed break-words">{item.detail}</p>
               </button>
             </li>
           );

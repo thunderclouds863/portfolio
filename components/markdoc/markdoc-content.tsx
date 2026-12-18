@@ -69,7 +69,7 @@ function Embed({ src, title }: { src: string; title: string; height?: number }) 
   return (
     <aside
       aria-label={title}
-      className="bg-panel border-green-dim shadow-pixel my-6 overflow-hidden border-2"
+      className="bg-panel border-green-dim shadow-pixel my-6 max-w-full overflow-x-auto border-2"
     >
       <div className="border-green-dim flex flex-wrap items-center justify-between gap-2 border-b-2 px-4 py-2.5">
         <span className="text-label text-green">Published Peer-Reviewed Artifact</span>

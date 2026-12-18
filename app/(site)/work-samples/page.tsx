@@ -1,3 +1,4 @@
+import { HologramRingBackdrop } from "@/components/motion/hologram-ring-backdrop";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -74,7 +75,14 @@ function Sample({ sample, projectTitle }: { sample: WorkSampleView; projectTitle
       className="scroll-mt-24"
     >
       <div className="flex flex-col gap-6 p-5 md:p-8">
-        <header className="flex flex-col gap-2">
+        <header className="relative flex flex-col gap-2 overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 -top-10 -z-10 h-72 [mask-image:radial-gradient(ellipse_70%_65%_at_50%_40%,#000_35%,transparent_100%)] opacity-55"
+          >
+            <HologramRingBackdrop density="focal" className="h-full w-full" />
+          </div>
+
           <p className="text-meta text-amber text-xs">
             {`STAGE: ${STAGE_LABEL[sample.stage] ?? sample.stage} · ${sample.artifactType}`}
           </p>

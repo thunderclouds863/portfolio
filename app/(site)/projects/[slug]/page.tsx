@@ -79,7 +79,7 @@ async function CaseStudyContent({ params }: { params: PageProps<"/projects/[slug
     }));
 
   return (
-    <article className="mx-auto flex max-w-[1160px] flex-col gap-12 px-5 pt-24 pb-28 md:px-8 md:pt-28">
+    <article className="mx-auto flex w-full max-w-[1160px] flex-col gap-12 overflow-x-clip px-5 pt-24 pb-28 md:px-8 md:pt-28">
       <PageDepthBackdrop />
       <JsonLd data={project.isDraft ? null : caseStudyJsonLd(project)} />
 
