@@ -78,7 +78,7 @@ function Sample({ sample, projectTitle }: { sample: WorkSampleView; projectTitle
         <header className="relative flex flex-col gap-2 overflow-visible">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -inset-x-6 -top-24 -bottom-16 z-0 [mask-image:radial-gradient(ellipse_85%_70%_at_50%_52%,#000_35%,transparent_100%)] opacity-65"
+            className="pointer-events-none absolute inset-x-0 top-0 z-0 h-56 [mask-image:radial-gradient(closest-side,#000_15%,transparent_95%)] opacity-50 blur-[2px] sm:h-64"
           >
             <HologramRingBackdrop density="focal" className="h-full w-full" />
           </div>
@@ -90,7 +90,7 @@ function Sample({ sample, projectTitle }: { sample: WorkSampleView; projectTitle
             {sample.title}
           </h2>
           {sample.project && projectTitle ? (
-            <p className="text-meta text-xs">
+            <p className="text-meta relative z-10 text-xs">
               <span className="text-green-dim">from: </span>
               <Link
                 href={`/projects/${sample.project}`}
