@@ -56,53 +56,52 @@ function About({ profile, education }: AboutProps) {
         </div>
 
         <ParallaxDepthLayer offset={24} className="lg:col-span-5">
-          <div className="border-border/70 bg-panel/35 relative mb-5 overflow-hidden rounded-2xl border">
-            <HologramRingBackdrop density="subtle" className="h-44 sm:h-52" />
-            <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-4">
-              <span className="text-meta text-green font-mono text-[10px] tracking-[0.18em] uppercase">
-                Hologram // Identity Field
-              </span>
-              <span className="text-muted font-mono text-[11px]">
-                Emerald &amp; amber depth telemetry
-              </span>
-            </div>
-          </div>
-          <aside
-            aria-label="Facts"
-            className="border-border bg-panel/25 relative flex flex-col gap-4 overflow-hidden rounded-2xl border p-6 backdrop-blur-sm lg:p-7"
-          >
+          <div className="relative overflow-hidden rounded-2xl">
             <div
               aria-hidden="true"
-              className="from-green/10 to-amber/5 pointer-events-none absolute inset-0 -z-10 bg-gradient-to-br via-transparent"
-            />
-            <p className="text-meta text-green-dim text-xs">
-              <span className="text-amber">&gt;</span> cat about.txt
-            </p>
-            <dl className="flex flex-col gap-3">
-              <Fact label="education">
-                {education ? (
-                  <>
-                    {education.degree} {education.major}, {education.institution}
-                    <span className="text-meta text-muted block">
-                      {range ?? <Missing what="study dates" />}
-                      {isFilled(education.gpa) ? ` · grade ${education.gpa}` : null}
-                    </span>
-                  </>
-                ) : (
-                  <Missing what="education entry (IN-03)" />
-                )}
-              </Fact>
-              <Fact label="location">
-                <Val value={profile?.location} what="location (IN-10)" />
-              </Fact>
-              {profile && profile.preferredLocations.length > 0 ? (
-                <Fact label="available in">{profile.preferredLocations.join(" / ")}</Fact>
-              ) : null}
-              {education && education.focusAreas.length > 0 ? (
-                <Fact label="focus areas">{education.focusAreas.join(", ")}</Fact>
-              ) : null}
-            </dl>
-          </aside>
+              className="pointer-events-none absolute inset-0 z-0 [mask-image:radial-gradient(circle_at_50%_40%,#000_20%,transparent_75%)] opacity-35"
+            >
+              <HologramRingBackdrop density="focal" className="h-full w-full" />
+            </div>
+            <div className="relative z-10">
+              <aside
+                aria-label="Facts"
+                className="border-border bg-panel/10 relative flex flex-col gap-4 overflow-hidden rounded-2xl border p-6 backdrop-blur-[1px] lg:p-7"
+              >
+                <div
+                  aria-hidden="true"
+                  className="from-green/10 to-amber/5 pointer-events-none absolute inset-0 -z-10 bg-gradient-to-br via-transparent"
+                />
+                <p className="text-meta text-green-dim text-xs">
+                  <span className="text-amber">&gt;</span> cat about.txt
+                </p>
+                <dl className="flex flex-col gap-3">
+                  <Fact label="education">
+                    {education ? (
+                      <>
+                        {education.degree} {education.major}, {education.institution}
+                        <span className="text-meta text-muted block">
+                          {range ?? <Missing what="study dates" />}
+                          {isFilled(education.gpa) ? ` · grade ${education.gpa}` : null}
+                        </span>
+                      </>
+                    ) : (
+                      <Missing what="education entry (IN-03)" />
+                    )}
+                  </Fact>
+                  <Fact label="location">
+                    <Val value={profile?.location} what="location (IN-10)" />
+                  </Fact>
+                  {profile && profile.preferredLocations.length > 0 ? (
+                    <Fact label="available in">{profile.preferredLocations.join(" / ")}</Fact>
+                  ) : null}
+                  {education && education.focusAreas.length > 0 ? (
+                    <Fact label="focus areas">{education.focusAreas.join(", ")}</Fact>
+                  ) : null}
+                </dl>
+              </aside>{" "}
+            </div>
+          </div>
         </ParallaxDepthLayer>
       </Reveal>
     </Section>

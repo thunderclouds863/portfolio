@@ -74,19 +74,19 @@ function Sample({ sample, projectTitle }: { sample: WorkSampleView; projectTitle
       aria-labelledby={`${sample.slug}-title`}
       className="scroll-mt-24"
     >
-      <div className="flex flex-col gap-6 p-5 md:p-8">
-        <header className="relative flex flex-col gap-2 overflow-hidden">
+      <div className="relative flex flex-col gap-6 overflow-x-clip p-5 md:p-8">
+        <header className="relative flex flex-col gap-2 overflow-visible">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 -top-10 -z-10 h-72 [mask-image:radial-gradient(ellipse_70%_65%_at_50%_40%,#000_35%,transparent_100%)] opacity-55"
+            className="pointer-events-none absolute -inset-x-6 -top-24 -bottom-16 z-0 [mask-image:radial-gradient(ellipse_85%_70%_at_50%_52%,#000_35%,transparent_100%)] opacity-65"
           >
             <HologramRingBackdrop density="focal" className="h-full w-full" />
           </div>
 
-          <p className="text-meta text-amber text-xs">
+          <p className="text-meta text-amber relative z-10 text-xs">
             {`STAGE: ${STAGE_LABEL[sample.stage] ?? sample.stage} · ${sample.artifactType}`}
           </p>
-          <h2 id={`${sample.slug}-title`} className="text-display-2 text-green">
+          <h2 id={`${sample.slug}-title`} className="text-display-2 text-green relative z-10">
             {sample.title}
           </h2>
           {sample.project && projectTitle ? (
