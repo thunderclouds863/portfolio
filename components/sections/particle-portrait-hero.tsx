@@ -785,6 +785,12 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
           </a>
         </div>
       </div>
+      {/* Seamless bottom fade so Hero glow & bust dissolve cleanly into #projects */}
+      <div
+        aria-hidden="true"
+        data-hero-bottom-blend=""
+        className="from-bg via-bg/70 pointer-events-none absolute inset-x-0 bottom-0 z-30 h-36 bg-gradient-to-t to-transparent"
+      />
     </section>
   );
 }
