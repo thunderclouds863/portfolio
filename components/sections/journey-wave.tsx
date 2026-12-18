@@ -1,7 +1,7 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 
 import { formatYearMonth, isYearMonth, scopeShortLabel } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -45,10 +45,45 @@ function JourneyWave({ items, allowShowAll = false }: JourneyWaveProps) {
   const [activeIdx, setActiveIdx] = useState(Math.max(0, ordered.length - 1));
   const [expanded, setExpanded] = useState(false);
   const [showAll, setShowAll] = useState(false);
+  const [rippling, setRippling] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
   const waveScrollRef = useRef<HTMLDivElement>(null);
   const hasInteractedRef = useRef(false);
+  const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const active = ordered[activeIdx] ?? ordered[0];
+
+  // One-time silent entrance ripple when #journey enters the viewport (once per session).
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    try {
+      if (window.sessionStorage.getItem("desi-journey-rippled") === "1") return;
+    } catch {
+      // Ignore storage access restrictions.
+    }
+    let timer = 0;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        io.disconnect();
+        try {
+          window.sessionStorage.setItem("desi-journey-rippled", "1");
+        } catch {
+          // Ignore storage errors.
+        }
+        setRippling(true);
+        timer = window.setTimeout(() => setRippling(false), 960);
+      },
+      { threshold: 0.28 },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   // Center the active sine-wave milestone inside the horizontal scroll stage on narrow phones.
   useEffect(() => {
@@ -158,30 +193,96 @@ function JourneyWave({ items, allowShowAll = false }: JourneyWaveProps) {
 
   const progress = count > 1 ? activeIdx / (count - 1) : 1;
   const activeCurrent = !active.end && isYearMonth(active.start);
+  const adjacentRippleIdx = activeIdx > 0 ? activeIdx - 1 : count > 1 ? 1 : -1;
+
+  function stepBy(delta: number) {
+    setActiveIdx((prev) => Math.max(0, Math.min(count - 1, prev + delta)));
+    setExpanded(false);
+  }
+
+  function onStageKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      stepBy(-1);
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      stepBy(1);
+    }
+  }
+
+  function onCardPointerDown(e: PointerEvent<HTMLDivElement>) {
+    swipeStartRef.current = { x: e.clientX, y: e.clientY };
+  }
+
+  function onCardPointerUp(e: PointerEvent<HTMLDivElement>) {
+    const start = swipeStartRef.current;
+    swipeStartRef.current = null;
+    if (!start) return;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      stepBy(dx < 0 ? 1 : -1);
+    }
+  }
 
   return (
     <div
-      className="border-border grid items-center gap-10 border-y py-10 lg:grid-cols-12 lg:gap-12 lg:py-14 print:hidden"
+      ref={rootRef}
+      onKeyDown={onStageKeyDown}
+      className="border-border grid min-w-0 items-center gap-10 border-y py-10 lg:grid-cols-12 lg:gap-12 lg:py-14 print:hidden"
       data-journey-wave=""
     >
-      {/* Left ~38%: Giant translucent year numeral + active milestone details */}
-      <div key={active.slug} className="animate-fade-in flex min-w-0 flex-col gap-4 lg:col-span-5">
-        <div className="flex items-start justify-between gap-4">
+      {/* Left ~38%: Giant translucent year numeral + tactical stepper + active milestone details */}
+      <div
+        key={active.slug}
+        onPointerDown={onCardPointerDown}
+        onPointerUp={onCardPointerUp}
+        className="animate-fade-in flex min-w-0 flex-col gap-4 lg:col-span-5"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-4">
           <span
             aria-hidden="true"
             className="font-display text-[clamp(4.25rem,8.5vw,7.5rem)] leading-[0.82] font-bold tracking-tighter text-white/55 tabular-nums select-none"
           >
             {shortYear(active.start)}
           </span>
-          {allowShowAll ? (
-            <button
-              type="button"
-              onClick={() => setShowAll(true)}
-              className="border-border-strong text-muted hover:border-amber rounded-full border px-3 py-1 font-mono text-[11px] transition-colors hover:text-white"
-            >
-              Show all
-            </button>
-          ) : null}
+          <div className="flex flex-col items-end gap-2">
+            {/* Tactical stepper & counter (consistent with 01 / 03 in #projects) */}
+            <div className="flex items-center gap-1.5" data-journey-stepper="">
+              <button
+                type="button"
+                onClick={() => stepBy(-1)}
+                disabled={activeIdx === 0}
+                aria-label="Previous milestone"
+                className="border-border-strong bg-panel hover:border-amber inline-flex size-9 cursor-pointer items-center justify-center rounded-full border text-white transition-colors disabled:cursor-not-allowed disabled:opacity-35"
+              >
+                <ChevronLeft aria-hidden="true" className="size-4" />
+              </button>
+              <span className="min-w-[4.2rem] text-center font-mono text-xs text-white tabular-nums">
+                {String(activeIdx + 1).padStart(2, "0")}
+                <span className="text-muted mx-1">/</span>
+                <span className="text-muted">{String(count).padStart(2, "0")}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => stepBy(1)}
+                disabled={activeIdx === count - 1}
+                aria-label="Next milestone"
+                className="border-border-strong bg-panel hover:border-amber inline-flex size-9 cursor-pointer items-center justify-center rounded-full border text-white transition-colors disabled:cursor-not-allowed disabled:opacity-35"
+              >
+                <ChevronRight aria-hidden="true" className="size-4" />
+              </button>
+            </div>
+            {allowShowAll ? (
+              <button
+                type="button"
+                onClick={() => setShowAll(true)}
+                className="border-border-strong text-muted hover:border-amber cursor-pointer rounded-full border px-3 py-1 font-mono text-[11px] transition-colors hover:text-white"
+              >
+                Show all
+              </button>
+            ) : null}
+          </div>
         </div>
 
         <div className="flex flex-col gap-1.5">
@@ -259,37 +360,52 @@ function JourneyWave({ items, allowShowAll = false }: JourneyWaveProps) {
               role="group"
               aria-label="Career journey sine wave timeline"
             >
-              {/* Base wave */}
+              {/* Dim base wave track */}
               <path
                 d={wavePath}
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2"
-                className="text-border-strong"
+                className="text-border-strong opacity-45"
               />
-              {/* Illuminated active segment */}
+              {/* Illuminated active progress path (milestone 1 -> selected) */}
               <path
                 d={wavePath}
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2.5"
+                strokeWidth="2.75"
                 pathLength={100}
                 strokeDasharray="100"
                 strokeDashoffset={100 - progress * 100}
                 strokeLinecap="round"
                 className="text-green ease-pixel transition-[stroke-dashoffset] duration-700"
               />
+              {/* One-time silent entrance light ripple */}
+              {rippling ? (
+                <path
+                  d={wavePath}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                  pathLength={100}
+                  strokeDasharray="18 100"
+                  strokeLinecap="round"
+                  className="text-amber wave-ripple-line"
+                />
+              ) : null}
 
-              {/* Milestone nodes */}
+              {/* Milestone station nodes */}
               {nodes.map(({ item, x, y, isPeak }, idx) => {
                 const isSelected = idx === activeIdx;
+                const isRipplePing = rippling && idx === adjacentRippleIdx;
                 const stemEndY = isPeak ? y - 28 : y + 28;
                 const labelY = isPeak ? y - 40 : y + 48;
                 const yearY = isPeak ? y - 54 : y + 63;
                 const short = SHORT_LABELS[item.slug] ?? item.organization.slice(0, 12);
 
                 const hitTop = Math.min(y - 28, yearY - 14);
-                const hitBottom = Math.max(y + 28, yearY + 10);
+                const hitBottom = Math.max(y + 28, yearY + 12);
+                const pillY = isPeak ? yearY - 12 : labelY - 12;
 
                 return (
                   <g key={item.slug}>
@@ -302,10 +418,6 @@ function JourneyWave({ items, allowShowAll = false }: JourneyWaveProps) {
                         setActiveIdx(idx);
                         setExpanded(false);
                       }}
-                      onMouseEnter={() => {
-                        setActiveIdx(idx);
-                        setExpanded(false);
-                      }}
                       onKeyDown={(e) => {
                         if (e.key === "Enter" || e.key === " ") {
                           e.preventDefault();
@@ -313,40 +425,63 @@ function JourneyWave({ items, allowShowAll = false }: JourneyWaveProps) {
                           setExpanded(false);
                         }
                       }}
-                      className="cursor-pointer focus:outline-none"
+                      className="group/node cursor-pointer focus:outline-none"
                     >
-                      {/* Invisible hit area covering node, stem, and label */}
+                      {/* Unified >= 44x44px hit area covering node, stem, and label */}
                       <rect
                         x={x - 42}
                         y={hitTop}
                         width="84"
-                        height={hitBottom - hitTop}
+                        height={Math.max(48, hitBottom - hitTop)}
                         fill="transparent"
                       />
-                      {/* Soft halo ring for active dot */}
-                      {isSelected ? (
+                      {/* One-time adjacent ripple halo */}
+                      {isRipplePing ? (
                         <circle
                           cx={x}
                           cy={y}
-                          r="14"
-                          fill="rgb(44 255 86 / 0.16)"
+                          r="13"
+                          fill="none"
                           stroke="currentColor"
-                          strokeWidth="1"
-                          className="text-green/50"
+                          strokeWidth="1.5"
+                          className="text-amber animate-ping motion-reduce:animate-none"
                         />
                       ) : null}
-                      {/* Node dot */}
+                      {/* Soft pulsing beacon ring for active dot */}
+                      {isSelected ? (
+                        <>
+                          <circle
+                            cx={x}
+                            cy={y}
+                            r="14"
+                            fill="rgb(44 255 86 / 0.16)"
+                            stroke="currentColor"
+                            strokeWidth="1"
+                            className="text-green/60"
+                          />
+                          <circle
+                            cx={x}
+                            cy={y}
+                            r="10"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1"
+                            className="text-amber/70 animate-pulse motion-reduce:animate-none"
+                          />
+                        </>
+                      ) : null}
+                      {/* Node station dot (active filled core; inactive crisp hollow target ring) */}
                       <circle
                         cx={x}
                         cy={y}
-                        r={isSelected ? 6.5 : 4.5}
+                        r={isSelected ? 6.5 : 5.5}
                         className={cn(
                           "ease-pixel transition-all duration-300",
                           isSelected
                             ? "fill-amber stroke-bg stroke-2"
-                            : idx <= activeIdx
-                              ? "fill-green stroke-bg stroke-[1.5]"
-                              : "fill-panel stroke-border-strong stroke-2",
+                            : idx < activeIdx
+                              ? "fill-bg stroke-green group-hover/node:stroke-amber stroke-2"
+                              : "fill-bg stroke-border-strong group-hover/node:stroke-green stroke-2",
                         )}
                       />
                     </g>
@@ -365,6 +500,18 @@ function JourneyWave({ items, allowShowAll = false }: JourneyWaveProps) {
                         isSelected ? "text-amber" : "text-border-strong",
                       )}
                     />
+                    {/* Elevated pill backdrop behind active station label */}
+                    {isSelected ? (
+                      <rect
+                        x={x - 38}
+                        y={pillY}
+                        width="76"
+                        height="32"
+                        rx="10"
+                        aria-hidden="true"
+                        className="fill-panel stroke-amber/70 pointer-events-none stroke-1"
+                      />
+                    ) : null}
                     <text
                       x={x}
                       y={yearY}
@@ -395,6 +542,9 @@ function JourneyWave({ items, allowShowAll = false }: JourneyWaveProps) {
             </svg>
           </div>
         </div>
+        <p className="text-muted mt-2 text-right font-mono text-[10px] tracking-wide">
+          {count} milestones &middot; tap node or use &larr; &rarr;
+        </p>
       </div>
     </div>
   );

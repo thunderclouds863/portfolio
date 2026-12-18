@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
 
 import cutout from "../../public/images/profile/desi-portrait-cutout.png";
+import type { DrawHeroOrbitFn } from "./hero-orbit-ring";
 
 type Particle = {
   tx: number;
@@ -75,10 +76,20 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
   useEffect(() => {
     revealedRef.current = revealed;
     document.documentElement.dataset.heroMode = revealed ? "revealed" : "dots";
+    if (revealed && !drawOrbitRef.current) {
+      void import("./hero-orbit-ring").then((m) => {
+        drawOrbitRef.current = m.drawHeroOrbitRing;
+      });
+    }
   }, [revealed]);
 
+  const sectionRef = useRef<HTMLElement>(null);
   const bustRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const backOrbitRef = useRef<HTMLCanvasElement>(null);
+  const frontOrbitRef = useRef<HTMLCanvasElement>(null);
+  const orbitAlphaRef = useRef(reduced ? 1 : 0);
+  const drawOrbitRef = useRef<DrawHeroOrbitFn | null>(null);
   const particlesRef = useRef<Particle[]>([]);
   const orbitRef = useRef({ targetYaw: 0, targetPitch: 0, yaw: 0, pitch: 0 });
   const pointerRef = useRef({ x: -9999, y: -9999, active: false });
@@ -88,9 +99,10 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
   const rafRef = useRef<number>(0);
 
   useEffect(() => {
+    const section = sectionRef.current;
     const bust = bustRef.current;
     const canvas = canvasRef.current;
-    if (!bust || !canvas) return;
+    if (!section || !bust || !canvas) return;
 
     const readTheme = () => {
       themeRef.current = document.documentElement.dataset.theme === "light" ? "light" : "dark";
@@ -348,6 +360,23 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
           ctx.globalAlpha = 1;
         }
       }
+
+      // 3D Extruded Cylindrical Orbiting "ANALYST" Ring (lazy-loaded on REVEAL mode).
+      const drawOrbit = drawOrbitRef.current;
+      if (drawOrbit && backOrbitRef.current && frontOrbitRef.current) {
+        drawOrbit({
+          section,
+          backOrbit: backOrbitRef.current,
+          frontOrbit: frontOrbitRef.current,
+          revealed: revealedRef.current,
+          isReducedMotion: window.matchMedia(REDUCED_QUERY).matches,
+          isLight: themeRef.current === "light",
+          yaw: orbitRef.current.yaw,
+          now,
+          alphaRef: orbitAlphaRef,
+        });
+      }
+
       rafRef.current = requestAnimationFrame(render);
     };
 
@@ -399,6 +428,7 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
 
   return (
     <section
+      ref={sectionRef}
       id="top"
       aria-labelledby="hero-title"
       data-portrait-revealed={revealed ? "true" : "false"}
@@ -446,14 +476,14 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
         </span>
       </div>
 
-      {/* Layer 2 (z-10): Edge-to-Edge Giant Background Typography (~94vw) */}
+      {/* Layer 2 (z-10): Edge-to-Edge Giant Background Typography (Dot Mode) + Back 3D Orbit Canvas (Reveal Mode) */}
       <div className="pointer-events-none absolute inset-x-0 top-[42%] z-10 flex -translate-y-1/2 justify-center overflow-hidden px-2 select-none">
         <h1
           id="hero-title"
           className={cn(
-            "font-display ease-pixel text-center text-[clamp(4.75rem,20.5vw,22rem)] leading-[0.84] font-bold tracking-[-0.045em] whitespace-nowrap uppercase transition-all duration-700",
+            "font-display ease-pixel text-center text-[clamp(4.75rem,20.5vw,22rem)] leading-[0.84] font-bold tracking-[-0.045em] whitespace-nowrap uppercase transition-opacity duration-700",
             revealed
-              ? "text-green opacity-95"
+              ? "text-green opacity-0"
               : "text-white opacity-40 [html[data-theme=light]_&]:opacity-42",
           )}
         >
@@ -461,6 +491,14 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
           <span className="sr-only"> — Desi Armanda Sari. {headline}</span>
         </h1>
       </div>
+      {revealed ? (
+        <canvas
+          ref={backOrbitRef}
+          aria-hidden="true"
+          data-hero-orbit-back=""
+          className="pointer-events-none absolute inset-0 z-10 size-full blur-[1.1px]"
+        />
+      ) : null}
 
       {/* Layer 3 (z-20): Centered Cutout Portrait (Sobel 3D Particle Cloud <-> Slow-Shutter Reveal) */}
       <div
@@ -537,8 +575,18 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
         />
       </div>
 
-      {/* Layer 4 (z-30): Minimal Edge Framing (strictly clear above bottom telemetry & dock) */}
-      <div className="pointer-events-none absolute inset-0 z-30">
+      {/* Front 3D Orbit Canvas (z-30, sweeps in front of lower blazer/waist, never obscures face) */}
+      {revealed ? (
+        <canvas
+          ref={frontOrbitRef}
+          aria-hidden="true"
+          data-hero-orbit-front=""
+          className="pointer-events-none absolute inset-0 z-30 size-full"
+        />
+      ) : null}
+
+      {/* Layer 4 (z-40): Minimal Edge Framing (strictly clear above orbit canvas, telemetry & dock) */}
+      <div className="pointer-events-none absolute inset-0 z-40">
         {/* Positioning CLI caption: top-left below header on narrow phones, bottom-left on sm+ */}
         <p className="text-muted absolute top-14 left-3.5 max-w-[240px] font-mono text-[10px] leading-snug sm:top-auto sm:bottom-24 sm:left-6 sm:max-w-[280px] sm:text-[11px] sm:leading-relaxed">
           <span className="text-green-dim">{"// "}</span>

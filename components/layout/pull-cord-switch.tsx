@@ -290,7 +290,6 @@ function PullCordSwitch() {
     stopSpring();
     suppressNextClickRef.current = false;
     window.clearTimeout(suppressTimerRef.current);
-    setDragging(true);
     dragRef.current = {
       active: true,
       pointerId: event.pointerId,
@@ -311,6 +310,7 @@ function PullCordSwitch() {
 
     // Only capture pointer once an actual drag starts so normal clicks never hit WebKit capture quirks.
     if (drag.maxDy >= CLICK_SLOP) {
+      setDragging(true);
       try {
         if (!event.currentTarget.hasPointerCapture(event.pointerId)) {
           event.currentTarget.setPointerCapture(event.pointerId);
