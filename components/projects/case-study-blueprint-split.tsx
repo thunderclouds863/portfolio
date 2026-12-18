@@ -128,7 +128,7 @@ function CaseStudyBlueprintSplit({
                           : "border-border/70 bg-bg/50 text-muted hover:border-green/50 hover:text-white",
                       )}
                     >
-                      <span className="opacity-65 tabular-nums">
+                      <span className="tabular-nums opacity-65">
                         {String(idx + 1).padStart(2, "0")}
                       </span>
                       <span className="max-w-[20ch] truncate">{h.title}</span>

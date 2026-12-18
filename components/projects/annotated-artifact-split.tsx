@@ -23,11 +23,7 @@ type AnnotatedArtifactSplitProps = {
   className?: string;
 };
 
-function AnnotatedArtifactSplit({
-  items,
-  fallbackVisual,
-  className,
-}: AnnotatedArtifactSplitProps) {
+function AnnotatedArtifactSplit({ items, fallbackVisual, className }: AnnotatedArtifactSplitProps) {
   const [activeId, setActiveId] = useState<string>(items[0]?.id ?? "");
 
   useEffect(() => {
@@ -81,12 +77,9 @@ function AnnotatedArtifactSplit({
         {/* Active Leader Line + Caption */}
         <div className="border-border/60 bg-bg/70 flex items-start justify-between gap-4 rounded-xl border px-4 py-3 backdrop-blur-md">
           <div className="flex min-w-0 items-start gap-3">
-            <span
-              aria-hidden="true"
-              className="bg-amber mt-2 h-px w-6 shrink-0"
-            />
+            <span aria-hidden="true" className="bg-amber mt-2 h-px w-6 shrink-0" />
             <div className="min-w-0">
-              <p className="font-mono text-[11px] tracking-[0.14em] text-amber uppercase">
+              <p className="text-amber font-mono text-[11px] tracking-[0.14em] uppercase">
                 {active.label}
               </p>
               <p className="text-muted mt-0.5 text-xs leading-relaxed">{active.detail}</p>
@@ -114,7 +107,9 @@ function AnnotatedArtifactSplit({
                 onClick={() => {
                   setActiveId(item.id);
                   if (item.targetId) {
-                    document.getElementById(item.targetId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    document
+                      .getElementById(item.targetId)
+                      ?.scrollIntoView({ behavior: "smooth", block: "start" });
                   }
                 }}
                 className={cn(

@@ -241,7 +241,14 @@ function PointCloudTunnelCanvas({ activeIdx }: { activeIdx: number }) {
       // Subtle radial core glow at the vanishing point
       const coreX = cx + curveX * 140;
       const coreY = cy - 12;
-      const grad = ctx.createRadialGradient(coreX, coreY, 8, coreX, coreY, Math.max(width, height) * 0.55);
+      const grad = ctx.createRadialGradient(
+        coreX,
+        coreY,
+        8,
+        coreX,
+        coreY,
+        Math.max(width, height) * 0.55,
+      );
       if (isLight) {
         grad.addColorStop(0, "rgba(15, 118, 46, 0.14)");
         grad.addColorStop(0.5, "rgba(15, 118, 46, 0.03)");
@@ -262,7 +269,8 @@ function PointCloudTunnelCanvas({ activeIdx }: { activeIdx: number }) {
         for (let s = 0; s <= 18; s += 1) {
           const z = 120 + (s / 18) * (MAX_Z - 120);
           const depth = z / MAX_Z;
-          const bendX = Math.sin(depth * Math.PI * 0.9 + now * 0.00025) * 90 + curveX * depth * depth * 320;
+          const bendX =
+            Math.sin(depth * Math.PI * 0.9 + now * 0.00025) * 90 + curveX * depth * depth * 320;
           const bendY = depth * depth * 45;
           const wx = l * (radiusX * 0.28) + bendX;
           const wy = radiusY * 0.78 + bendY;

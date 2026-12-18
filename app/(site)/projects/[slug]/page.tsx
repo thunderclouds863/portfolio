@@ -75,13 +75,7 @@ async function CaseStudyContent({ params }: { params: PageProps<"/projects/[slug
       id: `gallery-${idx + 1}`,
       label: g.alt || `Artifact ${idx + 1}`,
       detail: g.caption || g.alt || "Verified project artifact.",
-      visual: (
-        <ZoomableFigure
-          src={g.image}
-          alt={g.alt}
-          caption={g.caption || undefined}
-        />
-      ),
+      visual: <ZoomableFigure src={g.image} alt={g.alt} caption={g.caption || undefined} />,
     }));
 
   return (
