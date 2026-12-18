@@ -1,18 +1,16 @@
 "use client";
 
-import {
-  ArrowLeft,
-  ArrowRight,
-  ArrowUpRight,
-  ChevronLeft,
-  ChevronRight,
-  ExternalLink,
-  FileText,
-} from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
+
+const LazyCapabilitiesDossierOpen = dynamic(
+  () => import("./capabilities-dossier-open").then((m) => m.CapabilitiesDossierOpen),
+  { ssr: false },
+);
 
 export type DossierEvidence = {
   slug: string;
@@ -68,7 +66,7 @@ const ACCENT_STYLES: Record<
 
 /**
  * Tactile "Hanging Archive Dossiers" (desktop md+ 3-folder index rail with hover sheet peek
- * & 3D unfold view) + Mobile (< md) horizontal snap-scroll depth-of-field focus carousel.
+ * & lazy-loaded 3D unfold view) + Mobile (< md) horizontal snap-scroll depth-of-field carousel.
  */
 function CapabilitiesArchive({ items }: { items: readonly DossierItem[] }) {
   const [openKey, setOpenKey] = useState<string | null>(null);
@@ -81,7 +79,6 @@ function CapabilitiesArchive({ items }: { items: readonly DossierItem[] }) {
 
   const openItem = items.find((item) => item.key === openKey) ?? null;
 
-  // Close open dossier on Escape key.
   useEffect(() => {
     if (!openKey) return;
     const onKey = (e: KeyboardEvent) => {
@@ -92,6 +89,8 @@ function CapabilitiesArchive({ items }: { items: readonly DossierItem[] }) {
   }, [openKey]);
 
   // Continuous scroll-driven depth-of-field focus blur on mobile (< 768px).
+  // Uses optical blur + desaturation + 3D perspective scale without lowering CSS opacity
+  // so WCAG AA foreground/background text contrast remains >= 4.5:1 in Light & Dark modes.
   const updateMobileFocus = useCallback(() => {
     const rail = railRef.current;
     if (!rail) return;
@@ -102,7 +101,6 @@ function CapabilitiesArchive({ items }: { items: readonly DossierItem[] }) {
       cardRefs.current.forEach((el) => {
         if (!el) return;
         el.style.transform = "";
-        el.style.opacity = "";
         el.style.filter = "";
       });
       return;
@@ -126,15 +124,14 @@ function CapabilitiesArchive({ items }: { items: readonly DossierItem[] }) {
       if (reduced) {
         el.style.transform = "";
         el.style.filter = "";
-        el.style.opacity = (1 - d * 0.35).toFixed(2);
       } else {
         const scale = 1 - d * 0.14;
-        const opacity = 1 - d * 0.52;
         const blur = d * 3.5;
+        const sat = 1 - d * 0.4;
         const rotY = Math.max(-14, Math.min(14, -signed * 14));
         el.style.transform = `perspective(900px) scale(${scale.toFixed(3)}) rotateY(${rotY.toFixed(1)}deg)`;
-        el.style.opacity = opacity.toFixed(3);
-        el.style.filter = blur > 0.15 ? `blur(${blur.toFixed(2)}px)` : "none";
+        el.style.filter =
+          blur > 0.15 ? `blur(${blur.toFixed(2)}px) saturate(${sat.toFixed(2)})` : "none";
       }
     });
 
@@ -174,165 +171,16 @@ function CapabilitiesArchive({ items }: { items: readonly DossierItem[] }) {
     setMobileIdx(clamped);
   }
 
-  // Stage 2: Open Dossier Inspection View
+  // Stage 2: Open Dossier Inspection View (lazy-loaded on click to keep `/` JS <= 315 KB)
   if (openItem) {
-    const accent = ACCENT_STYLES[openItem.accent];
     return (
-      <div
-        key={openItem.key}
-        data-dossier-open={openItem.key}
-        className="dossier-unfold-anim border-border-strong bg-panel dossier-fluted relative flex flex-col gap-6 rounded-2xl border p-5 sm:p-8"
-      >
-        {/* Top accent strip */}
-        <span
-          aria-hidden="true"
-          className={cn("absolute inset-x-0 top-0 h-[3px] rounded-t-2xl", accent.bar)}
-        />
-
-        {/* Return bar + quick-switch tabs */}
-        <div className="border-border flex flex-wrap items-center justify-between gap-3 border-b pb-5">
-          <button
-            type="button"
-            onClick={() => setOpenKey(null)}
-            data-dossier-close=""
-            className="border-border-strong bg-bg hover:border-amber hover:text-amber inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-4 py-1.5 font-mono text-xs text-white transition-colors"
-          >
-            <ArrowLeft aria-hidden="true" className="size-3.5" />
-            <span>Back to archive rack</span>
-          </button>
-
-          <div
-            role="tablist"
-            aria-label="Switch dossier"
-            className="flex flex-wrap items-center gap-1.5"
-          >
-            {items.map((item) => {
-              const active = item.key === openItem.key;
-              return (
-                <button
-                  key={item.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setOpenKey(item.key)}
-                  className={cn(
-                    "inline-flex min-h-9 cursor-pointer items-center rounded-full border px-3 py-1 font-mono text-xs transition-colors",
-                    active
-                      ? "border-amber bg-amber text-bg font-medium"
-                      : "border-border-strong bg-bg text-muted hover:text-white",
-                  )}
-                >
-                  {item.tabCode}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Open 2-pane interior */}
-        <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
-          {/* Left Pane: Deliverables & positioning */}
-          <div className="flex min-w-0 flex-col gap-5 lg:col-span-5">
-            <div className="flex flex-col gap-2">
-              <p className={cn("font-mono text-xs tracking-wider uppercase", accent.text)}>
-                {openItem.pillarLabel}
-              </p>
-              <h3 className="font-display text-2xl font-bold tracking-tight text-white md:text-3xl">
-                {openItem.title}
-              </h3>
-              <p className="text-muted text-sm leading-relaxed md:text-base">{openItem.summary}</p>
-            </div>
-
-            <div className="border-border flex flex-col gap-3 border-t pt-5">
-              <p className="text-meta text-green-dim text-xs tracking-wider uppercase">
-                Verified deliverables
-              </p>
-              <ul className="flex flex-col gap-2.5 text-sm leading-relaxed text-white/95">
-                {openItem.activities.map((activity) => (
-                  <li key={activity} className="flex items-start gap-2.5">
-                    <span aria-hidden="true" className={cn("mt-0.5 shrink-0", accent.text)}>
-                      ▸
-                    </span>
-                    <span>{activity}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          {/* Right Pane: Evidence Vault */}
-          <div className="border-border flex min-w-0 flex-col gap-4 border-t pt-6 lg:col-span-7 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <p className="text-meta text-green-dim text-xs tracking-wider uppercase">
-                Evidence vault &middot; {openItem.evidence.length}{" "}
-                {openItem.evidence.length === 1 ? "project" : "projects"}
-              </p>
-              {openItem.filterKey ? (
-                <Link
-                  href={`/projects?capability=${openItem.filterKey}`}
-                  className="text-amber hover:text-green inline-flex items-center gap-1 font-mono text-xs underline-offset-4 hover:underline"
-                >
-                  <span>Filter archive</span>
-                  <ArrowUpRight aria-hidden="true" className="size-3.5" />
-                </Link>
-              ) : null}
-            </div>
-
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {openItem.evidence.slice(0, 6).map((p) => (
-                <li
-                  key={p.slug}
-                  className="border-border bg-bg/85 hover:border-border-strong flex flex-col justify-between gap-3 rounded-xl border p-4 transition-colors"
-                >
-                  <div className="flex flex-col gap-1">
-                    <p className="font-display text-sm font-semibold text-white">{p.title}</p>
-                    {p.period ? (
-                      <p className="text-muted font-mono text-[10px] tabular-nums">{p.period}</p>
-                    ) : null}
-                    {p.topOutcome ? (
-                      <p className="text-muted mt-1 line-clamp-2 text-xs leading-relaxed">
-                        {p.topOutcome}
-                      </p>
-                    ) : p.role ? (
-                      <p className="text-muted mt-1 text-xs">{p.role}</p>
-                    ) : null}
-                  </div>
-                  <div className="border-border flex flex-wrap items-center gap-3 border-t pt-2.5">
-                    <Link
-                      href={`/projects/${p.slug}`}
-                      prefetch={false}
-                      className="text-green hover:text-amber inline-flex items-center gap-1 font-mono text-[11px] underline-offset-4 hover:underline"
-                    >
-                      <span>Case study</span>
-                      <ArrowRight aria-hidden="true" className="size-3" />
-                    </Link>
-                    {p.demoUrl ? (
-                      <a
-                        href={p.demoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-amber inline-flex items-center gap-1 font-mono text-[11px] underline-offset-4 hover:underline"
-                      >
-                        <span>Live demo</span>
-                        <ExternalLink aria-hidden="true" className="size-3" />
-                      </a>
-                    ) : null}
-                  </div>
-                </li>
-              ))}
-            </ul>
-
-            {openItem.evidence.length > 6 && openItem.filterKey ? (
-              <Link
-                href={`/projects?capability=${openItem.filterKey}`}
-                className="text-amber hover:text-green self-start font-mono text-xs underline-offset-4 hover:underline"
-              >
-                {`+${openItem.evidence.length - 6} more verified projects ->`}
-              </Link>
-            ) : null}
-          </div>
-        </div>
-      </div>
+      <LazyCapabilitiesDossierOpen
+        items={items}
+        openItem={openItem}
+        accentStyles={ACCENT_STYLES}
+        onClose={() => setOpenKey(null)}
+        onSelect={setOpenKey}
+      />
     );
   }
 
@@ -384,22 +232,21 @@ function CapabilitiesArchive({ items }: { items: readonly DossierItem[] }) {
                 {item.sheets.slice(0, 3).map((sheet, sIdx) => {
                   const baseRot = (sIdx - 1) * 4;
                   const liftRot = (sIdx - 1) * 8;
-                  const liftY = fanSheets ? -18 - sIdx * 4 : -2;
+                  const liftY = fanSheets ? -18 - sIdx * 4 : 6;
                   const liftX = fanSheets ? (sIdx - 1) * 14 : (sIdx - 1) * 4;
                   return (
                     <div
                       key={sheet}
-                      className="border-border-strong bg-elevated ease-pixel absolute inset-x-2 top-0 flex h-12 items-start justify-between rounded-t-md border px-2.5 pt-1.5 font-mono text-[9px] text-white/80 shadow-sm transition-all duration-300"
+                      className="border-border-strong bg-elevated ease-pixel absolute inset-x-2 top-0 flex h-12 items-start justify-between rounded-t-md border px-2.5 pt-1.5 font-mono text-[9px] text-white shadow-sm transition-transform duration-300"
                       style={{
                         transform: `translate3d(${liftX}px, ${liftY}px, 0) rotate(${fanSheets ? liftRot : baseRot}deg)`,
-                        opacity: fanSheets ? 0.96 : 0.55,
                       }}
                     >
                       <span className="inline-flex items-center gap-1 truncate">
-                        <FileText className="size-2.5 shrink-0 opacity-70" />
+                        <span className={accent.text}>▪</span>
                         {sheet}
                       </span>
-                      <span className="text-muted text-[8px]">SPEC</span>
+                      <span className="text-[8px] text-white">SPEC</span>
                     </div>
                   );
                 })}
@@ -414,9 +261,9 @@ function CapabilitiesArchive({ items }: { items: readonly DossierItem[] }) {
                 onFocus={() => setHoveredKey(item.key)}
                 onBlur={() => setHoveredKey(null)}
                 className={cn(
-                  "group/dos ease-pixel relative z-10 flex h-full min-h-[340px] w-full cursor-pointer flex-col text-left transition-all duration-300 focus-visible:outline-none md:min-h-[380px]",
+                  "group/dos ease-pixel relative z-10 flex h-full min-h-[340px] w-full cursor-pointer flex-col text-left transition-transform duration-300 focus-visible:outline-none md:min-h-[380px]",
                   isHovered && "md:-translate-y-2.5",
-                  isDimmed && "md:opacity-65",
+                  isDimmed && "md:scale-[0.985]",
                 )}
               >
                 {/* Protruding top index folder tab */}
@@ -536,7 +383,7 @@ function CapabilitiesArchive({ items }: { items: readonly DossierItem[] }) {
         </button>
       </div>
 
-      {/* Screen-reader / SSR archive filter links (keeps direct /projects?capability=... accessible when rack is closed) */}
+      {/* Screen-reader / SSR archive filter links */}
       <nav aria-label="Capability archive links" className="sr-only">
         {items.map((item) =>
           item.filterKey ? (
