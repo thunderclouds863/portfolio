@@ -26,8 +26,13 @@ function Projects({ projects, number }: { projects: ProjectView[]; number: strin
       id="projects"
       number={number}
       title="Three systems I owned end to end."
-      className="py-16 md:py-24"
+      className="relative border-t-0 pt-12 pb-16 md:pt-16 md:pb-24"
     >
+      <div
+        aria-hidden="true"
+        data-projects-top-blend=""
+        className="from-bg via-bg/75 pointer-events-none absolute inset-x-0 top-0 -z-10 h-44 bg-gradient-to-b to-transparent"
+      />
       {orderedProjects.length === 0 ? (
         <Missing what="three featured projects (IN-05)" />
       ) : (

@@ -48,7 +48,10 @@ export function ProjectDepthStack({ children }: ProjectDepthStackProps) {
           const rect = li.getBoundingClientRect();
           const exitStart = 84;
           if (rect.top < exitStart) {
-            progress = Math.max(0, Math.min(1, (exitStart - rect.top) / Math.max(260, rect.height)));
+            progress = Math.max(
+              0,
+              Math.min(1, (exitStart - rect.top) / Math.max(260, rect.height)),
+            );
           }
         }
 

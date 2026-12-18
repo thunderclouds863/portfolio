@@ -406,7 +406,9 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
 
             const ptrYawOff = orbitRef.current.yaw * 0.5;
             const spin = isReducedMotion ? 0.35 : (now / 1000) * 0.18 + ptrYawOff;
-            const baseFont = isMobile ? Math.max(28, Math.min(sw * 0.088, 42)) : Math.max(44, Math.min(sw * 0.068, 92));
+            const baseFont = isMobile
+              ? Math.max(28, Math.min(sw * 0.088, 42))
+              : Math.max(44, Math.min(sw * 0.068, 92));
             const titleEl = document.getElementById("hero-title");
             const displayFont = titleEl
               ? getComputedStyle(titleEl).fontFamily
@@ -570,7 +572,7 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
       id="top"
       aria-labelledby="hero-title"
       data-portrait-revealed={revealed ? "true" : "false"}
-      className="bg-bg relative isolate h-[100svh] min-h-[620px] w-full overflow-hidden"
+      className="relative isolate h-[100svh] min-h-[620px] w-full overflow-hidden"
     >
       {/* Inline SVG directional motion-blur & subtle 35mm film grain filters */}
       <svg className="sr-only" aria-hidden="true">
@@ -654,6 +656,7 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
           {/* Back Trail Left (z-0) */}
           <Image
             src={cutout}
+            loading="eager"
             alt=""
             aria-hidden="true"
             sizes="(min-width: 1024px) 540px, 85vw"
@@ -725,12 +728,12 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
           <p className="text-green font-mono text-[10px] tracking-[0.22em] uppercase">
             System Analyst · Industrial Engineering
           </p>
-          <p className="font-display mt-2.5 max-w-[22ch] text-[1.45rem] leading-[1.18] font-semibold tracking-tight text-white sm:text-[1.75rem] [html[data-theme=light]_&]:text-ink">
+          <p className="font-display [html[data-theme=light]_&]:text-ink mt-2.5 max-w-[22ch] text-[1.45rem] leading-[1.18] font-semibold tracking-tight text-white sm:text-[1.75rem]">
             {headline}
           </p>
           <div
             aria-hidden="true"
-            className="from-transparent via-green/45 to-transparent mt-4 h-px w-24 bg-gradient-to-r"
+            className="via-green/45 mt-4 h-px w-24 bg-gradient-to-r from-transparent to-transparent"
           />
         </div>
 
@@ -785,11 +788,11 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
           </a>
         </div>
       </div>
-      {/* Seamless bottom fade so Hero glow & bust dissolve cleanly into #projects */}
+      {/* Soft transparent edge so Hero melts seamlessly into #projects */}
       <div
         aria-hidden="true"
         data-hero-bottom-blend=""
-        className="from-bg via-bg/70 pointer-events-none absolute inset-x-0 bottom-0 z-30 h-36 bg-gradient-to-t to-transparent"
+        className="from-bg via-bg/75 pointer-events-none absolute inset-x-0 bottom-0 z-30 h-32 bg-gradient-to-t to-transparent"
       />
     </section>
   );

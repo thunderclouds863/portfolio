@@ -4,6 +4,7 @@ import { MarkdocContent } from "@/components/markdoc/markdoc-content";
 import { formatYearOrMonth } from "@/lib/format";
 import { nodeFromJson } from "@/lib/markdoc";
 import type { EducationView, ProfileView } from "@/lib/views";
+import { ParallaxDepthLayer } from "@/components/motion/parallax-depth-layer";
 import { Reveal } from "@/components/motion/reveal";
 
 import { Section } from "./section";
@@ -53,38 +54,44 @@ function About({ profile, education }: AboutProps) {
           )}
         </div>
 
-        <aside
-          aria-label="Facts"
-          className="border-border flex flex-col gap-4 border-t pt-6 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10"
-        >
-          <p className="text-meta text-green-dim text-xs">
-            <span className="text-amber">&gt;</span> cat about.txt
-          </p>
-          <dl className="flex flex-col gap-3">
-            <Fact label="education">
-              {education ? (
-                <>
-                  {education.degree} {education.major}, {education.institution}
-                  <span className="text-meta text-muted block">
-                    {range ?? <Missing what="study dates" />}
-                    {isFilled(education.gpa) ? ` · grade ${education.gpa}` : null}
-                  </span>
-                </>
-              ) : (
-                <Missing what="education entry (IN-03)" />
-              )}
-            </Fact>
-            <Fact label="location">
-              <Val value={profile?.location} what="location (IN-10)" />
-            </Fact>
-            {profile && profile.preferredLocations.length > 0 ? (
-              <Fact label="available in">{profile.preferredLocations.join(" / ")}</Fact>
-            ) : null}
-            {education && education.focusAreas.length > 0 ? (
-              <Fact label="focus areas">{education.focusAreas.join(", ")}</Fact>
-            ) : null}
-          </dl>
-        </aside>
+        <ParallaxDepthLayer offset={24} className="lg:col-span-5">
+          <aside
+            aria-label="Facts"
+            className="border-border bg-panel/25 relative flex flex-col gap-4 overflow-hidden rounded-2xl border p-6 backdrop-blur-sm lg:p-7"
+          >
+            <div
+              aria-hidden="true"
+              className="from-green/10 to-amber/5 pointer-events-none absolute inset-0 -z-10 bg-gradient-to-br via-transparent"
+            />
+            <p className="text-meta text-green-dim text-xs">
+              <span className="text-amber">&gt;</span> cat about.txt
+            </p>
+            <dl className="flex flex-col gap-3">
+              <Fact label="education">
+                {education ? (
+                  <>
+                    {education.degree} {education.major}, {education.institution}
+                    <span className="text-meta text-muted block">
+                      {range ?? <Missing what="study dates" />}
+                      {isFilled(education.gpa) ? ` · grade ${education.gpa}` : null}
+                    </span>
+                  </>
+                ) : (
+                  <Missing what="education entry (IN-03)" />
+                )}
+              </Fact>
+              <Fact label="location">
+                <Val value={profile?.location} what="location (IN-10)" />
+              </Fact>
+              {profile && profile.preferredLocations.length > 0 ? (
+                <Fact label="available in">{profile.preferredLocations.join(" / ")}</Fact>
+              ) : null}
+              {education && education.focusAreas.length > 0 ? (
+                <Fact label="focus areas">{education.focusAreas.join(", ")}</Fact>
+              ) : null}
+            </dl>
+          </aside>
+        </ParallaxDepthLayer>
       </Reveal>
     </Section>
   );
