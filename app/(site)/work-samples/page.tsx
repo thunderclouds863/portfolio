@@ -75,20 +75,16 @@ function Sample({ sample, projectTitle }: { sample: WorkSampleView; projectTitle
       className="scroll-mt-24"
     >
       <div className="flex flex-col gap-6 p-5 md:p-8">
-        <header className="flex flex-col gap-2">
-          <div className="border-border/70 bg-panel/35 relative mb-6 overflow-hidden rounded-2xl border">
-            <HologramRingBackdrop density="focal" className="h-40 sm:h-48" />
-            <div className="pointer-events-none absolute inset-0 flex items-end justify-between p-4">
-              <span className="text-meta text-amber font-mono text-[10px] tracking-[0.18em] uppercase">
-                Artifact Vortex // Evidence Index
-              </span>
-              <span className="text-muted hidden font-mono text-[11px] sm:inline">
-                Layered depth focal point
-              </span>
-            </div>
+        <header className="relative flex flex-col gap-2 overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 -top-10 -z-10 h-72 [mask-image:radial-gradient(ellipse_70%_65%_at_50%_40%,#000_35%,transparent_100%)] opacity-55"
+          >
+            <HologramRingBackdrop density="focal" className="h-full w-full" />
           </div>
+
           <p className="text-meta text-amber text-xs">
-            {`STAGE: ${STAGE_LABEL[sample.stage] ?? sample.stage} · ${sample.artifactType}<span data-sample-reasoning="" className="text-muted ml-2 font-mono text-[10px]">· stage evidence</span>`}
+            {`STAGE: ${STAGE_LABEL[sample.stage] ?? sample.stage} · ${sample.artifactType}`}
           </p>
           <h2 id={`${sample.slug}-title`} className="text-display-2 text-green">
             {sample.title}
