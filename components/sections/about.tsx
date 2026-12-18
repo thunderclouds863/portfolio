@@ -4,6 +4,7 @@ import { MarkdocContent } from "@/components/markdoc/markdoc-content";
 import { formatYearOrMonth } from "@/lib/format";
 import { nodeFromJson } from "@/lib/markdoc";
 import type { EducationView, ProfileView } from "@/lib/views";
+import { HologramRingBackdrop } from "@/components/motion/hologram-ring-backdrop";
 import { ParallaxDepthLayer } from "@/components/motion/parallax-depth-layer";
 import { Reveal } from "@/components/motion/reveal";
 
@@ -55,6 +56,17 @@ function About({ profile, education }: AboutProps) {
         </div>
 
         <ParallaxDepthLayer offset={24} className="lg:col-span-5">
+          <div className="border-border/70 bg-panel/35 relative mb-5 overflow-hidden rounded-2xl border">
+            <HologramRingBackdrop density="subtle" className="h-44 sm:h-52" />
+            <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-4">
+              <span className="text-meta text-green font-mono text-[10px] tracking-[0.18em] uppercase">
+                Hologram // Identity Field
+              </span>
+              <span className="text-muted font-mono text-[11px]">
+                Emerald &amp; amber depth telemetry
+              </span>
+            </div>
+          </div>
           <aside
             aria-label="Facts"
             className="border-border bg-panel/25 relative flex flex-col gap-4 overflow-hidden rounded-2xl border p-6 backdrop-blur-sm lg:p-7"
