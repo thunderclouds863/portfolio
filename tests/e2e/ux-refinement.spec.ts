@@ -76,12 +76,19 @@ test.describe("Phase 3 UX refinement (desktop 1280px)", () => {
     await page.keyboard.press("Escape");
   });
 
-  test("sine-wave journey timeline updates active year on node click", async ({ page }) => {
+  test("sine-wave journey timeline updates active year on node click and stepper", async ({
+    page,
+  }) => {
     await page.goto("/");
     const wave = page.locator("[data-journey-wave]");
     await wave.scrollIntoViewIfNeeded();
     await wave.getByRole("button", { name: /Toyota/i }).click();
     await expect(wave).toContainText("PT Toyota-Astra Motor");
+
+    const stepper = wave.locator("[data-journey-stepper]");
+    const before = await stepper.textContent();
+    await stepper.getByRole("button", { name: "Next milestone" }).click();
+    await expect(stepper).not.toHaveText(before ?? "");
   });
 
   test("3D hardcover CV book opens two-page spread and flips pages", async ({ page }) => {
