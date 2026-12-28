@@ -23,11 +23,7 @@ function Approach({ settings, projects = [], workSamples = [], number = "05" }: 
   const hasSamples = workSamples.some((w) => !w.isDraft);
 
   return (
-    <Section
-      id="approach"
-      number={number}
-      title={<BilingualText en="Approach" id="Pendekatan Kerja" />}
-    >
+    <Section id="approach" number={number} title={<BilingualText en="Approach" id="Cara Kerja" />}>
       <DraftBadge show={!!settings?.isDraft} className="mb-6" />
       {stages.length === 0 ? (
         <Missing what="approach steps in Site Settings (IN-06)" />
@@ -42,7 +38,7 @@ function Approach({ settings, projects = [], workSamples = [], number = "05" }: 
           >
             <BilingualText
               en="[ see all System Analyst work samples -> ]"
-              id="[ lihat semua contoh dokumen System Analyst -> ]"
+              id="[ lihat semua work samples System Analyst -> ]"
             />
           </Link>
         </p>

@@ -100,7 +100,7 @@ function Capabilities({ settings, projects, number = "04" }: CapabilitiesProps) 
       title={
         <BilingualText
           en="How I Improve Systems End-to-End"
-          id="Cara Saya Memperbaiki Sistem End-to-End"
+          id="Cara Saya Membenahi Sistem End-to-End"
         />
       }
     >

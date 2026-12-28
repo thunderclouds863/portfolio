@@ -1,42 +1,42 @@
 ## Konteks
 
-Dibangun saat bekerja di Corporate Talent Acquisition Excellence and People Analytics di Cimory Group (2026). Pelaporan rekrutmen mingguan di 5 unit bisnis (CORP, MP, MS, CMD, JESS) bergantung pada penggabungan file pelacakan terpisah yang dikelola masing-masing rekruter.
+Dibangun saat bekerja di Corporate Talent Acquisition Excellence and People Analytics, Cimory Group (2026). Pelaporan rekrutmen mingguan di 5 unit bisnis (CORP, MP, MS, CMD, JESS) sebelumnya bergantung pada penggabungan file tracking terpisah yang dikelola masing-masing rekruter.
 
 ## Masalah
 
-Setiap rekruter dan unit bisnis mengelola workbook Excel masing-masing untuk permintaan tenaga kerja (FPTK) dan sourcing kandidat. Setiap minggu, sekitar 17 file dengan nama header, urutan kolom, dan format tanggal yang berbeda-beda harus digabungkan dan dibersihkan secara manual sebelum presentasi mingguan Direksi (Board of Directors / BOD) dapat diperbarui.
+Setiap rekruter dan unit bisnis memakai workbook Excel sendiri-sendiri untuk mencatat permintaan tenaga kerja (FPTK) dan sourcing kandidat. Setiap minggu, sekitar 17 file dengan nama header, urutan kolom, dan format tanggal yang berbeda-beda harus digabung dan dibersihkan manual sebelum deck presentasi mingguan Board of Directors (BOD) bisa diperbarui.
 
 ## Peran saya
 
-Pemilik (Owner): Saya merancang arsitektur pemetaan berbasis skema, menulis modul kompilasi VBA, validasi, pemantauan, dan otomatisasi PowerPoint, lalu mengembangkan solusi tersebut lebih lanjut menjadi aplikasi web FPTK & Sourcing Database.
+Owner: Saya merancang arsitektur mapping berbasis schema, menulis modul VBA untuk kompilasi, validasi, monitoring, dan otomatisasi PowerPoint, lalu mengembangkan solusi ini lebih lanjut menjadi aplikasi web FPTK & Sourcing Database.
 
 ## Analisis kondisi saat ini
 
-Kompilasi mingguan secara manual mengharuskan membuka setiap file rekruter, memperbaiki header dan tanggal yang tidak konsisten, memeriksa duplikasi dan entri blacklist, menghitung ulang metrik funnel, serta menyalin grafik dan tabel ke slide PowerPoint di bawah tenggat waktu mingguan yang ketat.
+Proses kompilasi manual setiap minggu mengharuskan tim membuka satu per satu file rekruter, merapikan header dan format tanggal yang tidak seragam, mengecek data duplikat serta entri blacklist, menghitung ulang metrik funnel, lalu menyalin grafik dan tabel ke slide PowerPoint di bawah deadline mingguan yang ketat.
 
 ## Kebutuhan
 
-- Mengompilasi file FPTK, sourcing kandidat, kode posisi, dan blacklist kandidat dari folder input yang dikonfigurasi ke dalam sheet master.
-- Menangani nama dan urutan kolom sumber yang bervariasi tanpa mengalami error setiap kali rekruter menyesuaikan templat.
-- Menormalisasi nama, tanggal, dan kode sambil mencatat baris yang rusak dan entri duplikat.
-- Menghasilkan tampilan pemantauan, funneling, dan kinerja rekruter serta memperbarui dek PowerPoint mingguan BOD secara otomatis.
+- Mengompilasi file FPTK, sourcing kandidat, kode posisi, dan blacklist kandidat dari folder input yang ditentukan ke dalam master sheet.
+- Menangani variasi nama dan urutan kolom sumber tanpa error setiap kali rekruter memodifikasi template.
+- Menormalisasi nama, tanggal, dan kode sambil mencatat baris bermasalah serta entri duplikat.
+- Menghasilkan tampilan monitoring, funneling, dan kinerja rekruter, sekaligus meng-update deck PowerPoint mingguan BOD secara otomatis.
 
 ## Desain solusi
 
-Alih-alih melakukan hardcode pada posisi kolom, saya membangun sheet pemetaan header berbasis skema (`modSchemaAdjustment`, `frmHeaderAdjustment`) dengan 340+ definisi kolom dan alias sehingga kolom dengan nama atau urutan berbeda dapat dipetakan secara rapi ke satu tata letak target dengan pencatatan perubahan skema secara penuh.
+Alih-alih meng-hardcode posisi kolom, saya membangun sheet header mapping berbasis schema (`modSchemaAdjustment`, `frmHeaderAdjustment`) dengan 340+ definisi kolom dan alias. Dengan pendekatan ini, kolom dengan nama atau urutan berbeda tetap terpetakan rapi ke satu layout target lengkap dengan log perubahan schema.
 
 ## Implementasi
 
-Mengimplementasikan workbook Excel VBA modular yang mencakup kompilasi (`m02_MainCompiler`, `m11_DBSourcingCompiler`, `m06_CompileDBKodePosisi_FPTK`, `m10_CompileBlacklist`), kualitas data (`modLookup`, `modFPTKCompatibilityCleanup`), laporan pemantauan (`modMonitoring`, `modRecruiterMapping`), pembaruan slide PowerPoint berbasis late-binding (`UpdatetoPPT`), serta kontrol eksekusi dengan pelacakan progres, pencadangan, pengarsipan, dan ekspor OneDrive (`m15_ProgressManagement`, `m17_ExportAndBackup`, `modSaveToOneDrive`). Kode sumber (templat dan modul VBA tanpa data kandidat): [github.com/thunderclouds863/recruitment-data-compiler-vba](https://github.com/thunderclouds863/recruitment-data-compiler-vba).
+Mengimplementasikan workbook Excel VBA modular yang mencakup kompilasi (`m02_MainCompiler`, `m11_DBSourcingCompiler`, `m06_CompileDBKodePosisi_FPTK`, `m10_CompileBlacklist`), data quality (`modLookup`, `modFPTKCompatibilityCleanup`), laporan monitoring (`modMonitoring`, `modRecruiterMapping`), update slide PowerPoint via late-binding (`UpdatetoPPT`), serta kontrol eksekusi dengan progress tracking, backup, pengarsipan, dan export OneDrive (`m15_ProgressManagement`, `m17_ExportAndBackup`, `modSaveToOneDrive`). Source code (template dan modul VBA tanpa data kandidat): [github.com/thunderclouds863/recruitment-data-compiler-vba](https://github.com/thunderclouds863/recruitment-data-compiler-vba).
 
 ## Verifikasi
 
-Memverifikasi sheet master hasil kompilasi, penandaan duplikat, perhitungan funnel, dan slide PowerPoint yang dihasilkan terhadap laporan mingguan manual lintas unit bisnis sebelum diterapkan untuk pelaporan mingguan rutin.
+Memverifikasi master sheet hasil kompilasi, flagging duplikat, kalkulasi funnel, dan slide PowerPoint yang dihasilkan terhadap laporan mingguan manual lintas unit bisnis sebelum dipakai untuk pelaporan rutin.
 
 ## Hasil
 
-Mengotomatiskan sekitar 60-70% laporan rekrutmen mingguan Direksi (Board of Directors), menstandarkan ~17 file rekruter menjadi satu dataset, dan menetapkan aturan bisnis yang kemudian dimigrasikan ke aplikasi web FPTK & Sourcing Database.
+Mengotomatiskan sekitar 60-70% proses laporan rekrutmen mingguan Board of Directors (BOD), menstandarkan ~17 file rekruter menjadi satu dataset terpadu, dan merumuskan aturan bisnis yang kemudian dimigrasikan ke aplikasi web FPTK & Sourcing Database.
 
 ## Refleksi
 
-Membangun alat Excel VBA berbasis skema terlebih dahulu memberikan penghematan waktu mingguan secara langsung di dalam alur kerja tim yang sudah ada, sekaligus mengungkap aturan tata kelola persis yang dibutuhkan untuk aplikasi web PostgreSQL berikutnya.
+Membangun tool Excel VBA berbasis schema lebih dulu memberi penghematan waktu mingguan secara langsung di dalam workflow tim yang sudah berjalan, sekaligus memetakan aturan tata kelola data yang dibutuhkan untuk aplikasi web PostgreSQL tahap berikutnya.

@@ -34,7 +34,7 @@ const STAGE_LABEL_ID: Record<string, string> = {
   understand: "Pahami",
   "map-as-is": "Petakan As-Is",
   analyze: "Analisis",
-  "design-to-be": "Rancang To-Be",
+  "design-to-be": "Desain To-Be",
   build: "Bangun",
   verify: "Verifikasi",
 };
@@ -224,25 +224,25 @@ export default async function WorkSamplesPage() {
       <SubpageBackBar
         backHref="/#approach"
         backLabel="Back to approach"
-        backLabelId="Kembali ke pendekatan"
+        backLabelId="Kembali ke cara kerja"
         showHome
         parentHref="/#approach"
         parentLabel="Approach"
-        parentLabelId="Pendekatan"
+        parentLabelId="Cara Kerja"
         current="Work samples"
-        currentId="Contoh dokumen"
+        currentId="Work samples"
       />
       <header className="flex flex-col gap-4">
         <p className="text-meta text-green-dim text-xs">
           <span className="text-amber">&gt;</span> ls ./work-samples
         </p>
         <h1 className="font-display text-4xl leading-[1.04] font-bold tracking-tight text-white sm:text-5xl">
-          <BilingualText en="Work samples" id="Contoh dokumen kerja" />
+          <BilingualText en="Work samples" id="Work samples" />
         </h1>
         <p className="text-muted max-w-[62ch] text-base leading-relaxed md:text-lg">
           <BilingualText
             en="The artifacts behind the projects: how requirements, process maps, data models, and tests turned into decisions. Sensitive details are masked."
-            id="Artifak di balik setiap proyek: bagaimana kebutuhan, peta proses, model data, dan pengujian berubah menjadi keputusan. Detail sensitif telah disamarkan."
+            id="Artifak di balik proyek-proyek saya: bagaimana requirement, process map, data model, dan skrip testing berubah jadi keputusan nyata. Detail sensitif sudah disamarkan."
           />
         </p>
         <p className="text-meta text-sm">
@@ -253,7 +253,7 @@ export default async function WorkSamplesPage() {
           >
             <BilingualText
               en="[ download ERP & QA portfolio brief (PDF, 4 pages) ]"
-              id="[ unduh ringkasan portofolio ERP & QA (PDF, 4 halaman) ]"
+              id="[ download ERP & QA portfolio brief (PDF, 4 halaman) ]"
             />
           </a>
         </p>

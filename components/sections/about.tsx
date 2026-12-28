@@ -38,7 +38,7 @@ function About({ profile, education }: AboutProps) {
       title={
         <BilingualText
           en="My Edge: Industrial Engineering × System Delivery"
-          id="Keunggulan Saya: Teknik Industri × Pengiriman Sistem"
+          id="Nilai Plus Saya: Teknik Industri × Eksekusi Sistem"
         />
       }
     >

@@ -1,42 +1,42 @@
 ## Konteks
 
-Aplikasi web manajemen perpustakaan multi-peran yang dirancang untuk menyederhanakan operasional harian perpustakaan, baik bagi administrator maupun pengunjung/anggota, melalui antarmuka berbasis peramban yang rapi.
+Aplikasi web manajemen perpustakaan multi-role untuk menyederhanakan operasional harian perpustakaan—baik bagi admin maupun pengunjung/anggota—lewat antarmuka browser yang rapi dan praktis.
 
 ## Masalah
 
-Melacak koleksi buku, memvalidasi anggota baru, dan memantau sirkulasi peminjaman buku secara manual menyulitkan staf untuk menjaga keakuratan ketersediaan katalog serta membuat pengunjung sulit mengecek ketersediaan buku dengan cepat.
+Saat koleksi buku, validasi anggota baru, dan sirkulasi peminjaman masih dicatat secara manual, staf kesulitan menjaga akurasi status ketersediaan katalog. Di sisi lain, pengunjung juga tidak bisa mengecek ketersediaan buku secara cepat tanpa bertanya ke petugas.
 
 ## Peran saya
 
-Pemilik (Owner): Saya merancang alur kerja dua peran (Admin dan Pengunjung), membangun backend PHP dan integrasi basis data MySQL, serta men-deploy demo langsung berbasis kontainer di Vercel.
+Owner: Saya merancang workflow dua role (Admin dan Pengunjung), membangun backend PHP beserta integrasi database MySQL, lalu men-deploy live demo berbasis container di Vercel.
 
 ## Analisis kondisi saat ini
 
-Perpustakaan melayani dua kelompok dengan kebutuhan berbeda. Pustakawan mengelola katalog, menyetujui anggota baru, serta memantau peminjaman dan pengembalian. Pengunjung utamanya ingin mencari buku dan mengetahui apakah buku tersebut tersedia. Ketika tugas-tugas ini dicatat secara manual, informasi ketersediaan tertinggal dari kondisi koleksi sebenarnya, dan pengunjung harus bertanya kepada staf alih-alih mengecek sendiri.
+Operasional perpustakaan melibatkan dua kelompok dengan kebutuhan yang kontras. Pustakawan perlu mengelola katalog, memproses approval anggota baru, dan memantau peminjaman serta pengembalian. Sementara itu, fokus utama pengunjung hanya mencari buku dan memastikan status ketersediaannya. Dengan pencatatan manual, informasi stok selalu tertinggal dari kondisi aktual sehingga pengunjung terpaksa bergantung pada staf untuk pengecekan.
 
 ## Kebutuhan
 
-- Akses terpisah bagi pustakawan (admin) dan pengunjung, sehingga hanya staf yang dapat mengubah data katalog.
-- Manajemen katalog: tambah, ubah, dan hapus buku, serta cek ketersediaan.
-- Persetujuan anggota serta pemantauan peminjaman dan pengembalian.
-- Ekspor data buku untuk pelaporan administratif.
+- Pemisahan akses antara pustakawan (admin) dan pengunjung agar hanya staf yang bisa mengubah data katalog.
+- Manajemen katalog: tambah, edit, dan hapus buku, plus pengecekan ketersediaan.
+- Approval anggota baru serta pemantauan peminjaman dan pengembalian buku.
+- Export data buku untuk kebutuhan pelaporan administratif.
 
 ## Desain solusi
 
-Saya membagi aplikasi menjadi dua portal yang berbagi satu basis data MySQL: portal admin untuk administrasi katalog dan anggota, serta portal pengunjung untuk menelusuri katalog. Karena kedua portal membaca catatan buku yang sama, ketersediaan yang dilihat pengunjung mencerminkan perubahan terbaru dari staf, sementara perubahan katalog tetap terlindungi di balik login admin. Akses basis data dipusatkan di `db_connect.php` dan `backend_api.php` alih-alih diulang di setiap halaman.
+Aplikasi ini dibagi menjadi dua portal yang terhubung ke satu database MySQL: portal admin untuk manajemen katalog dan anggota, serta portal pengunjung untuk menelusuri katalog. Karena keduanya membaca data buku yang sama, status ketersediaan di sisi pengunjung langsung mencerminkan update terbaru dari staf, sementara perubahan data tetap aman di balik admin login. Akses database dipusatkan di `db_connect.php` dan `backend_api.php` agar tidak ditulis berulang di setiap halaman.
 
 ## Implementasi
 
-Diimplementasikan menggunakan PHP, MySQL, dependensi Composer, HTML/CSS/JavaScript, dan Docker, serta di-deploy di `perpustakaan-demo.vercel.app`. Portal admin mencakup login dan dasbor (`admin-login.php`, `admin_dashboard.php`), manajemen buku (`add_books.php`, `edit_book.php`, `delete_book.php`, `check_books.php`), persetujuan anggota (`approve_member.php`), dan ekspor data (`export_data_buku`). Portal pengunjung dilayani oleh `index-visitor.php` dan `katalog-pengguna.php`. Kode sumber: [github.com/thunderclouds863/manajemen-perpustakaan](https://github.com/thunderclouds863/manajemen-perpustakaan).
+Dibangun menggunakan PHP, MySQL, Composer, HTML/CSS/JavaScript, dan Docker, lalu di-deploy di `perpustakaan-demo.vercel.app`. Portal admin mencakup login dan dashboard (`admin-login.php`, `admin_dashboard.php`), manajemen buku (`add_books.php`, `edit_book.php`, `delete_book.php`, `check_books.php`), approval anggota (`approve_member.php`), dan export data (`export_data_buku`). Portal pengunjung ditangani oleh `index-visitor.php` dan `katalog-pengguna.php`. Source code: [github.com/thunderclouds863/manajemen-perpustakaan](https://github.com/thunderclouds863/manajemen-perpustakaan).
 
 ## Verifikasi
 
-Memverifikasi login admin, operasi CRUD buku, halaman persetujuan anggota, dan penelusuran katalog pengunjung di lingkungan demo langsung.
+Menguji alur login admin, operasi CRUD buku, halaman approval anggota, serta pencarian katalog di portal pengunjung langsung pada environment live demo.
 
 ## Hasil
 
-Menghasilkan aplikasi web manajemen perpustakaan multi-peran yang fungsional dengan akses demo langsung, mencakup administrasi katalog, penerimaan anggota, dan pencarian oleh pengunjung.
+Menghasilkan aplikasi web manajemen perpustakaan multi-role yang siap pakai lengkap dengan akses live demo, mencakup manajemen katalog, onboarding anggota, dan pencarian katalog oleh pengunjung.
 
 ## Refleksi
 
-Menjaga katalog pengunjung tetap ringkas sambil memusatkan persetujuan dan ekspor di dasbor admin membuat sistem ini praktis bagi pengguna teknis maupun non-teknis.
+Menjaga tampilan katalog pengunjung tetap simpel sambil memusatkan approval dan export di dashboard admin membuat sistem ini mudah dipakai, baik oleh pengguna teknis maupun non-teknis.

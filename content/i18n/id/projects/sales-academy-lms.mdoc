@@ -1,42 +1,42 @@
 ## Konteks
 
-Platform pembelajaran digital yang dibangun untuk tim penjualan Cimory Group dan Kanzler yang berkembang menjadi inisiatif Learning Management System (LMS) berskala perusahaan dan diserahkan kepada tim IT beserta dokumentasi teknis lengkap.
+Platform pembelajaran digital yang dibangun untuk tim sales Cimory Group dan Kanzler, lalu berkembang menjadi inisiatif Learning Management System (LMS) skala perusahaan sebelum di-handover ke tim IT beserta dokumentasi teknis lengkap.
 
 ## Masalah
 
-Materi pelatihan untuk tim penjualan yang tersebar membutuhkan saluran penyampaian terstruktur agar HR dapat memperbarui konten pembelajaran tanpa hambatan ketergantungan pada tim engineering, memverifikasi bahwa video benar-benar ditonton, serta mengukur pemahaman secara konsisten di seluruh tim.
+Materi pelatihan untuk tim sales yang tersebar membutuhkan kanal penyampaian yang terstruktur agar HR bisa meng-update konten pembelajaran tanpa bergantung pada tim engineering, memastikan video benar-benar ditonton, serta mengukur pemahaman tim secara konsisten.
 
 ## Peran saya
 
-Anggota tim inti pada pembangunan awal: Saya menerjemahkan kebutuhan HR dan pelatihan penjualan menjadi kebutuhan fungsional, ikut merancang dan membangun platform (Express.js / NestJS, Prisma, PostgreSQL, dan CMS berbasis Excel), menjalankan uji beban k6 (1.000 pengguna virtual bersamaan, tingkat error 0,17%), serta menyusun dokumentasi serah terima (`HANDOVER.md`, status sistem, laporan performa, dan spesifikasi fitur) untuk deployment produksi oleh tim IT.
+Core team pada tahap pembangunan awal: Saya menerjemahkan kebutuhan HR dan sales training menjadi functional requirements, ikut merancang dan membangun platform (Express.js / NestJS, Prisma, PostgreSQL, serta CMS berbasis Excel), menjalankan load testing dengan k6 (1.000 concurrent virtual users, error rate 0,17%), dan menyusun dokumentasi handover (`HANDOVER.md`, status sistem, laporan performa, serta spesifikasi fitur) untuk deployment produksi oleh tim IT.
 
 ## Analisis kondisi saat ini
 
-Pemberdayaan tim penjualan sebelumnya bergantung pada koordinasi pelatihan manual dan pembagian materi statis tanpa pelacakan penyelesaian otomatis, penilaian kuis, maupun analitik terpadu bagi manajemen.
+Sales enablement sebelumnya masih mengandalkan koordinasi pelatihan manual dan distribusi materi statis tanpa pelacakan penyelesaian otomatis, penilaian kuis, maupun analitik terpadu bagi manajemen.
 
 ## Kebutuhan
 
-- Modul pembelajaran video dengan validasi progres tonton anti-skip, kuis per bab, flashcard, XP, lencana (badges), dan papan peringkat (leaderboards).
-- CMS admin dengan impor massal Excel agar HR dapat mengelola kursus dan konten tanpa perubahan kode.
-- Kontrol keamanan meliputi autentikasi JWT, hashing kata sandi bcrypt, rate limiting, Content Security Policy (CSP), dan mekanisme pembatasan tangkapan layar.
-- Pelaporan Power BI berbasis izin akses dan performa terverifikasi di bawah beban konkuren tinggi.
+- Modul video pembelajaran dengan validasi progres tonton anti-skip, kuis per bab, flashcard, XP, badges, dan leaderboard.
+- Admin CMS dengan bulk import Excel agar HR bisa mengelola kursus dan konten tanpa perubahan kode.
+- Kontrol keamanan meliputi autentikasi JWT, hashing password dengan bcrypt, rate limiting, Content Security Policy (CSP), dan mekanisme pembatasan screenshot.
+- Pelaporan Power BI berbasis role/izin akses serta performa teruji di bawah beban concurrency tinggi.
 
 ## Desain solusi
 
-Backend dimulai dengan Express.js. Seiring berkembangnya cakupan menuju LMS berskala perusahaan, saya memperkenalkan arsitektur hibrida Express.js dan NestJS menggunakan Strangler Pattern (mencapai ~40% migrasi ke NestJS dengan Prisma 6 dan PostgreSQL 15+) sehingga fitur baru dapat dirilis dengan bersih tanpa menulis ulang seluruh rute lama sekaligus. Video pembelajaran disimpan di penyimpanan objek Cloudflare R2, terpisah dari server aplikasi.
+Backend awalnya dibangun dengan Express.js. Seiring melebarnya cakupan menuju LMS skala perusahaan, saya menerapkan arsitektur hybrid Express.js dan NestJS menggunakan Strangler Pattern (mencapai ~40% migrasi ke NestJS dengan Prisma 6 dan PostgreSQL 15+). Pendekatan ini memungkinkan fitur baru dirilis dengan bersih tanpa harus menulis ulang seluruh legacy route sekaligus. File video pembelajaran disimpan terpisah di Cloudflare R2 object storage agar tidak membebani server aplikasi.
 
 ## Implementasi
 
-Dibangun menggunakan Node.js 20, Express 4, NestJS 10, Prisma 6, PostgreSQL 15+, Vanilla JavaScript (ES2022), Cloudflare R2, autentikasi JWT, dan pelaporan Power BI berbasis izin akses. Demo: `cimory-academy-demo.vercel.app`. Kode sumber dan dokumentasi serah terima: [github.com/thunderclouds863/cimory-academy](https://github.com/thunderclouds863/cimory-academy).
+Dibangun menggunakan Node.js 20, Express 4, NestJS 10, Prisma 6, PostgreSQL 15+, Vanilla JavaScript (ES2022), Cloudflare R2, autentikasi JWT, dan pelaporan Power BI berbasis izin akses. Demo: `cimory-academy-demo.vercel.app`. Source code dan dokumentasi handover: [github.com/thunderclouds863/cimory-academy](https://github.com/thunderclouds863/cimory-academy).
 
 ## Verifikasi
 
-Menjalankan tujuh skenario rekayasa performa k6: smoke, load, stress, spike, soak, benchmark basis data, dan benchmark penyimpanan objek. Seluruh 7 pengujian performa lulus, termasuk tingkat error 0,17% pada 1.000 pengguna virtual (stress), tingkat error 0,01% selama soak test 1 jam, dan 5.216 transaksi per detik (TPS) pada benchmark PostgreSQL tanpa satu pun transaksi gagal.
+Menjalankan tujuh skenario performance testing k6: smoke, load, stress, spike, soak, database benchmark, dan object storage benchmark. Ketujuh skenario lulus, termasuk error rate 0,17% pada 1.000 virtual users (stress), error rate 0,01% selama soak test 1 jam, serta 5.216 transaksi per detik (TPS) pada benchmark PostgreSQL tanpa satu pun transaksi gagal.
 
 ## Hasil
 
-Menghasilkan fondasi LMS siap produksi yang tervalidasi pada 1.000 pengguna virtual bersamaan serta menyerahkan seluruh basis kode dan dokumentasi kepada tim IT untuk penerapan berskala perusahaan.
+Menghasilkan fondasi LMS production-ready yang tervalidasi pada 1.000 concurrent virtual users, lalu menyerahkan seluruh codebase dan dokumentasi ke tim IT untuk rollout skala perusahaan.
 
 ## Refleksi
 
-Penggunaan Strangler Pattern memungkinkan platform berkembang dari prototipe HR yang cepat menjadi arsitektur NestJS yang terstruktur tanpa menghentikan rilis, sementara uji beban k6 sejak dini berhasil menemukan dan menyelesaikan hambatan performa sebelum serah terima ke tim IT.
+Menerapkan Strangler Pattern membuat platform bisa berevolusi dari prototype HR yang cepat menjadi arsitektur NestJS yang terstruktur tanpa menghentikan rilis. Sementara itu, load testing k6 sejak awal membantu menemukan dan membereskan bottleneck performa sebelum proses handover ke tim IT.

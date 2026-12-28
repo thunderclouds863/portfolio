@@ -14,10 +14,10 @@ export const ID_WORK_SAMPLES: Record<string, IdWorkSample> = {
   "user-stories": {
     title: "User stories",
     artifactType: "User stories (2 iterasi)",
-    what: "Kebutuhan fitur yang ditulis dari sudut pandang pengguna akhir, disusun secara iteratif selama perencanaan kebutuhan dan tinjauan desain.",
-    why: "Untuk menerjemahkan kebutuhan operasional pengguna dan kebutuhan data tim machine learning menjadi spesifikasi fitur singkat yang dapat diuji dan langsung dikerjakan pengembang.",
+    what: "Daftar kebutuhan fitur dari sudut pandang end user, disusun bertahap saat requirements planning dan design review.",
+    why: "Supaya kebutuhan operasional user dan kebutuhan data tim machine learning bisa diterjemahkan jadi spesifikasi fitur yang singkat, jelas, dan bisa langsung dieksekusi developer.",
     decision:
-      "Tinjauan iterasi 1 menghasilkan dua perubahan yang disepakati: notifikasi juga tampil sebagai peringatan dalam aplikasi di dasbor (tidak hanya email dan WhatsApp), serta pengaturan baru bagi pengguna untuk mengubah interval pembaruan sensor.",
+      "Dari review iterasi 1, ada dua perubahan yang disepakati: notifikasi juga muncul sebagai in-app alert di dashboard (bukan cuma email dan WhatsApp), plus pengaturan baru agar user bisa atur sendiri interval update sensor.",
     caveat: "",
     tables: [
       {
@@ -28,42 +28,42 @@ export const ID_WORK_SAMPLES: Record<string, IdWorkSample> = {
             cells: [
               "US-01",
               "1",
-              "Sebagai pengguna, saya ingin masuk menggunakan email dan kata sandi agar dapat mengakses data pemantauan akun saya secara aman dengan enkripsi.",
+              "Sebagai user, saya ingin login pakai email dan password agar bisa mengakses data monitoring akun saya secara aman dengan enkripsi.",
             ],
           },
           {
             cells: [
               "US-04",
               "1",
-              "Sebagai pengguna, saya ingin sistem menampilkan suhu, kelembapan, kecepatan angin, dan kualitas udara secara real-time di dasbor agar data mudah dipahami.",
+              "Sebagai user, saya ingin sistem menampilkan suhu, kelembapan, kecepatan angin, dan kualitas udara secara real-time di dashboard supaya mudah dipantau.",
             ],
           },
           {
             cells: [
               "US-05 (awal)",
               "1",
-              "Sebagai pengguna, saya ingin notifikasi email dan WhatsApp otomatis saat kondisi keluar dari standar kenyamanan agar saya dapat bertindak cepat.",
+              "Sebagai user, saya ingin notifikasi email dan WhatsApp otomatis saat kondisi keluar dari batas nyaman supaya saya bisa cepat bertindak.",
             ],
           },
           {
             cells: [
               "US-05 (revisi)",
               "2",
-              "Sebagai pengguna, saya ingin situs web menampilkan peringatan langsung, selain notifikasi email dan WhatsApp, saat kondisi keluar dari standar kenyamanan.",
+              "Sebagai user, saya ingin website langsung menampilkan peringatan di layar, selain notifikasi email dan WhatsApp, saat kondisi keluar dari batas nyaman.",
             ],
           },
           {
             cells: [
               "US-08",
               "1",
-              "Sebagai pengguna (tim ML), saya ingin mengekspor data historis dalam format CSV atau XLSX agar dapat digunakan untuk analisis lanjutan dan pelatihan model.",
+              "Sebagai user (tim ML), saya ingin export data historis ke format CSV atau XLSX untuk analisis lanjutan dan training model.",
             ],
           },
           {
             cells: [
               "US-09 (baru)",
               "2",
-              "Sebagai pengguna, saya ingin mengatur seberapa sering data sensor dicatat ke basis data dan diperbarui di situs web.",
+              "Sebagai user, saya ingin bisa mengatur seberapa sering data sensor disimpan ke database dan di-refresh di website.",
             ],
           },
         ],
@@ -72,48 +72,48 @@ export const ID_WORK_SAMPLES: Record<string, IdWorkSample> = {
   },
 
   "use-case-scenario": {
-    title: "Skenario use case: Terima notifikasi",
-    artifactType: "Skenario use case",
-    what: "Spesifikasi rinci interaksi antara aktor dan sistem, mencakup prasyarat, alur utama, alur alternatif (galat), dan pascakondisi untuk use case Terima notifikasi versi revisi (iterasi 2).",
-    why: "Memberikan satu acuan bersama bagi pengembang dan QA agar jalur normal maupun jalur gagal—seperti pembacaan sensor gagal atau API notifikasi tidak terjangkau—tertangani tanpa celah logika.",
+    title: "Use case scenario: Terima notifikasi",
+    artifactType: "Use case scenario",
+    what: "Spesifikasi detail interaksi antara aktor dan sistem—mulai dari pre-condition, main flow, alternative (error) flow, sampai post-condition—untuk use case Terima notifikasi versi revisi (iterasi 2).",
+    why: "Memberi satu acuan yang sama buat developer dan QA agar jalur normal maupun kondisi gagal (seperti sensor gagal dibaca atau API notifikasi down) tertangani tanpa celah logika.",
     decision:
-      "Pencatatan galat otomatis dan pengiriman ulang dispesifikasikan untuk notifikasi yang gagal, serta waktu jeda (cooldown), ambang delta, dan penggabungan notifikasi ditambahkan saat implementasi guna mencegah spam dan risiko pemblokiran nomor WhatsApp.",
+      "Logging error otomatis dan mekanisme retry dimasukkan untuk notifikasi yang gagal, lalu saat implementasi ditambah cooldown, delta threshold, dan notification coalescing supaya tidak spam dan nomor WhatsApp aman dari blokir.",
     caveat: "",
     tables: [
       {
-        caption: "Skenario use case",
+        caption: "Use case scenario",
         columns: ["Komponen", "Deskripsi"],
         rows: [
           { cells: ["Use case", "Terima notifikasi (revisi, iterasi 2)"] },
-          { cells: ["Aktor", "Pengguna"] },
+          { cells: ["Aktor", "User"] },
           {
             cells: [
               "Deskripsi",
-              "Pengguna menerima peringatan dini ketika kondisi lingkungan melewati batas kenyamanan termal yang telah ditetapkan.",
+              "User menerima peringatan dini saat kondisi lingkungan melewati batas kenyamanan termal yang sudah diatur.",
             ],
           },
           {
             cells: [
-              "Prasyarat",
-              "1. Pengguna sudah masuk ke sistem.\n2. Sensor aktif dan preferensi pengguna tersimpan di basis data.",
+              "Pre-conditions",
+              "1. User sudah login.\n2. Sensor aktif dan preferensi user sudah tersimpan di database.",
             ],
           },
           {
             cells: [
-              "Alur utama",
-              "1. Sistem membaca data lingkungan dari sensor pada interval yang ditentukan.\n2. Sistem membandingkan hasil pembacaan dengan batas milik pengguna.\n3. Jika batas terlampaui, sistem menampilkan pop-up / sticky alert di dasbor dan mengirim notifikasi melalui email (user***@example.com) dan WhatsApp (+628xxxxxxxxxx).",
+              "Main flow",
+              "1. Sistem membaca data lingkungan dari sensor sesuai interval yang diatur.\n2. Sistem membandingkan hasil bacaan dengan batas milik user.\n3. Kalau batas terlewati, sistem memunculkan pop-up / sticky alert di dashboard lalu mengirim notifikasi via email (user***@example.com) dan WhatsApp (+628xxxxxxxxxx).",
             ],
           },
           {
             cells: [
-              "Alur alternatif",
-              'Pembacaan sensor gagal: sistem menampilkan "Data sensor tidak tersedia, coba lagi nanti".\nNotifikasi gagal (API atau server bermasalah): sistem mencatat galat dan menjadwalkan pengiriman ulang setelah interval tertentu.',
+              "Alternative flows",
+              'Sensor gagal dibaca: sistem menampilkan "Data sensor tidak tersedia, coba lagi nanti".\nNotifikasi gagal (API atau server down): sistem mencatat error ke log dan menjadwalkan kirim ulang setelah jeda tertentu.',
             ],
           },
           {
             cells: [
-              "Pascakondisi",
-              "Berhasil: pengguna menerima peringatan real-time beserta rekomendasi tindakan.\nGagal: galat dicatat dan peringatan ditampilkan saat pengguna membuka situs web.",
+              "Post-conditions",
+              "Sukses: user menerima peringatan real-time lengkap dengan rekomendasi tindakan.\nGagal: error tercatat di log dan peringatan muncul saat user membuka website.",
             ],
           },
         ],
@@ -122,74 +122,74 @@ export const ID_WORK_SAMPLES: Record<string, IdWorkSample> = {
   },
 
   "use-case-model": {
-    title: "Model use case: Inventaris PT Tarindo",
-    artifactType: "Diagram use case",
-    what: "Daftar aktor dan use case sistem inventaris usulan di PT Tarindo, lengkap dengan hak akses peran masing-masing staf.",
-    why: "Menyepakati cakupan sistem dan hak akses per divisi sebelum pembangunan, sehingga setiap peran hanya melihat dan mengubah data yang menjadi tanggung jawabnya.",
+    title: "Use case model: Inventory PT Tarindo",
+    artifactType: "Use case diagram",
+    what: "Pemetaan aktor dan use case sistem inventory usulan di PT Tarindo, termasuk batasan aksi untuk tiap role staf.",
+    why: "Menyepakati scope sistem dan hak akses tiap divisi sebelum mulai coding, agar tiap role hanya melihat dan mengubah data sesuai tanggung jawabnya.",
     decision:
-      "Administrasi mengelola seluruh data master, pengguna, dan laporan. Gudang menangani barang masuk, barang keluar, dan stok. Pembelian menangani barang masuk, sementara Penjualan & Pemasaran menangani barang keluar. Seluruh peran berbagi fungsi login, reset kata sandi, dan logout.",
+      "Administrasi mengelola semua master data, user, dan laporan. Gudang menangani barang masuk, barang keluar, dan stok. Purchasing menangani barang masuk, sementara Sales & Marketing menangani barang keluar. Semua role berbagi fitur login, reset password, dan logout.",
     caveat: "",
     tables: [
       {
         caption: "Aktor dan use case",
         columns: ["ID", "Use case", "Aktor"],
         rows: [
-          { cells: ["UC-01", "Login", "Seluruh 4 aktor"] },
-          { cells: ["UC-02", "Reset kata sandi", "Seluruh 4 aktor"] },
+          { cells: ["UC-01", "Login", "Semua 4 aktor"] },
+          { cells: ["UC-02", "Reset password", "Semua 4 aktor"] },
           { cells: ["UC-03", "Kelola barang", "Administrasi"] },
-          { cells: ["UC-04", "Kelola barang masuk", "Administrasi, Gudang, Pembelian"] },
+          { cells: ["UC-04", "Kelola barang masuk", "Administrasi, Gudang, Purchasing"] },
           {
-            cells: ["UC-05", "Kelola barang keluar", "Administrasi, Gudang, Penjualan & Pemasaran"],
+            cells: ["UC-05", "Kelola barang keluar", "Administrasi, Gudang, Sales & Marketing"],
           },
           { cells: ["UC-06", "Kelola stok", "Administrasi, Gudang"] },
-          { cells: ["UC-07", "Kelola pengguna", "Administrasi"] },
+          { cells: ["UC-07", "Kelola user", "Administrasi"] },
           { cells: ["UC-08", "Lihat dan cetak laporan", "Administrasi"] },
-          { cells: ["UC-09", "Logout", "Seluruh 4 aktor"] },
+          { cells: ["UC-09", "Logout", "Semua 4 aktor"] },
         ],
       },
     ],
   },
 
   "data-model": {
-    title: "Model data (ERD)",
-    artifactType: "ERD / diagram kelas",
+    title: "Data model (ERD)",
+    artifactType: "ERD / class diagram",
     what: "Model relasional MySQL untuk 4 entitas (user, sensor_readings, settings, alert_logs) lengkap dengan tipe data, primary key, foreign key, dan relasinya.",
-    why: "Menjaga integritas data, mencegah duplikasi rekaman sensor berfrekuensi tinggi, serta memisahkan autentikasi, pengaturan preferensi, dan log audit peringatan ke domain masing-masing.",
+    why: "Menjaga integritas data, mencegah duplikasi data sensor yang masuk dengan frekuensi tinggi, dan memisahkan domain autentikasi, pengaturan preferensi, serta audit log notifikasi.",
     decision:
-      "sensor_readings tidak dihubungkan langsung ke user agar data sensor dapat digunakan bersama secara efisien, dengan primary key BIGINT untuk pertumbuhan jangka panjang. Pada level kelas, AuthController, SensorController, dan AlertController memisahkan logika bisnis dari penyimpanan.",
+      "sensor_readings tidak dihubungkan langsung ke user supaya data sensor bisa dipakai bersama dengan efisien, dengan primary key BIGINT untuk pertumbuhan jangka panjang. Di level class, AuthController, SensorController, dan AlertController memisahkan business logic dari layer penyimpanan.",
     caveat:
-      "Angka penyimpanan (sekitar 2,5 MB untuk sekitar 35.000 entri per minggu) berasal dari simulasi 7 hari, bukan dari penggunaan produksi.",
+      "Estimasi ukuran storage (sekitar 2,5 MB untuk ±35.000 entri per minggu) berasal dari simulasi 7 hari, bukan dari pemakaian production.",
     tables: [
       {
         caption: "Entitas",
-        columns: ["Entitas", "Kolom utama", "Tujuan"],
+        columns: ["Entitas", "Kolom utama", "Fungsi"],
         rows: [
           {
             cells: [
               "user",
-              "id INT PK · username, email, phone (unik) · password (ter-hash) · otp (6 digit) · is_verified · verification_token, token_expiry · apikey (disamarkan) · created_at",
-              "Akun, verifikasi, dan kunci notifikasi WhatsApp",
+              "id INT PK · username, email, phone (unique) · password (hashed) · otp (6 digit) · is_verified · verification_token, token_expiry · apikey (masked) · created_at",
+              "Akun user, verifikasi, dan API key notifikasi WhatsApp",
             ],
           },
           {
             cells: [
               "settings",
               "id INT PK · user_id FK → user · temperature, humidity, wind speed min/max · air_quality_max · interval_update · updated_at",
-              "Batas kenyamanan dan interval pembaruan tiap pengguna",
+              "Batas kenyamanan dan interval update tiap user",
             ],
           },
           {
             cells: [
               "sensor_readings",
               "id BIGINT PK · temperature, humidity, wind_speed, air_quality (FLOAT) · reading_time",
-              "Data sensor berfrekuensi tinggi, digunakan bersama",
+              "Data sensor frekuensi tinggi, dipakai bersama",
             ],
           },
           {
             cells: [
               "alert_logs",
               "id INT PK · user_id FK → user · sensor_id FK → sensor_readings · message · created_at",
-              "Jejak audit untuk setiap peringatan yang terkirim",
+              "Audit trail untuk setiap peringatan yang terkirim",
             ],
           },
         ],
@@ -198,69 +198,69 @@ export const ID_WORK_SAMPLES: Record<string, IdWorkSample> = {
         caption: "Relasi",
         columns: ["Dari", "Ke", "Kardinalitas"],
         rows: [
-          { cells: ["user", "settings", "1 : 1 (memiliki)"] },
-          { cells: ["user", "alert_logs", "1 : N (menerima)"] },
-          { cells: ["sensor_readings", "alert_logs", "1 : N (memicu)"] },
+          { cells: ["user", "settings", "1 : 1 (has)"] },
+          { cells: ["user", "alert_logs", "1 : N (receives)"] },
+          { cells: ["sensor_readings", "alert_logs", "1 : N (triggers)"] },
         ],
       },
     ],
   },
 
   "process-to-be": {
-    title: "Peta proses: as-is ke to-be",
-    artifactType: "Diagram aktivitas (swimlane)",
-    what: "Model swimlane lintas divisi untuk rancangan baru di PT Tarindo, memperlihatkan interaksi antara Gudang, Sistem, Administrasi, Pembelian, dan Penjualan & Pemasaran di 3 gudang cabang.",
-    why: "Proses as-is memiliki hambatan utama: Pembelian dan Penjualan harus menunggu rekap manual buku/Excel dari Administrasi sebelum bisa mengecek stok atau memutuskan pesanan.",
+    title: "Process map: as-is ke to-be",
+    artifactType: "Activity diagram (swimlane)",
+    what: "Model swimlane lintas divisi untuk rancangan baru di PT Tarindo, memperlihatkan alur antara Gudang, Sistem, Administrasi, Purchasing, dan Sales & Marketing di 3 gudang cabang.",
+    why: "Di proses as-is ada bottleneck utama: Purchasing dan Sales harus menunggu rekap manual buku/Excel dari Administrasi dulu sebelum bisa cek stok atau ambil keputusan order.",
     decision:
-      "Rekap stok dan pemeriksaan reorder-level dipindahkan ke dalam sistem secara real-time sehingga Pembelian dan Penjualan dapat bertindak tanpa menunggu rekap administrasi. Dua keputusan dipisahkan: reorder level memicu pengisian ulang (purchase order), sedangkan pesanan pelanggan dicek terhadap stok yang benar-benar tersedia.",
+      "Rekap stok dan pengecekan reorder level dipindah ke sistem secara real-time supaya Purchasing dan Sales bisa langsung jalan tanpa menunggu rekap Administrasi. Dua keputusan juga dipisah jelas: reorder level memicu pengisian ulang (PO), sementara order pelanggan dicek terhadap stok yang benar-benar tersedia.",
     caveat: "",
     tables: [
       {
         caption: "As-is (manual)",
-        columns: ["Jalur", "Aktivitas"],
+        columns: ["Lane", "Aktivitas"],
         rows: [
           { cells: ["Gudang (tiap cabang)", "Mencatat barang masuk dan keluar di buku."] },
           {
             cells: [
               "Administrasi",
-              "Menunggu laporan dari tiap cabang, merekap di Excel, lalu mencetak laporan stok.",
+              "Menunggu laporan tiap cabang, merekap di Excel, lalu cetak laporan stok.",
             ],
           },
           {
             cells: [
-              "Pembelian / Penjualan",
-              "Mengecek stok terhadap reorder level baru setelah laporan siap, lalu memutuskan pembelian dan pesanan.",
+              "Purchasing / Sales",
+              "Baru bisa cek stok terhadap reorder level setelah laporan jadi, lalu ambil keputusan beli dan order.",
             ],
           },
         ],
       },
       {
         caption: "To-be (sistem)",
-        columns: ["Jalur", "Aktivitas"],
+        columns: ["Lane", "Aktivitas"],
         rows: [
-          { cells: ["Gudang", "Mencatat barang masuk dan keluar per cabang."] },
+          { cells: ["Gudang", "Input barang masuk dan keluar langsung per cabang."] },
           {
             cells: [
               "Sistem",
-              "Memperbarui stok otomatis → merekap dan menyimpan ke basis data → membandingkan stok dengan reorder level secara real-time.",
+              "Update stok otomatis → rekap dan simpan ke database → bandingkan stok dengan reorder level secara real-time.",
             ],
           },
           {
             cells: [
-              "Pembelian",
-              "Jika stok ≤ reorder level: menerima sinyal pengisian ulang dan membuat purchase order ke pemasok.",
+              "Purchasing",
+              "Kalau stok ≤ reorder level: terima sinyal restock dan langsung buat Purchase Order (PO) ke supplier.",
             ],
           },
           {
             cells: [
-              "Penjualan & Pemasaran",
-              "Untuk setiap pesanan pelanggan: mengecek stok tersedia terhadap jumlah pesanan. Stok cukup: konfirmasi pesanan. Tidak cukup: menahan atau memenuhi sebagian dan menginformasikan pelanggan, sementara kekurangannya masuk ke pengisian ulang.",
+              "Sales & Marketing",
+              "Untuk tiap order pelanggan: cek stok tersedia vs. jumlah pesan. Cukup: konfirmasi order. Kurang: hold atau penuhi sebagian sambil info ke pelanggan, sementara kekurangannya masuk ke sinyal restock.",
             ],
           },
           {
             cells: [
               "Administrasi",
-              "Membuka dan mencetak laporan harian atau bulanan langsung dari sistem tanpa rekap manual.",
+              "Buka dan cetak laporan harian atau bulanan langsung dari sistem tanpa rekap manual.",
             ],
           },
         ],
@@ -269,52 +269,52 @@ export const ID_WORK_SAMPLES: Record<string, IdWorkSample> = {
   },
 
   "gap-analysis": {
-    title: "Analisis kesenjangan (Gap analysis)",
-    artifactType: "Analisis kesenjangan",
-    what: "Perbandingan pencatatan inventaris PT Tarindo saat ini (as-is) dengan kondisi target (to-be) yang dibutuhkan perusahaan.",
-    why: "Memvalidasi akar masalah yang ditemukan melalui observasi lapangan dan wawancara staf administrasi agar cakupan sistem benar-benar menyelesaikan masalah bisnis utama.",
+    title: "Gap analysis",
+    artifactType: "Gap analysis",
+    what: "Perbandingan pencatatan inventory PT Tarindo saat ini (as-is) dengan kondisi target (to-be) yang dibutuhkan perusahaan.",
+    why: "Memvalidasi root cause dari hasil observasi lapangan dan wawancara staf administrasi, supaya scope sistem benar-benar menjawab masalah bisnis utamanya.",
     decision:
-      "Empat kapabilitas prioritas ditetapkan untuk aplikasi web terintegrasi lintas 3 gudang cabang, dibangun menggunakan Rapid Application Development (RAD).",
+      "Empat kapabilitas prioritas ditetapkan untuk web app terintegrasi lintas 3 gudang cabang, dibangun dengan metode Rapid Application Development (RAD).",
     caveat: "",
     tables: [
       {
-        caption: "Analisis kesenjangan",
+        caption: "Gap analysis",
         columns: ["#", "As-is", "Kebutuhan to-be", "Status", "Solusi yang diputuskan"],
         rows: [
           {
             cells: [
               "1",
-              "Pencatatan dan perhitungan stok dilakukan manual di buku tulis.",
-              "Mengotomasi dan mengintegrasikan pencatatan agar stok terhitung otomatis dan dapat diperbarui.",
+              "Pencatatan dan hitung stok masih manual di buku catatan.",
+              "Otomasi dan integrasi pencatatan agar stok terhitung otomatis dan mudah di-edit.",
               "Belum terpenuhi",
-              "Sistem inventaris berbasis web.",
+              "Sistem inventory berbasis web.",
             ],
           },
           {
             cells: [
               "2",
-              "Laporan stok terlambat karena transaksi menumpuk dan bergantung pada rekap tiap cabang.",
-              "Mengintegrasikan transaksi dari setiap cabang secara real-time untuk pelaporan cepat dan akurat.",
+              "Laporan stok sering telat karena transaksi menumpuk dan bergantung pada rekap tiap cabang.",
+              "Integrasikan transaksi dari semua cabang secara real-time agar laporan cepat dan akurat.",
               "Belum terpenuhi",
-              "Sistem inventaris terpusat yang terhubung langsung ke 3 gudang cabang.",
+              "Sistem inventory terpusat yang terhubung langsung ke 3 gudang cabang.",
             ],
           },
           {
             cells: [
               "3",
-              "Pesanan pelanggan tidak sesuai stok tersedia karena informasi stok datang terlambat.",
-              "Memberikan informasi stok real-time kepada tim.",
+              "Order pelanggan sering tidak sinkron dengan stok tersedia karena info stok datang terlambat.",
+              "Berikan akses info stok real-time untuk tim terkait.",
               "Belum terpenuhi",
-              "Pembaruan stok otomatis secara real-time (barang keluar dan masuk).",
+              "Update stok otomatis real-time (barang keluar dan masuk).",
             ],
           },
           {
             cells: [
               "4",
-              "Pemesanan bahan baku ke pemasok tidak sesuai kebutuhan aktual tiap gudang.",
-              "Menyediakan data kebutuhan bahan baku yang akurat dan real-time.",
+              "Order bahan baku ke supplier sering meleset dari kebutuhan aktual tiap gudang.",
+              "Sediakan data kebutuhan bahan baku yang akurat secara real-time.",
               "Belum terpenuhi",
-              "Pemantauan kebutuhan dengan ambang batas reorder level.",
+              "Monitoring kebutuhan dengan ambang batas reorder level.",
             ],
           },
         ],
@@ -323,26 +323,26 @@ export const ID_WORK_SAMPLES: Record<string, IdWorkSample> = {
   },
 
   "test-script-uat": {
-    title: "Skrip pengujian dan UAT",
-    artifactType: "Skrip uji black-box + uji kegunaan",
-    what: "Cuplikan skrip uji fungsional black-box (total 35 skenario positif dan negatif) serta uji penerimaan pengguna / kegunaan pada skala Likert 1–5 di 5 kriteria.",
-    why: "Memastikan setiap fitur memenuhi kebutuhan, kasus tepi seperti OTP kedaluwarsa atau API key tidak valid tertangani, serta mengukur penerimaan pengguna akhir sebelum peluncuran penuh.",
+    title: "Test script & UAT",
+    artifactType: "Black-box test script + usability test",
+    what: "Cuplikan black-box test script fungsional (total 35 skenario positif & negatif) plus hasil UAT / usability test pakai skala Likert 1–5 di 5 kriteria.",
+    why: "Memastikan tiap fitur sesuai requirement, edge case seperti OTP expired atau API key invalid tertangani rapi, dan mengukur penerimaan end user sebelum rollout penuh.",
     decision:
-      "Sistem diterima untuk implementasi: 35 dari 35 skenario lulus dan skor kegunaan mencapai 93,33% (Sangat baik), diikuti rekomendasi untuk tahap pengembangan berikutnya.",
+      "Sistem diterima untuk implementasi: 35 dari 35 skenario Pass dan skor usability mencapai 93,33% (Sangat baik), lengkap dengan rekomendasi untuk fase pengembangan berikutnya.",
     caveat:
-      "Skor kegunaan berasal dari satu pengguna kunci, yang juga merupakan pengembang machine learning, menjawab 12 butir pertanyaan. Angka ini mencerminkan penerimaan pengguna kunci tersebut, bukan sampel pengguna luas.",
+      "Skor usability berasal dari satu key user—yang juga berperan sebagai ML developer—menjawab 12 butir kuesioner. Jadi angka ini menggambarkan penerimaan key user tersebut, bukan sampel user luas.",
     tables: [
       {
-        caption: "Skrip uji black-box (contoh dari 35 skenario)",
-        columns: ["#", "Fitur", "Skenario (masukan)", "Hasil yang diharapkan", "Status"],
+        caption: "Black-box test script (cuplikan dari 35 skenario)",
+        columns: ["#", "Fitur", "Skenario (input)", "Expected result", "Status"],
         rows: [
           {
             cells: [
               "1",
               "Login (positif)",
-              "Email dan kata sandi valid (user***@example.com).",
-              "Masuk ke dasbor; sesi tersimpan.",
-              "Lulus",
+              "Email dan password valid (user***@example.com).",
+              "Masuk ke dashboard; session tersimpan.",
+              "Pass",
             ],
           },
           {
@@ -350,66 +350,66 @@ export const ID_WORK_SAMPLES: Record<string, IdWorkSample> = {
               "2",
               "Login (negatif)",
               "Email belum terdaftar (unreg***@example.com).",
-              "Akses ditolak; tetap di halaman login dengan pesan galat.",
-              "Lulus",
+              "Akses ditolak; tetap di halaman login dengan pesan error.",
+              "Pass",
             ],
           },
           {
             cells: [
               "3",
-              "Registrasi (negatif)",
-              "Format kata sandi tidak valid atau konfirmasi tidak cocok.",
-              "Registrasi ditolak dengan pesan validasi spesifik.",
-              "Lulus",
+              "Register (negatif)",
+              "Format password tidak valid atau konfirmasi tidak cocok.",
+              "Registrasi ditolak dengan pesan validasi yang spesifik.",
+              "Pass",
             ],
           },
           {
             cells: [
               "4",
-              "Lupa kata sandi (kasus tepi)",
-              "OTP yang sudah kedaluwarsa (> 2 menit).",
-              "Kembali ke langkah email dengan pesan galat.",
-              "Lulus",
+              "Forgot password (edge case)",
+              "OTP sudah expired (> 2 menit).",
+              "Kembali ke langkah email dengan pesan error.",
+              "Pass",
             ],
           },
           {
             cells: [
               "5",
               "Notifikasi WhatsApp (positif)",
-              "[MASKED_API_KEY] valid, lalu Aktifkan.",
-              "Status WhatsApp menjadi aktif; notifikasi terkirim saat batas terlewati.",
-              "Lulus",
+              "[MASKED_API_KEY] valid, lalu klik Activate.",
+              "Status WhatsApp aktif; notifikasi terkirim saat batas terlewati.",
+              "Pass",
             ],
           },
           {
             cells: [
               "6",
               "Notifikasi WhatsApp (negatif)",
-              "[INVALID_API_KEY], lalu Aktifkan.",
-              "Aktivasi gagal dengan pesan galat.",
-              "Lulus",
+              "[INVALID_API_KEY], lalu klik Activate.",
+              "Aktivasi gagal dan muncul pesan error.",
+              "Pass",
             ],
           },
           {
             cells: [
               "7",
-              "Ekspor data (positif)",
-              "Rentang tanggal dan format ekspor (CSV/XLSX).",
-              "Berkas terunduh sesuai format dengan data akurat.",
-              "Lulus",
+              "Data export (positif)",
+              "Pilih rentang tanggal dan format export (CSV/XLSX).",
+              "File ter-download sesuai format dengan data akurat.",
+              "Pass",
             ],
           },
         ],
       },
       {
-        caption: "Uji kegunaan (12 butir, Likert 1–5)",
-        columns: ["Kriteria", "Jumlah butir", "Skor"],
+        caption: "Usability test (12 item, Likert 1–5)",
+        columns: ["Kriteria", "Jumlah item", "Skor"],
         rows: [
-          { cells: ["Efisiensi", "4", "2 × 5, 2 × 4"] },
-          { cells: ["Efektivitas", "2", "2 × 5"] },
-          { cells: ["Kemudahan dipelajari", "3", "1 × 5, 2 × 4"] },
-          { cells: ["Kebermanfaatan", "2", "2 × 5"] },
-          { cells: ["Kepuasan", "1", "1 × 5"] },
+          { cells: ["Efficiency", "4", "2 × 5, 2 × 4"] },
+          { cells: ["Effectiveness", "2", "2 × 5"] },
+          { cells: ["Learnability", "3", "1 × 5, 2 × 4"] },
+          { cells: ["Usefulness", "2", "2 × 5"] },
+          { cells: ["Satisfaction", "1", "1 × 5"] },
           {
             cells: [
               "Total",
@@ -423,60 +423,60 @@ export const ID_WORK_SAMPLES: Record<string, IdWorkSample> = {
   },
 
   "overtime-approval-matrix": {
-    title: "Matriks persetujuan & aturan bisnis korporat (disamarkan)",
-    artifactType: "Matriks persetujuan & aturan bisnis",
-    what: "Spesifikasi tata kelola yang disamarkan dari Sistem Manajemen Lembur korporat, mendefinisikan alur persetujuan bertingkat sesuai struktur organisasi, validasi geofence kantor, dan aturan rekap HR otomatis.",
-    why: "Formulir lembur manual dan rangkaian email memakan waktu ~4 jam per siklus rekap HR dan menimbulkan jejak persetujuan yang tidak konsisten lintas departemen.",
+    title: "Matriks approval & business rules korporat (disamarkan)",
+    artifactType: "Approval matrix & business rules",
+    what: "Spesifikasi governance yang disamarkan dari Overtime Management System korporat—mengatur routing approval berjenjang sesuai struktur organisasi, validasi geofence kantor, dan aturan rekap HR otomatis.",
+    why: "Form lembur manual dan thread email dulu makan waktu ~4 jam tiap siklus rekap HR dan bikin jejak approval tidak konsisten antar departemen.",
     decision:
-      "Menanamkan perutean persetujuan berbasis struktur organisasi dan verifikasi lokasi langsung ke alur pengajuan sehingga persetujuan cukup satu klik di email dan rekap HR terbentuk otomatis dalam ~5 menit (pengurangan waktu siklus ~95%).",
+      "Routing approval berbasis struktur organisasi dan verifikasi lokasi ditanam langsung ke alur pengajuan, sehingga atasan cukup klik approve di email dan rekap HR jadi otomatis dalam ~5 menit (pangkas cycle time ~95%).",
     caveat:
-      "Nama departemen, identitas karyawan, dan ambang kebijakan internal telah digeneralisasi demi kerahasiaan.",
+      "Nama departemen, identitas karyawan, dan ambang kebijakan internal sudah digeneralisasi demi kerahasiaan.",
     tables: [
       {
-        caption: "Matriks perutean persetujuan bertingkat (disamarkan)",
-        columns: ["Tingkat Pengaju", "Penyetuju Level 1", "Penyetuju Level 2", "Validasi Akhir"],
+        caption: "Matriks routing approval berjenjang (disamarkan)",
+        columns: ["Level Pengaju", "Approver Level 1", "Approver Level 2", "Validasi Akhir"],
         rows: [
           {
             cells: [
-              "Staf / Operator",
+              "Staff / Operator",
               "Atasan Langsung",
-              "Manajer Departemen",
-              "Operasional HR (rekap otomatis)",
+              "Department Manager",
+              "HR Operations (auto-recap)",
             ],
           },
           {
             cells: [
               "Supervisor / Lead",
-              "Manajer Departemen",
-              "Kepala Divisi",
-              "Operasional HR (rekap otomatis)",
+              "Department Manager",
+              "Division Head",
+              "HR Operations (auto-recap)",
             ],
           },
         ],
       },
       {
-        caption: "Aturan bisnis inti yang ditegakkan sistem",
-        columns: ["ID Aturan", "Aturan Bisnis", "Penanganan Kegagalan"],
+        caption: "Business rules inti yang ditegakkan sistem",
+        columns: ["Rule ID", "Business Rule", "Failure Handling"],
         rows: [
           {
             cells: [
               "BR-01",
-              "Pengajuan wajib disertai verifikasi lokasi check-in kantor/situs.",
-              "Blokir pengajuan dan minta verifikasi lokasi.",
+              "Pengajuan wajib disertai check-in lokasi kantor/site yang terverifikasi.",
+              "Blokir pengajuan dan minta user verifikasi lokasi dulu.",
             ],
           },
           {
             cells: [
               "BR-02",
-              "Pengajuan dirutekan otomatis berdasarkan hierarki struktur organisasi aktif.",
-              "Eskalasikan atasan yang belum terpetakan ke antrean Admin HR.",
+              "Pengajuan otomatis dirutekan mengikuti hierarki struktur organisasi aktif.",
+              "Eskalasi atasan yang belum terpetakan ke antrean HR Admin.",
             ],
           },
           {
             cells: [
               "BR-03",
-              "Hanya pengajuan yang disetujui penuh yang masuk ke ekspor rekap penggajian bulanan HR.",
-              "Item tertunda atau ditolak tetap ditandai di log audit.",
+              "Hanya pengajuan yang sudah full approved yang masuk ke export rekap payroll bulanan HR.",
+              "Item pending atau rejected tetap ditandai di audit log.",
             ],
           },
         ],

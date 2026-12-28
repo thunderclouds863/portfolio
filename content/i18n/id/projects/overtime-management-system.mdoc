@@ -1,45 +1,45 @@
 ## Konteks
 
-Di Cimory Group, pengelolaan lembur sebelumnya dilakukan melalui pesan chat dan rekap Excel manual. Manajemen lembur tidak sekadar mencatat jam kerja: prosesnya mencakup pengajuan, verifikasi lokasi, persetujuan bertingkat, notifikasi, dan pelaporan yang harus konsisten serta dapat ditelusuri.
+Di Cimory Group, pengelolaan lembur sebelumnya masih mengandalkan chat dan rekap Excel manual. Padahal manajemen lembur bukan cuma soal mencatat jam kerja—prosesnya melibatkan pengajuan, verifikasi lokasi, approval bertingkat, notifikasi, dan pelaporan yang harus konsisten serta mudah diaudit.
 
 ## Permasalahan
 
-Sebelum sistem ini ada, HR harus meminta data *tap-in* dan *tap-out* dari HR Ops, menindaklanjuti karyawan terkait data absensi yang kosong (*null*), serta mencari bukti pendukung untuk setiap entri kosong tersebut. Setiap rekap memakan waktu sekitar 4 jam.
+Sebelum sistem ini ada, HR harus meminta data tap-in dan tap-out ke HR Ops, mengejar karyawan satu per satu untuk data absensi yang kosong (`null`), lalu mengumpulkan bukti pendukung untuk setiap entri yang bolong. Satu kali rekap saja memakan waktu sekitar 4 jam.
 
 ## Peran Saya
 
-Pemilik (*Owner*): Saya merancang dan mengembangkan sistem secara *end-to-end*, mulai dari pemetaan proses, perancangan basis data, dan logika backend hingga pengembangan frontend dan deployment.
+Owner: Saya merancang dan membangun sistem ini secara end-to-end, mulai dari pemetaan proses, desain database, dan backend logic sampai frontend dan deployment.
 
 ## Analisis As-Is
 
-Saya memetakan proses secara menyeluruh melintasi pengajuan lembur, verifikasi lokasi kehadiran, hierarki persetujuan organisasi, administrasi HR, hingga rekap penggajian akhir. Sebagian besar pekerjaan ulang berasal dari catatan absensi yang terlewat, persetujuan informal lewat chat, dan pengecekan silang manual antar spreadsheet.
+Saya memetakan seluruh proses mulai dari pengajuan lembur, verifikasi lokasi kehadiran, hierarki approval organisasi, administrasi HR, hingga rekap payroll akhir. Sebagian besar rework ternyata muncul dari catatan absensi yang terlewat, approval informal lewat chat, dan cross-check manual antar spreadsheet.
 
 ## Kebutuhan
 
-Saya menerjemahkan aturan operasional ke dalam logika sistem yang eksplisit:
+Aturan operasional di lapangan kemudian saya terjemahkan menjadi business logic yang eksplisit:
 
-- Pemeriksaan lokasi: koordinat GPS divalidasi terhadap batas *geofence* 100 meter di sekitar kantor.
-- Rute persetujuan mengikuti struktur organisasi, dengan fleksibilitas untuk kasus pengecualian tertentu.
-- Persetujuan atau penolakan pengajuan langsung dari email menggunakan token bertanda tangan (*signed token*).
-- Permintaan revisi apabila detail atau bukti pekerjaan perlu diperbaiki.
-- Penolakan otomatis untuk lembur dengan durasi aktual di bawah satu jam, disertai notifikasi kepada karyawan dan informasi kepada manajer.
+- Verifikasi lokasi: koordinat GPS divalidasi terhadap radius geofence 100 meter dari kantor.
+- Routing approval mengikuti struktur organisasi, dengan fleksibilitas untuk kasus pengecualian tertentu.
+- Approval atau penolakan pengajuan langsung dari email menggunakan signed token.
+- Alur permintaan revisi jika detail atau bukti kerja masih perlu diperbaiki.
+- Auto-reject untuk lembur dengan durasi aktual di bawah satu jam, lengkap dengan notifikasi ke karyawan dan info ke manajer.
 
 ## Desain Solusi
 
-Arsitektur memodelkan pengajuan lembur sebagai alur persetujuan berbasis status yang didukung PostgreSQL, memadukan *geofencing* GPS saat pengajuan dengan aksi email berbasis token bertanda tangan agar manajer dapat menyetujui dengan cepat tanpa kehilangan jejak audit. Foto bukti pendukung disimpan di Supabase Storage, sementara data final diekspor sebagai rekap Excel siap pakai untuk HR dan dokumen PDF terverifikasi hash.
+Arsitekturnya memodelkan pengajuan lembur sebagai state-based approval workflow di atas PostgreSQL, menggabungkan GPS geofencing saat pengajuan dengan aksi email berbasis signed token agar manajer bisa memberi approval cepat tanpa kehilangan audit trail. Foto bukti kerja disimpan di Supabase Storage, sementara data final bisa langsung di-export sebagai rekap Excel siap pakai untuk HR dan dokumen PDF terverifikasi hash.
 
 ## Pengembangan
 
-Sistem ini dibangun dengan Node.js, Express, PostgreSQL, HTML/JavaScript, dan Tailwind CSS, dengan Supabase Storage untuk unggahan bukti kerja, Brevo API untuk notifikasi email transaksional, serta deployment pada Cloudflare Pages dan Render, dengan demo langsung di Vercel (`overtime-demo.vercel.app`). Kode sumber: [github.com/thunderclouds863/overtime-system](https://github.com/thunderclouds863/overtime-system).
+Sistem ini dibangun dengan Node.js, Express, PostgreSQL, HTML/JavaScript, dan Tailwind CSS—dengan Supabase Storage untuk upload bukti kerja, Brevo API untuk email transaksional, serta deployment di Cloudflare Pages dan Render, ditambah live demo di Vercel (`overtime-demo.vercel.app`). Source code: [github.com/thunderclouds863/overtime-system](https://github.com/thunderclouds863/overtime-system).
 
 ## Verifikasi
 
-Memverifikasi batas validasi *geofence*, rute persetujuan organisasi bertingkat, tautan setujui/tolak bertanda tangan di email, aturan penolakan otomatis di bawah satu jam, serta keluaran ekspor Excel/PDF otomatis sebelum deployment.
+Sebelum deployment, saya memverifikasi batas validasi geofence, routing approval bertingkat, link approve/reject bertanda tangan di email, aturan auto-reject di bawah satu jam, serta hasil export Excel/PDF otomatis.
 
 ## Hasil
 
-Waktu rekap lembur HR berkurang dari sekitar 4 jam menjadi sekitar 5 menit (pengurangan sekitar 95%), karena validasi kehadiran, persetujuan, dan pembuatan rekap kini ditangani secara otomatis dalam satu sistem.
+Waktu rekap lembur HR turun drastis dari sekitar 4 jam menjadi sekitar 5 menit (hemat sekitar 95%), karena validasi kehadiran, approval, dan pembuatan rekap kini berjalan otomatis dalam satu sistem.
 
 ## Refleksi
 
-Membangun sistem ini menuntut pemahaman mendalam terhadap proses bisnis, penerjemahan aturan operasional ke dalam logika sistem, perancangan alur persetujuan yang dinamis, serta penjagaan keamanan dan ketertelusuran data. Hal ini menegaskan prinsip inti: *people analytics* bukan sekadar menganalisis data yang tersedia, melainkan juga memperbaiki proses yang menghasilkan data tersebut.
+Membangun sistem ini menuntut pemahaman mendalam soal proses bisnis, penerjemahan SOP ke logic sistem, perancangan alur approval yang dinamis, serta penjagaan keamanan dan traceability data. Ini menegaskan satu prinsip utama: people analytics bukan cuma soal mengolah data yang ada, tapi juga membenahi proses yang menghasilkan data tersebut.

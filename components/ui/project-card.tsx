@@ -163,7 +163,7 @@ function ProjectCard({
             prefetch={false}
             className="text-meta text-green hover:text-amber inline-flex min-h-9 items-center gap-1 text-xs underline-offset-4 transition-colors duration-(--dur-fast) hover:underline"
           >
-            <BilingualText en="Case study" id="Studi kasus" />
+            <BilingualText en="Case study" id="Case study" />
             <ArrowUpRight aria-hidden="true" className="size-3.5" />
           </Link>
           {project.demoUrl ? <DemoLink href={project.demoUrl} title={project.title} /> : null}
@@ -187,7 +187,7 @@ function DemoLink({ href, title, className }: { href: string; title: string; cla
         className,
       )}
     >
-      <BilingualText en="Live demo" id="Demo langsung" />
+      <BilingualText en="Live demo" id="Live demo" />
       <ExternalLink aria-hidden="true" className="size-3.5" />
       <span className="sr-only"> of {title} (opens in a new tab)</span>
     </a>
@@ -207,7 +207,7 @@ function RepoLink({ href, title, className }: { href: string; title: string; cla
         className,
       )}
     >
-      <BilingualText en="Source" id="Kode sumber" />
+      <BilingualText en="Source" id="Source code" />
       <Code2 aria-hidden="true" className="size-3.5" />
       <span className="sr-only"> of {title} (opens in a new tab)</span>
     </a>

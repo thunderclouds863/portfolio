@@ -284,7 +284,7 @@ function ApproachStory({ stages }: ApproachStoryProps) {
                 <span className="bg-amber inline-block size-1.5 rounded-full" />
                 <span>
                   {idDict
-                    ? "Cara saya berpikir — rujukan artifak terverifikasi"
+                    ? "Cara saya berpikir — artifak asli yang terverifikasi"
                     : "How I think — verified artifact callouts"}
                 </span>
               </div>

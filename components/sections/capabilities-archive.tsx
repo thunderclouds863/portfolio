@@ -303,9 +303,9 @@ function CapabilitiesArchive({ items }: { items: readonly DossierItem[] }) {
                         accent.text,
                       )}
                     >
-                      <span className="md:hidden">{isId ? "Ketuk untuk buka" : "Tap to open"}</span>
+                      <span className="md:hidden">{isId ? "Tap buat buka" : "Tap to open"}</span>
                       <span className="hidden md:inline">
-                        {isId ? "Buka arsip" : "Open dossier"}
+                        {isId ? "Buka dossier" : "Open dossier"}
                       </span>
                       <ArrowRight aria-hidden="true" className="size-3" />
                     </span>

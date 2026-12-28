@@ -29,7 +29,7 @@ function Projects({ projects, number }: { projects: ProjectView[]; number: strin
       title={
         <BilingualText
           en="Three systems I owned end to end."
-          id="Tiga sistem yang saya tangani dari awal hingga selesai."
+          id="Tiga sistem yang saya pegang end-to-end."
         />
       }
       className="relative border-t-0 pt-12 pb-16 md:pt-16 md:pb-24"

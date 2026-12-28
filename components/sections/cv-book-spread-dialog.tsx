@@ -234,35 +234,31 @@ function CvBookSpreadDialog({
                       <ul className="flex flex-col gap-4 text-sm">
                         <li className="border-b border-[#141916]/10 pb-3">
                           <p className="font-display font-semibold text-[#111813]">
-                            {b
-                              ? "Analisis Sistem & Spesifikasi"
-                              : "System Analysis & Specification"}
+                            System Analysis &amp; Specification
                           </p>
                           <p className="mt-1 text-xs leading-relaxed text-[#4a5a4f]">
                             {b
-                              ? "Swimlane As-Is/To-Be, analisis kesenjangan PIECES, BRD/PRD/FSD, UML 2.5, ERD 3NF, matriks RBAC, dan skrip UAT."
+                              ? "Swimlane As-Is/To-Be, PIECES gap analysis, BRD/PRD/FSD, UML 2.5, 3NF ERD, matriks RBAC, dan skrip UAT."
                               : "As-Is/To-Be swimlanes, PIECES gap analysis, BRD/PRD/FSD, UML 2.5, 3NF ERD, RBAC matrices, and UAT scripts."}
                           </p>
                         </li>
                         <li className="border-b border-[#141916]/10 pb-3">
                           <p className="font-display font-semibold text-[#111813]">
-                            {b ? "Perbaikan Proses Bisnis" : "Business Process Improvement"}
+                            Business Process Improvement
                           </p>
                           <p className="mt-1 text-xs leading-relaxed text-[#4a5a4f]">
                             {b
-                              ? "Diagnosis pemborosan waktu siklus, analisis akar masalah Toyota Business Practices (TBP), pemodelan beban kerja, dan otomasi alur kerja."
+                              ? "Diagnosis bottleneck cycle time, root cause analysis Toyota Business Practices (TBP), workload modeling, dan workflow automation."
                               : "Cycle-time waste diagnosis, Toyota Business Practices (TBP) root-cause analysis, workload modeling, and workflow automation."}
                           </p>
                         </li>
                         <li>
                           <p className="font-display font-semibold text-[#111813]">
-                            {b
-                              ? "Pengembangan Sistem & Prototipe ERP"
-                              : "System Development & ERP Prototyping"}
+                            System Development &amp; ERP Prototyping
                           </p>
                           <p className="mt-1 text-xs leading-relaxed text-[#4a5a4f]">
                             {b
-                              ? "Aplikasi web internal (Laravel, Django, Node.js, Streamlit, React), ekstensi Odoo 18 Community, serta uji black-box dan uji beban."
+                              ? "Web app internal (Laravel, Django, Node.js, Streamlit, React), custom add-on Odoo 18 Community, serta black-box & load testing."
                               : "Internal web tools (Laravel, Django, Node.js, Streamlit, React), Odoo 18 Community extensions, and black-box / load testing."}
                           </p>
                         </li>
@@ -311,7 +307,7 @@ function CvBookSpreadDialog({
                           </p>
                           <p className="mt-1 text-[#4a5a4f]">
                             {b
-                              ? "15 spesifikasi formal, 26 aturan bisnis, 312 tes otomatis Pest (11.049 asersi), 0 selisih rekonsiliasi pada 5.002 faktur."
+                              ? "15 spesifikasi formal, 26 business rules, 312 automated Pest tests (11.049 assertions), 0 selisih rekonsiliasi di 5.002 invoice."
                               : "15 formal specs, 26 business rules, 312 automated Pest tests (11,049 assertions), 0 reconciliation discrepancies across 5,002 invoices."}
                           </p>
                         </li>
@@ -321,15 +317,13 @@ function CvBookSpreadDialog({
                           </p>
                           <p className="mt-1 text-[#4a5a4f]">
                             {b
-                              ? "Terbit di E-Journal Undip (Jun 2025). Lab performa memangkas latensi rata-rata 97,3% (4.353 ms → 119,7 ms) dan meningkatkan throughput +470%."
+                              ? "Terbit di E-Journal Undip (Jun 2025). Performance lab memangkas avg latency 97,3% (4.353 ms → 119,7 ms) dan menaikkan throughput +470%."
                               : "Published in E-Journal Undip (Jun 2025). Performance lab reduced avg latency by 97.3% (4,353 ms → 119.7 ms) and boosted throughput +470%."}
                           </p>
                         </li>
                         <li>
                           <p className="font-display text-sm font-semibold text-[#111813]">
-                            {b
-                              ? "Sistem Lembur & FPTK (Cimory)"
-                              : "Overtime & FPTK Systems (Cimory)"}
+                            Overtime &amp; FPTK Systems (Cimory)
                           </p>
                           <p className="mt-1 text-[#4a5a4f]">
                             {b

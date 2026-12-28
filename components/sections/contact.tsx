@@ -72,7 +72,7 @@ function Contact({ profile, settings, experience = [], number = "07" }: ContactP
               tabIndex={-1}
               className="font-display text-[clamp(2.75rem,6vw,4.75rem)] leading-[0.98] font-bold tracking-tighter text-white"
             >
-              <BilingualText en="Let's talk." id="Mari berdiskusi." />
+              <BilingualText en="Let's talk." id="Yuk diskusi." />
             </h2>
 
             {availability ? (

@@ -1,42 +1,42 @@
 ## Konteks
 
-R'nB Startup Hackathon 2022 (RNBC) adalah kompetisi startup mahasiswa tingkat nasional tahunan yang diselenggarakan oleh UKM Research 'n Business (UKM R'nB) Universitas Diponegoro dengan tema *"Realizing the Post-Pandemic Economic Growth of Indonesia"*. Situs web ini dibangun sebagai portal informasi publik resmi bagi calon peserta dari berbagai universitas di Indonesia.
+R'nB Startup Hackathon 2022 (RNBC) adalah kompetisi startup mahasiswa tingkat nasional tahunan yang diselenggarakan UKM Research 'n Business (UKM R'nB) Universitas Diponegoro dengan tema *"Realizing the Post-Pandemic Economic Growth of Indonesia"*. Website ini dibangun sebagai portal informasi publik resmi bagi calon peserta dari berbagai universitas di Indonesia.
 
 ## Masalah
 
-Informasi untuk kompetisi nasional bertahap — termasuk kategori kompetisi, linimasa seleksi tiga tahap, jadwal bootcamp, FAQ, buku panduan resmi, dan narahubung WhatsApp — sulit dinavigasi peserta ketika tersebar di berbagai unggahan media sosial dan pesan siaran chat.
+Informasi kompetisi nasional yang punya banyak tahapan—mulai dari kategori lomba, timeline seleksi tiga tahap, jadwal bootcamp, FAQ, buku panduan resmi, sampai kontak WhatsApp panitia—sulit dinavigasi peserta ketika tersebar di berbagai postingan media sosial dan broadcast chat.
 
 ## Peran saya
 
-Pemilik (Owner): Saya merancang dan membangun frontend statis multi-halaman, menata tata letak responsif dengan SCSS/CSS, mengintegrasikan navigasi interaktif dan animasi gulir, serta men-deploy situs ke Firebase Hosting.
+Owner: Saya merancang dan membangun frontend statis multi-halaman, menyusun layout responsif dengan SCSS/CSS, mengintegrasikan navigasi interaktif serta animasi scroll, lalu men-deploy situs ke Firebase Hosting.
 
 ## Analisis kondisi saat ini
 
-Pemetaan pertanyaan peserta menunjukkan lima kebutuhan informasi utama: ringkasan kompetisi dan after-movie sebelumnya, detail tema acara dan kategori startup, linimasa per tahap, pertanyaan yang sering diajukan (FAQ), serta akses langsung ke PDF buku panduan resmi dan kontak panitia.
+Dari pemetaan pertanyaan peserta, ada lima kebutuhan informasi utama: ringkasan kompetisi dan after-movie tahun sebelumnya, detail tema acara dan kategori startup, timeline per tahap, FAQ, serta akses langsung ke PDF buku panduan resmi dan narahubung panitia.
 
 ## Kebutuhan
 
-- Navigasi multi-halaman yang jelas mencakup Home, About, Event, FAQs, dan Information.
-- Halaman khusus untuk kategori kompetisi dan linimasa per tahap (`timeline1` hingga `timeline9`).
-- Buku Panduan resmi yang dapat diunduh langsung (`GuideBook.pdf`) serta video tur after-movie RNBC 2021 yang disematkan.
-- Tautan kontak WhatsApp langsung untuk narahubung panitia serta tata letak responsif untuk seluler dan desktop.
+- Navigasi multi-halaman yang jelas meliputi Home, About, Event, FAQs, dan Information.
+- Halaman khusus untuk kategori kompetisi dan rincian timeline per tahap (`timeline1` hingga `timeline9`).
+- Buku Panduan resmi siap unduh (`GuideBook.pdf`) serta embed video after-movie RNBC 2021.
+- Link WhatsApp langsung ke narahubung panitia dan layout responsif untuk mobile maupun desktop.
 
 ## Desain solusi
 
-Situs ini menggunakan arsitektur multi-halaman statis yang ringan agar halaman dimuat cepat tanpa dependensi backend. Pola navigasi dan footer bersama menjaga orientasi tetap konsisten di seluruh halaman ringkasan, detail kategori, dan rincian linimasa.
+Situs ini memakai arsitektur static multi-page yang ringan agar halaman termuat cepat tanpa dependensi backend. Komponen navigasi dan footer yang seragam menjaga orientasi pengguna tetap konsisten di seluruh halaman ringkasan, detail kategori, maupun rincian timeline.
 
 ## Implementasi
 
-Dibangun dengan HTML5 semantik, SCSS modular yang dikompilasi ke CSS3, JavaScript murni (vanilla JavaScript), Remix Icons, dan ScrollReveal untuk transisi kemunculan bagian yang halus, lalu di-deploy di Firebase Hosting pada [rnbc-2022.web.app](https://rnbc-2022.web.app/). Kode sumber: [github.com/thunderclouds863/Website-RNBC](https://github.com/thunderclouds863/Website-RNBC).
+Dibangun dengan HTML5 semantik, SCSS modular yang dikompilasi ke CSS3, vanilla JavaScript, Remix Icons, dan ScrollReveal untuk transisi kemunculan section yang halus, lalu di-deploy ke Firebase Hosting di [rnbc-2022.web.app](https://rnbc-2022.web.app/). Source code: [github.com/thunderclouds863/Website-RNBC](https://github.com/thunderclouds863/Website-RNBC).
 
 ## Verifikasi
 
-Memverifikasi tata letak responsif di viewport seluler dan desktop, memeriksa seluruh tautan navigasi internal (`home`, `about`, `event`, `faqs`, `information`, dan halaman linimasa), memastikan `GuideBook.pdf` serta aset media dimuat dengan baik, dan memverifikasi ketersediaan langsung di Firebase Hosting.
+Mengecek layout responsif di viewport mobile dan desktop, memvalidasi seluruh link navigasi internal (`home`, `about`, `event`, `faqs`, `information`, serta halaman timeline), memastikan `GuideBook.pdf` dan aset media termuat sempurna, serta memverifikasi live site di Firebase Hosting.
 
 ## Hasil
 
-Menghasilkan portal kompetisi langsung yang dapat diakses publik untuk UKM R'nB Universitas Diponegoro, memberikan satu titik referensi bagi tim mahasiswa nasional untuk jalur kompetisi, jadwal, FAQ, dan sumber daya buku panduan RNBC 2022.
+Menghasilkan portal kompetisi live yang dapat diakses publik untuk UKM R'nB Universitas Diponegoro—menjadi satu pusat referensi bagi tim mahasiswa nasional terkait jalur lomba, jadwal, FAQ, dan buku panduan RNBC 2022.
 
 ## Refleksi
 
-Untuk acara kampus dan nasional yang berjangka waktu tertentu, situs statis yang terstruktur baik dan di-host di Firebase memberikan uptime yang andal, pemuatan cepat, serta pembaruan konten yang mudah tanpa beban operasional server backend.
+Untuk event kampus maupun nasional yang sifatnya berjangka waktu tertentu, website statis yang terstruktur rapi di Firebase memberi uptime andal, loading cepat, dan update konten yang mudah tanpa beban operasional server backend.

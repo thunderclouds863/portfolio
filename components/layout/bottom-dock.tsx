@@ -22,7 +22,7 @@ const DOCK_ITEMS = [
     label: "About",
     labelId: "Tentang",
     hint: "Profile, approach & stack",
-    hintId: "Profil, pendekatan & stack",
+    hintId: "Profil, cara kerja & stack",
     icon: User,
   },
   {
@@ -31,7 +31,7 @@ const DOCK_ITEMS = [
     label: "Journey",
     labelId: "Perjalanan",
     hint: "Career sine-wave timeline",
-    hintId: "Linimasa karier interaktif",
+    hintId: "Timeline karier interaktif",
     icon: Compass,
   },
   {
@@ -40,7 +40,7 @@ const DOCK_ITEMS = [
     label: "Contact",
     labelId: "Kontak",
     hint: "Direct links & CV book",
-    hintId: "Tautan langsung & buku CV",
+    hintId: "Link langsung & buku CV",
     icon: Mail,
   },
 ] as const;

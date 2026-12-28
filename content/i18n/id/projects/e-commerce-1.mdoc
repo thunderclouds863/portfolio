@@ -1,42 +1,42 @@
 ## Konteks
 
-Sistem informasi e-commerce berbasis web yang dirancang untuk menangani proses jual beli daring secara menyeluruh antara penjual dan pembeli, dengan alur kerja khusus bagi setiap peran operasional yang terlibat dalam pemenuhan pesanan.
+Sistem informasi e-commerce berbasis web untuk menangani proses jual beli online secara end-to-end antara penjual dan pembeli, lengkap dengan workflow khusus bagi setiap role operasional yang terlibat dalam pemenuhan pesanan.
 
 ## Masalah
 
-Mengelola pesanan daring secara manual melalui pesan chat dan spreadsheet menimbulkan hambatan dalam melacak inventaris, memverifikasi pembayaran pelanggan, menugaskan kurir, dan menyusun ringkasan laporan penjualan.
+Mengelola pesanan online secara manual lewat chat dan spreadsheet menghambat pelacakan inventaris, verifikasi pembayaran pelanggan, penugasan kurir, dan penyusunan laporan penjualan.
 
 ## Peran saya
 
-Pemilik proyek (Owner): Saya merancang alur transaksi multi-peran, menyusun skema relasional MySQL (`ecommerce.sql`), membangun aplikasi web PHP beserta dasbor untuk masing-masing peran, serta mengemas demo dalam kontainer untuk deployment di Vercel.
+Owner: Saya merancang alur transaksi multi-role, menyusun skema relasional MySQL (`ecommerce.sql`), membangun aplikasi web PHP beserta dashboard untuk tiap role, serta mengemas demo dalam container untuk deployment di Vercel.
 
 ## Analisis kondisi saat ini
 
-Dalam penjualan daring skala kecil, katalog produk, bukti pembayaran, koordinasi pengiriman, dan rekap penjualan biasanya tersebar di alat yang berbeda-beda, sehingga setiap pesanan harus diikuti secara manual dari satu alat ke alat lainnya. Serah terima manual inilah yang sering menyebabkan pemeriksaan pembayaran terlewat dan catatan stok tidak lagi sesuai dengan barang yang benar-benar terjual.
+Dalam penjualan online skala kecil, katalog produk, bukti pembayaran, koordinasi pengiriman, dan rekap penjualan biasanya tersebar di beberapa tools sekaligus, sehingga setiap pesanan harus diikuti manual dari satu tempat ke tempat lain. Serah terima manual inilah yang sering membuat verifikasi pembayaran terlewat dan catatan stok tidak lagi sinkron dengan barang yang terjual.
 
 ## Kebutuhan
 
-- Empat peran dengan dasbornya masing-masing: Admin, Karyawan (Employee), Kurir (Courier), dan Pelanggan (Customer).
-- Pelanggan dapat menelusuri produk, mengelola keranjang, melakukan checkout, dan mengonfirmasi pembayaran.
-- Staf internal dapat mengelola pesanan, inventaris, dan pengguna, serta melihat laporan penjualan.
-- Setiap pesanan memiliki status yang dapat dilacak, tampilan detail, dan riwayat.
+- Empat role dengan dashboard masing-masing: Admin, Karyawan (Employee), Kurir (Courier), dan Pelanggan (Customer).
+- Pelanggan bisa menelusuri produk, mengelola keranjang, melakukan checkout, dan mengonfirmasi pembayaran.
+- Staf internal bisa mengelola pesanan, inventaris, dan user, serta melihat laporan penjualan.
+- Setiap pesanan memiliki status yang bisa dilacak, tampilan detail, dan riwayat.
 
 ## Desain solusi
 
-Saya merancang sistem berpusat pada pesanan, bukan pada alat yang terpisah-pisah. Setiap peran memiliki dasbornya sendiri (`admin_dashboard.php`, `employee_dashboard.php`, `courier_dashboard.php`, `customer_dashboard.php`) yang hanya menampilkan tindakan yang menjadi tanggung jawab peran tersebut, namun keempatnya membaca dan memperbarui catatan MySQL yang sama. Ketika status pesanan berubah, tampilan inventaris, verifikasi pembayaran, dan pengiriman tetap konsisten tanpa ada yang perlu memasukkan ulang data.
+Saya merancang sistem yang berpusat pada pesanan, bukan pada tools yang terpisah-pisah. Tiap role memiliki dashboard sendiri (`admin_dashboard.php`, `employee_dashboard.php`, `courier_dashboard.php`, `customer_dashboard.php`) yang hanya menampilkan aksi sesuai tanggung jawabnya, namun keempatnya membaca dan memperbarui database MySQL yang sama. Ketika status pesanan berubah, tampilan inventaris, verifikasi pembayaran, dan pengiriman tetap sinkron tanpa perlu input ulang.
 
 ## Implementasi
 
-Dibangun dengan PHP, MySQL, HTML/CSS/JavaScript, dan Docker (deployment Vercel di `ecommerce1-demo.vercel.app`), mencakup registrasi dan manajemen pengguna (`manajemen_user.php`), inventaris (`inventory_management.php`), keranjang dan checkout (`checkout.php`, `remove-from-cart.php`), konfirmasi pembayaran (`payment.php`, `confirm-payment.php`), pelacakan pesanan (`order-management.php`, `order-details.php`, `order-history.php`), serta pelaporan (`report.php`). Kode sumber: [github.com/thunderclouds863/E-commerce1](https://github.com/thunderclouds863/E-commerce1).
+Dibangun menggunakan PHP, MySQL, HTML/CSS/JavaScript, dan Docker (deployment Vercel di `ecommerce1-demo.vercel.app`), mencakup registrasi dan manajemen user (`manajemen_user.php`), inventaris (`inventory_management.php`), keranjang dan checkout (`checkout.php`, `remove-from-cart.php`), konfirmasi pembayaran (`payment.php`, `confirm-payment.php`), pelacakan pesanan (`order-management.php`, `order-details.php`, `order-history.php`), serta pelaporan (`report.php`). Kode sumber: [github.com/thunderclouds863/E-commerce1](https://github.com/thunderclouds863/E-commerce1).
 
 ## Verifikasi
 
-Memverifikasi alur etalase toko dan back-office secara menyeluruh di demo langsung dalam kontainer, termasuk login pengguna lintas peran, pengiriman keranjang hingga checkout, konfirmasi pembayaran, dan pengambilan detail pesanan.
+Memverifikasi alur storefront dan back-office secara end-to-end di live demo berbasis container, termasuk login lintas role, alur keranjang hingga checkout, konfirmasi pembayaran, dan tampilan detail pesanan.
 
 ## Hasil
 
-Menghadirkan aplikasi web e-commerce multi-peran yang berfungsi dengan akses demo langsung yang mendemonstrasikan alur kerja pesanan, pembayaran, kurir, dan pelaporan secara menyeluruh.
+Menghasilkan aplikasi web e-commerce multi-role yang berfungsi dengan akses live demo untuk mendemonstrasikan workflow pesanan, pembayaran, kurir, dan pelaporan secara menyeluruh.
 
 ## Refleksi
 
-Memisahkan tampilan pelanggan, karyawan, kurir, dan admin sejak awal menjaga agar setiap layar tetap fokus pada keputusan yang benar-benar perlu diambil oleh masing-masing peran.
+Memisahkan tampilan pelanggan, karyawan, kurir, dan admin sejak awal membuat setiap layar tetap fokus pada keputusan yang benar-benar relevan bagi masing-masing role.
