@@ -1,42 +1,42 @@
 ## Konteks
 
-Sistem pembuatan surat digital otomatis yang dibangun untuk HMTI (Himpunan Mahasiswa Teknik Industri) guna menyederhanakan penyusunan surat resmi organisasi melalui formulir web terstruktur.
+Sistem generator surat digital otomatis yang dibangun untuk HMTI (Himpunan Mahasiswa Teknik Industri) agar penyusunan surat resmi organisasi bisa dilakukan lewat form web terstruktur.
 
 ## Masalah
 
-Sekretaris dan pengurus organisasi mahasiswa berulang kali menyunting templat Word secara manual untuk surat peminjaman, permohonan, dan undangan, yang menyebabkan kop surat tidak konsisten, pergeseran margin, dan waktu penyelesaian yang lambat.
+Sekretaris dan pengurus organisasi mahasiswa berulang kali mengedit template Word secara manual untuk surat peminjaman, permohonan, dan undangan. Cara ini memicu kop surat yang tidak konsisten, margin yang bergeser, dan waktu pengerjaan yang lambat.
 
 ## Peran saya
 
-Pemilik proyek (Owner): Saya memetakan tiga alur kerja surat HMTI yang paling sering digunakan, merancang basis data (`hmti_system.sql`) dan dasbor khusus peran, membangun formulir web PHP serta skrip pembuat dokumen Python, dan men-deploy demo langsung.
+Owner: Saya memetakan tiga workflow surat HMTI yang paling sering dipakai, merancang database (`hmti_system.sql`) dan dashboard khusus role, membangun form web PHP beserta script generator dokumen Python, lalu men-deploy live demo.
 
 ## Analisis kondisi saat ini
 
-Peninjauan terhadap alur kerja kesekretariatan HMTI menunjukkan bahwa tiga format surat terstandar mencakup sebagian besar permintaan rutin: Surat Peminjaman, Surat Permohonan, dan Surat Undangan, yang ditangani oleh peran Kahim (Ketua Himpunan) dan Sekhim (Sekretaris Himpunan). Setiap surat dibuat dengan menyunting templat Word secara manual, yang menjadi penyebab kop surat tidak konsisten, margin bergeser, dan waktu penyelesaian yang lambat.
+Peninjauan terhadap workflow kesekretariatan HMTI menunjukkan bahwa tiga format surat standar mencakup sebagian besar kebutuhan rutin: Surat Peminjaman, Surat Permohonan, dan Surat Undangan, yang ditangani oleh role Kahim (Ketua Himpunan) dan Sekhim (Sekretaris Himpunan). Setiap surat dibuat dengan mengedit template Word secara manual, yang menjadi sumber utama kop surat tidak konsisten, margin bergeser, dan proses pengerjaan yang lambat.
 
 ## Kebutuhan
 
-- Tampilan masuk terpisah untuk pimpinan organisasi (Kahim) dan kesekretariatan (Sekhim).
-- Formulir digital terpandu untuk masing-masing dari ketiga jenis surat.
-- Hasil dokumen selalu dirender pada kop surat resmi HMTI, siapa pun yang mengisi formulir.
+- Halaman masuk terpisah untuk pimpinan organisasi (Kahim) dan kesekretariatan (Sekhim).
+- Form digital terpandu untuk masing-masing dari ketiga jenis surat.
+- Output dokumen selalu di-render pada kop surat resmi HMTI, siapa pun yang mengisi form.
 - Penyimpanan catatan surat secara terstruktur.
 
 ## Desain solusi
 
-Saya memisahkan bagian yang berubah dari bagian yang harus tetap. Detail setiap surat diambil melalui formulir PHP untuk masing-masing jenis surat (`form-surat-peminjaman.php`, `form-surat-permohonan.php`, `form-surat-undangan.php`), sementara tata letak dikelola oleh generator Python khusus per jenis (`generate_peminjaman.py`, `generate_permohonan.py`, `generate_undangan.py`) yang menempatkan konten tersebut ke kop surat resmi. Karena pengguna tidak pernah menyunting tata letak secara langsung, format tetap terkunci pada templat resmi siapa pun yang mengisi formulir.
+Saya memisahkan bagian yang dinamis dari bagian yang harus tetap. Detail setiap surat diinput melalui form PHP per jenis surat (`form-surat-peminjaman.php`, `form-surat-permohonan.php`, `form-surat-undangan.php`), sementara layout ditangani generator Python khusus per jenis (`generate_peminjaman.py`, `generate_permohonan.py`, `generate_undangan.py`) yang menempelkan konten tersebut ke kop surat resmi. Karena pengguna tidak pernah menyentuh layout secara langsung, format tetap terkunci pada template resmi siapa pun yang mengisi form.
 
 ## Implementasi
 
-Dibangun dengan PHP, Python, MySQL (`hmti_system.sql`), HTML/CSS/JavaScript, dan Docker, di-deploy di `generate-surat-demo.vercel.app`. Tampilan masuk peran adalah `homepage-kahim.html` dan `homepage-sekhim.html`, sedangkan templat kop suratnya adalah `bg-surat-peminjaman.png`, `bg-surat-permohonan.png`, dan `bg-surat-undangan.png`. Kode sumber: [github.com/thunderclouds863/Sistem-Generate-Surat](https://github.com/thunderclouds863/Sistem-Generate-Surat).
+Dibangun menggunakan PHP, Python, MySQL (`hmti_system.sql`), HTML/CSS/JavaScript, dan Docker, serta di-deploy di `generate-surat-demo.vercel.app`. Halaman masuk per role adalah `homepage-kahim.html` dan `homepage-sekhim.html`, sedangkan template kop suratnya terdiri dari `bg-surat-peminjaman.png`, `bg-surat-permohonan.png`, dan `bg-surat-undangan.png`. Kode sumber: [github.com/thunderclouds863/Sistem-Generate-Surat](https://github.com/thunderclouds863/Sistem-Generate-Surat).
 
 ## Verifikasi
 
-Memverifikasi pengiriman formulir dan pembuatan dokumen otomatis untuk ketiga jenis surat di lingkungan demo langsung yang berjalan di dalam kontainer.
+Memverifikasi pengiriman form dan pembuatan dokumen otomatis untuk ketiga jenis surat di live demo berbasis container.
 
 ## Hasil
 
-Menghadirkan generator surat berbasis formulir yang berfungsi untuk menstandarkan surat resmi HMTI dan menghilangkan pemformatan templat secara manual.
+Menghasilkan generator surat berbasis form yang menstandarkan surat resmi HMTI dan menghilangkan proses formatting template manual.
 
 ## Refleksi
 
-Memisahkan validasi input formulir (PHP) dari rendering templat (Python) memudahkan penerapan tata letak resmi yang konsisten tanpa mengharuskan pengurus menguasai alat pemformatan dokumen.
+Memisahkan validasi input form (PHP) dari rendering template (Python) memudahkan penerapan layout resmi yang konsisten tanpa menuntut pengurus menguasai tools formatting dokumen.

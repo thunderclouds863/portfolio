@@ -245,7 +245,7 @@ export default async function CvPage() {
               {String(experience.length).padStart(2, "0")}
             </span>
             <span className="text-muted font-mono text-[11px]">
-              <BilingualText en="Roles & milestones" id="Peran & tonggak karier" />
+              <BilingualText en="Roles & milestones" id="Role & milestone" />
             </span>
           </li>
           <li className="flex flex-col gap-0.5">
@@ -253,7 +253,7 @@ export default async function CvPage() {
               {String(projects.length).padStart(2, "0")}
             </span>
             <span className="text-muted font-mono text-[11px]">
-              <BilingualText en="Published projects" id="Proyek terpublikasi" />
+              <BilingualText en="Published projects" id="Proyek dipublikasikan" />
             </span>
           </li>
           <li className="flex flex-col gap-0.5">
@@ -261,7 +261,7 @@ export default async function CvPage() {
               {String(skills.length).padStart(2, "0")}
             </span>
             <span className="text-muted font-mono text-[11px]">
-              <BilingualText en="Verified skills" id="Keahlian terverifikasi" />
+              <BilingualText en="Verified skills" id="Skill terverifikasi" />
             </span>
           </li>
           {primaryGpa ? (
@@ -494,7 +494,7 @@ export default async function CvPage() {
         )}
       </CvSection>
 
-      <CvSection id="cv-skills" index="04" title={<BilingualText en="Skills" id="Keahlian" />}>
+      <CvSection id="cv-skills" index="04" title={<BilingualText en="Skills" id="Skill" />}>
         {skills.length === 0 ? (
           <Missing what="skills with honest levels (IN-04)" />
         ) : (

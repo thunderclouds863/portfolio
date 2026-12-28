@@ -1,175 +1,175 @@
-Studi kasus ini mengulas seluruh **9 modul operasional dan 38 endpoint** sistem dari tiga sudut pandang (**System Analyst**, **Developer**, dan **QA Engineer**). Halaman utama menyajikan alur pengambilan keputusan secara utuh; kapan pun Anda ingin memeriksa spesifikasi lengkapnya, klik kartu artefak mana pun untuk membuka pembaca dokumen penuh di dalam modal tanpa kehilangan posisi baca Anda.
+Studi kasus ini membedah seluruh **9 modul operasional dan 38 endpoint** sistem dari tiga sudut pandang (**System Analyst**, **Developer**, dan **QA Engineer**). Halaman utama menyajikan alur keputusan secara utuh; kapan pun ingin memeriksa spesifikasi lengkapnya, klik kartu artefak mana pun untuk membuka dokumen penuh di dalam modal tanpa kehilangan posisi baca.
 
 {% Callout tone="note" %}
-**Cakupan, Linimasa & Rekonsiliasi Model:**
-- **Fase 1 (Magang Jan-Feb 2024, diterbitkan di E-Journal Undip Jun 2025):** Mencakup analisis operasional manufaktur keran 3 cabang (dimodelkan dengan **4 aktor operasional**: Purchasing, Warehouse, Administration, dan Sales & Marketing, lintas **9 use case** di `/work-samples`), analisis kesenjangan PIECES, prototipe Django RAD, dan pengujian *black-box* (16/16 skenario lulus).
-- **Implementasi Prototipe & Fase 2 (Ekstensi lab personal 2026):** Prototipe Django mengadaptasi templat inventaris yang dapat digunakan ulang, di mana lapisan autentikasinya menggabungkan staf operasional internal di bawah peran **Admin** bersama akun eksternal **Supplier** dan **Buyer** (3 peran login), serta memanfaatkan ulang tabel pengelompokan katalog (`Season` dan `Drop`) untuk mengategorikan kuartal produksi dan batch/gudang. Optimasi kueri Bagian 2, 17 unit test otomatis, dan pengujian beban Bagian 3 ditambahkan pada tahun 2026 sebagai lab rekayasa personal pada prototipe ini.
+**Scope, Timeline & Rekonsiliasi Model:**
+- **Fase 1 (Magang Jan-Feb 2024, terbit di E-Journal Undip Jun 2025):** Mencakup analisis operasional manufaktur keran 3 cabang (dimodelkan dengan **4 aktor operasional**: Purchasing, Warehouse, Administration, dan Sales & Marketing, lintas **9 use case** di `/work-samples`), PIECES gap analysis, prototipe Django RAD, dan black-box testing (16/16 skenario lulus).
+- **Implementasi Prototipe & Fase 2 (Personal lab extension 2026):** Prototipe Django mengadaptasi template inventory yang bisa di-reuse, di mana layer autentikasinya menggabungkan staf operasional internal di bawah role **Admin** bersama akun eksternal **Supplier** dan **Buyer** (3 role login), serta memanfaatkan ulang tabel pengelompokan katalog (`Season` dan `Drop`) untuk mengategorikan kuartal produksi dan batch/gudang. Optimasi query Bagian 2, 17 automated unit tests, dan load testing Bagian 3 ditambahkan pada 2026 sebagai personal engineering lab di atas prototipe ini.
 {% /Callout %}
 
 ## 1. Perspektif System Analyst: Diagnosis Operasional, Trade-Off & Spesifikasi 9 Modul Lengkap
 
-### Hambatan Lantai Pabrik As-Is (Mengapa Spreadsheet Gagal)
+### Bottleneck Lantai Pabrik As-Is (Mengapa Spreadsheet Gagal)
 
-PT Tarindo memproduksi keran kuningan dan PVC (merek AMICO) melintasi tiga tahap gudang: **Bahan Baku (*Raw Material*)** (batang kuningan, resin PVC, O-ring), **Barang Dalam Proses (*Work-in-Progress / WIP*)** (hasil cor dan bodi setengah jadi), serta **Barang Jadi (*Finished Goods*)** (keran berkemasan siap distribusi). Pada operasional As-Is, setiap tahap mengelola spreadsheet lokal dan slip transfer kertasnya masing-masing:
+PT Tarindo memproduksi keran kuningan dan PVC (merek AMICO) melewati tiga tahap gudang: **Raw Material** (batang kuningan, resin PVC, O-ring), **Work-in-Progress / WIP** (hasil cor dan bodi setengah jadi), dan **Finished Goods** (keran berkemasan siap distribusi). Pada operasional As-Is, masing-masing tahap mengandalkan spreadsheet lokal dan slip transfer kertas sendiri:
 
-1. **Serah Terima Terputus 1 (Gudang -> Purchasing):** Saat bahan baku menipis, staf gudang menghitung stok secara manual dan terlambat memberi tahu purchasing, memicu pembelian mendadak yang reaktif atau terhentinya produksi.
-2. **Serah Terima Terputus 2 (Produksi -> Administrasi):** Pesanan yang selesai berpindah ke barang jadi lebih cepat daripada pembaruan spreadsheet administrasi, menimbulkan selisih berulang antara stok fisik di rak dan stok pembukuan.
-3. **Serah Terima Terputus 3 (Administrasi -> Mitra):** Supplier dan buyer sama sekali tidak memiliki visibilitas mandiri atas status pesanan atau penugasan kurir pengiriman, sehingga memicu tindak lanjut berulang lewat telepon/WhatsApp.
+1. **Handoff Terputus 1 (Warehouse -> Purchasing):** Saat bahan baku menipis, staf gudang menghitung stok secara manual dan terlambat mengabari purchasing, memicu pembelian mendadak yang reaktif atau bahkan berhentinya produksi.
+2. **Handoff Terputus 2 (Produksi -> Administration):** Pesanan yang selesai lebih cepat masuk ke rak barang jadi ketimbang update di spreadsheet admin, menimbulkan selisih berulang antara stok fisik dan catatan pembukuan.
+3. **Handoff Terputus 3 (Administration -> Partner):** Supplier dan buyer sama sekali tidak punya visibilitas mandiri atas status order atau kurir pengiriman, sehingga memicu follow-up berulang lewat telepon/WhatsApp.
 
 ### Keputusan Desain & Trade-Off Utama System Analyst
 
-Sebelum menulis kode, setiap jalan pintas arsitektur dan batasan dievaluasi secara eksplisit:
+Sebelum menulis satu baris kode pun, setiap shortcut arsitektur dan batasan dievaluasi secara eksplisit:
 
-| Pertanyaan Desain | Keputusan yang Diambil | Trade-Off & Jalur Migrasi Produksi |
+| Pertanyaan Desain | Keputusan yang Diambil | Trade-Off & Jalur Migrasi Production |
 | --- | --- | --- |
-| **Metodologi:** Waterfall vs RAD? | **Rapid Application Development (RAD)** | Magang 2 bulan tidak memberi ruang untuk spesifikasi 6 bulan sebelum umpan balik pengguna. RAD memungkinkan staf menguji layar lebih awal dan memvalidasi 16 alur *black-box*. |
-| **Granularitas Peran:** 4 peran operasional vs 3 peran login? | Menggabungkan staf internal ke dalam `is_admin` + eksternal `is_supplier` / `is_buyer` | Mempercepat pengiriman prototipe sambil tetap menjaga isolasi ketat internal vs eksternal. Rilis produksi memecah kembali `is_admin` menjadi grup Purchasing, Warehouse, Admin, dan Sales. |
-| **Onboarding Mitra:** Pendaftaran terbuka vs Gerbang Persetujuan? | **Registrasi mandiri dengan `is_active = False` hingga disetujui Admin** | Mencegah mitra tidak berwenang masuk ke sistem sekaligus mengurangi entri data manual Admin untuk registrasi mitra. |
-| **Pembuatan Akun Mitra Atomik:** Form User & Supplier terpisah vs Atomik? | **Satu form atomik** yang membuat/memperbarui/menghapus `User` + `Supplier`/`Buyer` secara bersamaan | Menghilangkan rekaman `User` yatim (*orphaned*) ketika kata sandi tidak cocok atau mitra dihapus (terverifikasi dalam pengujian otomatis). |
-| **Keamanan Penghapusan:** Tautan GET vs hapus khusus POST? | **Endpoint hapus khusus POST** (GET mengembalikan HTTP `405 Method Not Allowed`) | Mencegah penghapusan tidak sengaja akibat *browser prefetcher*, *crawler*, atau tautan tanpa CSRF. |
+| **Metodologi:** Waterfall vs RAD? | **Rapid Application Development (RAD)** | Magang 2 bulan tidak memberi ruang untuk menyusun spesifikasi 6 bulan sebelum user feedback. RAD memungkinkan staf langsung menguji layar lebih awal dan memvalidasi 16 skenario black-box. |
+| **Granularitas Role:** 4 role operasional vs 3 role login? | Menggabungkan staf internal ke `is_admin` + eksternal `is_supplier` / `is_buyer` | Mempercepat delivery prototipe sambil tetap menjaga isolasi ketat internal vs eksternal. Untuk rilis production, `is_admin` dipecah kembali menjadi grup Purchasing, Warehouse, Admin, dan Sales. |
+| **Partner Onboarding:** Registrasi terbuka vs Approval Gate? | **Self-registration dengan `is_active = False` sampai di-approve Admin** | Mencegah partner tak berwenang masuk ke sistem sekaligus mengurangi beban input manual Admin saat onboarding partner baru. |
+| **Pembuatan Akun Partner Atomik:** Form User & Supplier terpisah vs Atomik? | **Satu form atomik** yang create/update/delete `User` + `Supplier`/`Buyer` bersamaan | Menghilangkan orphaned `User` record saat password tidak cocok atau partner dihapus (terverifikasi di automated tests). |
+| **Keamanan Delete:** Link GET vs POST-only delete? | **Endpoint delete khusus POST** (GET mengembalikan HTTP `405 Method Not Allowed`) | Mencegah penghapusan tidak sengaja akibat browser prefetcher, crawler, atau link tanpa proteksi CSRF. |
 
-{% ArtifactModal title="Dokumen Kebutuhan Bisnis Lengkap (BRD)" summary="Diagnosis PIECES lengkap di 3 cabang, KPI terukur, Ruang Lingkup In/Out, Matriks RACI Pemangku Kepentingan, 10 Kebutuhan Bisnis bernomor (BR-01 hingga BR-10), serta rekonsiliasi 2024 vs 2026." perspective="sa" phase="Fase 1 · Jan-Feb 2024" ctaLabel="Baca BRD lengkap" %}
+{% ArtifactModal title="Business Requirements Document Lengkap (BRD)" summary="Diagnosis PIECES lengkap di 3 cabang, KPI terukur, Scope In/Out, Matriks RACI Stakeholder, 10 Business Requirements bernomor (BR-01 hingga BR-10), serta rekonsiliasi 2024 vs 2026." perspective="sa" phase="Fase 1 · Jan-Feb 2024" ctaLabel="Baca BRD lengkap" %}
 **ID Dokumen:** `BRD-TARINDO-INV-01` | **Penulis:** Desi Armanda Sari (System Analyst) | **Baseline:** E-Journal Undip (Jun 2025) + Lab 2026
 
 **1. Analisis Masalah PIECES As-Is**
-- **Performance:** Pemeriksaan stok dan status pesanan lintas cabang memerlukan konsolidasi lembar kerja manual sebelum purchasing atau manajemen dapat bertindak.
-- **Information & Data:** Jumlah stok fisik melenceng dari spreadsheet administrasi akibat keterlambatan serah terima, penamaan tidak konsisten, dan entri manual ganda.
-- **Economics:** Keterlambatan visibilitas memicu pembelian mendadak komponen kuningan/PVC secara reaktif serta sesekali penumpukan stok SKU bergerak lambat.
-- **Control & Security:** Spreadsheet bersama tidak memiliki autentikasi, tidak ada gerbang persetujuan akun, tidak ada isolasi mitra, dan tidak ada perlindungan terhadap penimpaan data tidak sengaja.
-- **Efficiency:** Staf mengetik ulang detail produk, supplier, buyer, dan pesanan yang sama di catatan penerimaan, WIP, dan pengiriman.
-- **Service:** Buyer dan supplier eksternal tidak memiliki visibilitas waktu nyata mengenai apakah pesanan berstatus *pending*, *approved*, *processing*, atau sudah dikirim bersama kurir.
+- **Performance:** Cek stok dan status order lintas cabang butuh konsolidasi spreadsheet manual sebelum purchasing atau manajemen bisa mengambil keputusan.
+- **Information & Data:** Stok fisik sering melenceng dari spreadsheet admin karena jeda handoff, penamaan yang tidak konsisten, dan input manual ganda.
+- **Economics:** Keterlambatan visibilitas memicu pembelian komponen kuningan/PVC secara reaktif dan sesekali penumpukan stok pada SKU slow-moving.
+- **Control & Security:** Shared spreadsheet tidak punya autentikasi, approval gate, isolasi partner, maupun proteksi dari overwrite tidak sengaja.
+- **Efficiency:** Staf harus mengetik ulang detail produk, supplier, buyer, dan order yang sama di catatan penerimaan, WIP, dan pengiriman.
+- **Service:** Buyer dan supplier eksternal tidak punya visibilitas real-time apakah order mereka berstatus pending, approved, processing, atau sudah diserahkan ke kurir.
 
-**2. Tujuan Bisnis Terukur (KPI)**
-- Mengonsolidasikan seluruh 9 modul operasional (Auth/Persetujuan, Dasbor, Supplier, Buyer, Season, Drop, Produk, Pesanan, Pengiriman) ke dalam satu sistem relasional ternormalisasi.
-- Menegakkan 100% persetujuan Admin sebelum mitra eksternal yang mendaftar mandiri dapat login.
-- Menjamin 0 kebocoran data lintas pihak antar akun Supplier atau Buyer yang berbeda.
-- (Lab Fase 2) Menjaga latensi p95 *endpoint* daftar bervolume tinggi (`/SI/order-list/`, `/SI/delivery-list/`, `/SI/product-list/`) di bawah `500 ms` dengan tingkat galat `0.00%` di bawah 15 pengguna konkuren multi-peran pada 1.508 pesanan.
+**2. Target Bisnis Terukur (KPI)**
+- Mengonsolidasikan seluruh 9 modul operasional (Auth/Approval, Dashboard, Supplier, Buyer, Season, Drop, Product, Order, Delivery) ke dalam satu database relasional ternormalisasi.
+- Menegakkan 100% approval Admin sebelum partner eksternal yang mendaftar mandiri bisa login.
+- Menjamin 0 kebocoran data lintas pihak antar akun Supplier atau Buyer.
+- (Lab Fase 2) Menjaga latency p95 endpoint daftar bervolume tinggi (`/SI/order-list/`, `/SI/delivery-list/`, `/SI/product-list/`) di bawah `500 ms` dengan error rate `0.00%` pada 15 concurrent users multi-role di 1.508 order.
 
-**3. Batasan Ruang Lingkup**
-- **In-Scope:** Registrasi mandiri mitra & antrean persetujuan/penolakan Admin, login/logout dengan *remember-me*, ubah kata sandi profil, reset kata sandi berbasis token aman, dasbor KPI eksekutif, CRUD penuh untuk Supplier/Buyer/Season/Drop/Produk/Pesanan/Pengiriman, siklus hidup pesanan 6 status, visibilitas berbasis peran, pengujian *black-box* + unit, dan pengujian beban Fase 2.
-- **Out-of-Scope:** Perangkat keras pemindai barcode/RFID, jurnal akuntansi otomatis, penagihan multi-mata uang, serta integrasi webhook WhatsApp/ERP (ditunda ke fase mendatang).
+**3. Batasan Scope**
+- **In-Scope:** Self-registration partner & approval/rejection queue Admin, login/logout dengan remember-me, ganti password di profil, reset password berbasis signed token, executive KPI dashboard, CRUD penuh untuk Supplier/Buyer/Season/Drop/Product/Order/Delivery, lifecycle order 6-state, role-based visibility, black-box + unit testing, dan load testing Fase 2.
+- **Out-of-Scope:** Hardware scanner barcode/RFID, jurnal akuntansi otomatis, invoicing multi-currency, serta integrasi webhook WhatsApp/ERP (ditunda ke fase berikutnya).
 
-**4. Matriks RACI Pemangku Kepentingan**
+**4. Matriks RACI Stakeholder**
 
-| Artefak / Aktivitas | Manajer Cabang | Staf Gudang & Admin | System Analyst (Desi) | Supplier & Buyer |
+| Deliverable / Aktivitas | Branch Manager | Staf Warehouse & Admin | System Analyst (Desi) | Supplier & Buyer |
 | --- | --- | --- | --- | --- |
 | Discovery Lantai Pabrik As-Is & PIECES | C | R | A / R | I |
-| Kebutuhan Bisnis & Persetujuan Ruang Lingkup | A | C | R | I |
-| Pemodelan Data (ERD), UML & Prototipe RAD | I | C | A / R | I |
-| Pengujian Fungsional Black-Box & Persetujuan UAT | A | R | R | I |
+| Business Requirements & Scope Sign-Off | A | C | R | I |
+| Data Modeling (ERD), UML & Prototipe RAD | I | C | A / R | I |
+| Black-Box Testing & UAT Sign-Off | A | R | R | I |
 
-**5. Kebutuhan Bisnis Bernomor Lengkap (`BR-01` hingga `BR-10`)**
-- **BR-01 (Gerbang Autentikasi):** Pengunjung yang belum terautentikasi harus diarahkan ke halaman login dari setiap rute dasbor, daftar, profil, dan penulisan data.
-- **BR-02 (Registrasi Mandiri Mitra & Antrean Persetujuan):** Supplier dan Buyer eksternal dapat mendaftar mandiri, tetapi akun tetap tidak aktif (`is_active = False`) dengan pemberitahuan menunggu yang jelas hingga disetujui atau ditolak oleh Admin.
-- **BR-03 (Pemulihan Kredensial Mandiri):** Pengguna harus dapat mengubah kata sandi dari Profil (tanpa kehilangan sesi aktif) dan mereset kata sandi yang lupa melalui token bertanda tangan sekali pakai.
-- **BR-04 (Data Master Mitra Atomik):** Pembuatan, pengubahan, atau penghapusan Supplier atau Buyer harus tetap 100% tersinkronisasi dengan akun `User` terkait sehingga tidak ada akun yatim.
-- **BR-05 (Data Master Katalog & Batch):** Admin harus mengelola keunikan rekaman master Produk (`name`, `sortno`), Season (`name`, `description`), dan Drop (`name`).
-- **BR-06 (Pembuatan Pesanan & Siklus Hidup 6 Status):** Setiap pesanan baru harus berstatus awal `pending` dan hanya bertransisi di antara enam status valid (`pending`, `decline`, `approved`, `processing`, `complete`, `bulk`); *payload* status tidak valid harus ditolak tanpa mengubah basis data.
-- **BR-07 (Pelacakan Pengiriman):** Admin harus menautkan pengiriman kurir (`courier_name`) langsung ke pesanan yang ada agar pemenuhan dapat ditelusuri *end-to-end*.
-- **BR-08 (Isolasi Berbasis Peran Ketat & RBAC):** Pengguna non-admin harus menerima HTTP `403 Forbidden` pada seluruh *endpoint* tulis Admin dan hanya boleh melihat pesanan serta pengiriman yang tertaut ke akun mereka sendiri.
-- **BR-09 (Keamanan Mutasi & CSRF):** Seluruh *endpoint* hapus harus menolak permintaan `GET` dengan HTTP `405 Method Not Allowed`, dan seluruh permintaan `POST` pengubah status harus lolos validasi CSRF.
-- **BR-10 (Performa Kueri Terskala, Lab Fase 2):** Tampilan daftar operasional dan ringkasan dasbor harus membatasi baris yang dikembalikan serta menghindari kueri ganda pada riwayat 1.500+ pesanan.
+**5. Business Requirements Bernomor (`BR-01` hingga `BR-10`)**
+- **BR-01 (Authentication Gate):** Pengunjung yang belum login harus diarahkan (redirect) ke halaman login dari setiap rute dashboard, daftar, profil, dan write endpoint.
+- **BR-02 (Partner Self-Registration & Approval Queue):** Supplier dan Buyer eksternal bisa mendaftar mandiri, tapi akun tetap non-aktif (`is_active = False`) dengan notifikasi status pending sampai di-approve atau di-reject Admin.
+- **BR-03 (Pemulihan Kredensial Mandiri):** User harus bisa mengganti password dari Profil (tanpa memutus sesi aktif) dan mereset password yang lupa lewat signed token sekali pakai.
+- **BR-04 (Master Data Partner Atomik):** Create, update, atau delete Supplier maupun Buyer harus 100% tersinkronisasi dengan akun `User` terkait agar tidak ada orphaned account.
+- **BR-05 (Master Data Katalog & Batch):** Admin harus mengelola keunikan master record Product (`name`, `sortno`), Season (`name`, `description`), dan Drop (`name`).
+- **BR-06 (Pembuatan Order & Lifecycle 6-State):** Setiap order baru dimulai dengan status `pending` dan hanya boleh bertransisi di antara enam status valid (`pending`, `decline`, `approved`, `processing`, `complete`, `bulk`); payload status tidak valid harus ditolak tanpa mengubah database.
+- **BR-07 (Delivery Tracking):** Admin harus menautkan pengiriman kurir (`courier_name`) langsung ke order yang ada agar pemenuhan bisa dilacak end-to-end.
+- **BR-08 (Isolasi Role Ketat & RBAC):** User non-admin harus mendapat HTTP `403 Forbidden` di semua write endpoint Admin dan hanya boleh melihat order serta pengiriman yang tertaut ke akunnya sendiri.
+- **BR-09 (Keamanan Mutasi & CSRF):** Semua endpoint delete harus menolak request `GET` dengan HTTP `405 Method Not Allowed`, dan semua request `POST` pengubah state harus lolos validasi CSRF.
+- **BR-10 (Performa Query Terskala, Lab Fase 2):** Tampilan list operasional dan ringkasan dashboard harus membatasi jumlah row yang dikembalikan serta menghindari double query pada histori 1.500+ order.
 {% /ArtifactModal %}
 
-{% ArtifactModal title="PRD & Spesifikasi Fungsional Lengkap (Seluruh 9 Modul & 38 Endpoint)" summary="Spesifikasi fungsional per modul secara lengkap, User Stories dengan Gherkin AC, Matriks Validasi Field lengkap untuk 8 tabel, Mesin Status Pesanan 6-State, Edge Cases, dan Matriks RBAC." perspective="sa" phase="Spesifikasi Lengkap 9 Modul" ctaLabel="Baca PRD / FSD lengkap" %}
-**ID Dokumen:** `FSD-TARINDO-INV-02` | **Cakupan:** Seluruh 9 Modul, 8 Tabel Basis Data, 38 Rute URL
+{% ArtifactModal title="PRD & FSD Lengkap (Seluruh 9 Modul & 38 Endpoint)" summary="Spesifikasi fungsional lengkap per modul, User Stories dengan Gherkin AC, Matriks Validasi Field untuk 8 tabel, Order State Machine 6-State, Edge Cases, dan Matriks RBAC." perspective="sa" phase="Spesifikasi Lengkap 9 Modul" ctaLabel="Baca PRD / FSD lengkap" %}
+**ID Dokumen:** `FSD-TARINDO-INV-02` | **Scope:** Seluruh 9 Modul, 8 Tabel Database, 38 Rute URL
 
 **1. Inventaris Fitur 9 Modul Lengkap**
 
 | Modul | Endpoint Nyata | Perilaku Fungsional Inti |
 | --- | --- | --- |
-| **M1. Auth, Registrasi & Antrean Persetujuan** | `/users/login/`, `/register/`, `/logout/`, `/profile/`, `/approvals/`, `/approvals/<id>/approve/`, `/approvals/<id>/reject/` | Login dengan `remember_me`, registrasi mandiri membuat `User` non-aktif + `Supplier`/`Buyer`, antrean persetujuan/penolakan Admin, ubah kata sandi profil tanpa memutus sesi aktif. |
-| **M2. Alur Reset Kata Sandi** | `/users/password-reset/`, `/done/`, `/reset/<uidb64>/<token>/`, `/reset/done/` | Alur email token kriptografis Django sekali pakai dengan `TarindoPasswordResetForm` dan `TarindoSetPasswordForm` kustom. |
-| **M3. Dasbor Eksekutif** | `/` | Menampilkan penghitung KPI (Produk, Supplier, Buyer, Pesanan) dan 20 pesanan terbaru; disaring dinamis ke data milik sendiri untuk peran Supplier/Buyer. |
-| **M4. Data Master Supplier** | `/SI/supplier-list/`, `/create-supplier/`, `/supplier/<pk>/edit/`, `/delete/` | CRUD atomik `User` (`is_supplier=True`) + `Supplier`; ketidakcocokan kata sandi membatalkan kedua penulisan; penghapusan Supplier berjenjang bersih ke User. |
-| **M5. Data Master Buyer** | `/SI/buyer-list/`, `/create-buyer/`, `/buyer/<pk>/edit/`, `/delete/` | CRUD atomik `User` (`is_buyer=True`) + `Buyer` dengan perlindungan *rollback* yang identik. |
-| **M6. Pengelompokan Katalog Season** | `/SI/season-list/`, `/create-season/`, `/season/<pk>/edit/`, `/delete/` | Mengelola kuartal/musim produksi (`name` unik, `description`). |
-| **M7. Pengelompokan Batch / Gudang Drop** | `/SI/drop-list/`, `/create-drop/`, `/drop/<pk>/edit/`, `/delete/` | Mengelola kategori drop gudang/batch (`name` unik, misalnya batch Bahan Baku / Barang Jadi). |
-| **M8. Data Master Produk** | `/SI/product-list/`, `/create-product/`, `/product/<pk>/edit/`, `/delete/` | Mengelola katalog SKU (`name` unik maks. 120 karakter, `sortno` bilangan bulat positif). |
-| **M9. Operasional Pesanan & Pengiriman** | `/SI/order-list/`, `/create-order/`, `/order/<pk>/edit/`, `/order/<pk>/status/`, `/delete/`; `/SI/delivery-list/`, `/create-delivery/`, `/delivery/<pk>/edit/`, `/delete/` | Siklus hidup pesanan lengkap (6 status), *endpoint* ubah status cepat, penautan pengiriman kurir, dan penyaringan *queryset* ketat per mitra. |
+| **M1. Auth, Registrasi & Approval Queue** | `/users/login/`, `/register/`, `/logout/`, `/profile/`, `/approvals/`, `/approvals/<id>/approve/`, `/approvals/<id>/reject/` | Login dengan `remember_me`, self-registration membuat `User` non-aktif + `Supplier`/`Buyer`, approval/rejection queue Admin, ganti password profil tanpa memutus sesi aktif. |
+| **M2. Alur Reset Password** | `/users/password-reset/`, `/done/`, `/reset/<uidb64>/<token>/`, `/reset/done/` | Email flow token kriptografis Django sekali pakai dengan `TarindoPasswordResetForm` dan `TarindoSetPasswordForm` kustom. |
+| **M3. Executive Dashboard** | `/` | Menampilkan KPI counter (Product, Supplier, Buyer, Order) dan 20 order terbaru; otomatis terfilter ke data milik sendiri untuk role Supplier/Buyer. |
+| **M4. Master Data Supplier** | `/SI/supplier-list/`, `/create-supplier/`, `/supplier/<pk>/edit/`, `/delete/` | CRUD atomik `User` (`is_supplier=True`) + `Supplier`; password mismatch membatalkan kedua penulisan; delete Supplier otomatis cascade bersih ke User. |
+| **M5. Master Data Buyer** | `/SI/buyer-list/`, `/create-buyer/`, `/buyer/<pk>/edit/`, `/delete/` | CRUD atomik `User` (`is_buyer=True`) + `Buyer` dengan proteksi rollback yang sama. |
+| **M6. Pengelompokan Katalog Season** | `/SI/season-list/`, `/create-season/`, `/season/<pk>/edit/`, `/delete/` | Mengelola kuartal/periode produksi (`name` unik, `description`). |
+| **M7. Pengelompokan Batch / Gudang Drop** | `/SI/drop-list/`, `/create-drop/`, `/drop/<pk>/edit/`, `/delete/` | Mengelola kategori drop gudang/batch (`name` unik, misal batch Raw Material / Finished Goods). |
+| **M8. Master Data Product** | `/SI/product-list/`, `/create-product/`, `/product/<pk>/edit/`, `/delete/` | Mengelola katalog SKU (`name` unik maks. 120 karakter, `sortno` integer positif). |
+| **M9. Operasional Order & Delivery** | `/SI/order-list/`, `/create-order/`, `/order/<pk>/edit/`, `/order/<pk>/status/`, `/delete/`; `/SI/delivery-list/`, `/create-delivery/`, `/delivery/<pk>/edit/`, `/delete/` | Lifecycle order lengkap (6 state), endpoint quick status update, penautan pengiriman kurir, dan filtering queryset ketat per partner. |
 
-**2. User Stories Utama & Kriteria Penerimaan Gherkin**
-- **US-01 (Gerbang Onboarding Mitra):** *Given* seorang buyer mengirimkan `/users/register/`, *When* mereka langsung mencoba `/users/login/`, *Then* login diblokir dengan `"pending administrator approval"` hingga Admin mengirim POST `/users/approvals/<id>/approve/`.
-- **US-02 (Provisi Mitra Atomik):** *Given* Admin membuat Supplier dengan `password` dan `retype_password` tidak cocok, *When* dikirim, *Then* form mengembalikan `"Passwords do not match."` dan baik `User` maupun `Supplier` tidak disimpan.
-- **US-03 (Pembuatan Pesanan & Transisi Status Cepat):** *Given* Admin membuat pesanan, *Then* `status` bernilai awal `pending`; *When* Admin mengirim POST `/SI/order/<pk>/status/` dengan `complete`, *Then* status diperbarui; *When* status tidak valid (`invalid_status`) dikirim, *Then* kondisi DB tetap tidak berubah.
-- **US-04 (Isolasi Mitra Ketat):** *Given* `sup1` memiliki `D-101` (`JNE Cargo`) dan `sup2` memiliki `D-202` (`Lalamove`), *When* `sup1` membuka `/SI/order-list/` dan `/SI/delivery-list/`, *Then* `D-101`/`JNE Cargo` ditampilkan dan `D-202`/`Lalamove` sepenuhnya dikecualikan.
-- **US-05 (Proteksi Penulisan & Hapus Khusus POST):** *Given* seorang Buyer mengakses `/SI/create-product/` atau mengirim POST `/SI/order/<pk>/status/`, *Then* HTTP `403` dikembalikan; *Given* Admin mengirim `GET /SI/product/<pk>/delete/`, *Then* HTTP `405` dikembalikan.
+**2. User Stories Utama & Kriteria Acceptance Gherkin**
+- **US-01 (Partner Onboarding Gate):** *Given* seorang buyer submit `/users/register/`, *When* ia langsung mencoba `/users/login/`, *Then* login diblokir dengan pesan `"pending administrator approval"` sampai Admin mengirim POST `/users/approvals/<id>/approve/`.
+- **US-02 (Atomic Partner Provisioning):** *Given* Admin membuat Supplier dengan `password` dan `retype_password` tidak cocok, *When* disubmit, *Then* form mengembalikan `"Passwords do not match."` dan baik `User` maupun `Supplier` tidak tersimpan.
+- **US-03 (Pembuatan Order & Quick Status Transition):** *Given* Admin membuat order, *Then* `status` awalnya `pending`; *When* Admin mengirim POST `/SI/order/<pk>/status/` dengan `complete`, *Then* status terupdate; *When* status tak valid (`invalid_status`) dikirim, *Then* state DB tidak berubah.
+- **US-04 (Isolasi Partner Ketat):** *Given* `sup1` memiliki `D-101` (`JNE Cargo`) dan `sup2` memiliki `D-202` (`Lalamove`), *When* `sup1` membuka `/SI/order-list/` dan `/SI/delivery-list/`, *Then* `D-101`/`JNE Cargo` tampil dan `D-202`/`Lalamove` sepenuhnya tidak muncul.
+- **US-05 (Proteksi Write & POST-Only Delete):** *Given* seorang Buyer mengakses `/SI/create-product/` atau mengirim POST `/SI/order/<pk>/status/`, *Then* HTTP `403` dikembalikan; *Given* Admin mengirim `GET /SI/product/<pk>/delete/`, *Then* HTTP `405` dikembalikan.
 
-**3. Spesifikasi Field Lengkap & Batasan Basis Data (Seluruh 8 Model)**
+**3. Spesifikasi Field & Batasan Database (Seluruh 8 Model)**
 
-| Tabel | Field | Tipe / Batasan | Wajib | Aturan Bisnis |
+| Tabel | Field | Tipe / Constraint | Wajib | Aturan Bisnis |
 | --- | --- | --- | --- | --- |
-| `User` | `username`, `email`, `is_admin`, `is_supplier`, `is_buyer`, `is_active` | Custom `AbstractUser` | Ya | Pendaftar mandiri yang menunggu persetujuan dimulai dengan `is_active=False`. |
-| `Supplier` / `Buyer` | `user`, `name`, `address`, `created_date` | `OneToOne(User)`, `Char(120, unique)`, `Char(220)`, `Date` | Ya | Nama mitra unik; siklus hidup atomik berjenjang bersama `User`. |
+| `User` | `username`, `email`, `is_admin`, `is_supplier`, `is_buyer`, `is_active` | Custom `AbstractUser` | Ya | Pendaftar mandiri yang menunggu approval dimulai dengan `is_active=False`. |
+| `Supplier` / `Buyer` | `user`, `name`, `address`, `created_date` | `OneToOne(User)`, `Char(120, unique)`, `Char(220)`, `Date` | Ya | Nama partner unik; lifecycle atomik cascade bersama `User`. |
 | `Season` | `name`, `description`, `created_date` | `Char(120, unique)`, `Char(220)`, `Date` | Ya | Label kuartal/periode produksi unik. |
 | `Drop` | `name`, `created_date` | `Char(120, unique)`, `Date` | Ya | Label drop gudang/batch unik. |
 | `Product` | `name`, `sortno`, `created_date` | `Char(120, unique)`, `PositiveIntegerField`, `Date` | Ya | Nama SKU unik; `sortno` harus `>= 0`. |
 | `Order` | `supplier`, `product`, `design`, `color`, `buyer`, `season`, `drop`, `status` | FKs + `Char(50)` + `Char(10, choices)` | `buyer/season/drop` opsional | `status` awal `pending`; dibatasi pada 6 pilihan enum. |
 | `Delivery` | `order`, `courier_name`, `created_date` | `FK(Order)`, `Char(120)`, `Date` | Ya | Harus tertaut ke `Order` yang sudah ada. |
 
-**4. Matriks Kontrol Akses Berbasis Peran Lengkap (RBAC)**
+**4. Matriks RBAC Lengkap**
 
 | Modul | Grup Endpoint | Anonim | Admin (`is_admin`) | Supplier (`is_supplier`) | Buyer (`is_buyer`) |
 | --- | --- | --- | --- | --- | --- |
 | Auth & Reset | `/users/login/`, `/register/`, `/password-reset/` | Diizinkan | Diizinkan | Diizinkan | Diizinkan |
-| Antrean Persetujuan | `/users/approvals/*` | 302 Login | Setujui/Tolak Penuh | 403 Forbidden | 403 Forbidden |
-| Profil | `/users/profile/` | 302 Login | Profil & Sandi Sendiri | Profil & Sandi Sendiri | Profil & Sandi Sendiri |
-| KPI Dasbor | `/` | 302 Login | Semua cabang (20 pesanan terbaru) | KPI & pesanan sendiri | KPI & pesanan sendiri |
-| Daftar Data Master | `/SI/product-list/`, `supplier`, `buyer`, `season`, `drop` | 302 Login | Baca + CRUD Penuh | Hanya baca (403 saat tulis) | Hanya baca (403 saat tulis) |
-| Operasional Pesanan | `/SI/order-list/`, `create`, `edit`, `status`, `delete` | 302 Login | CRUD Penuh + Status (hapus POST) | Baca Milik Sendiri (403 tulis) | Baca Milik Sendiri (403 tulis) |
-| Pelacakan Pengiriman | `/SI/delivery-list/`, `create`, `edit`, `delete` | 302 Login | CRUD Penuh (hapus POST) | Baca Milik Sendiri (403 tulis) | Baca Milik Sendiri (403 tulis) |
+| Approval Queue | `/users/approvals/*` | 302 Login | Approve/Reject Penuh | 403 Forbidden | 403 Forbidden |
+| Profil | `/users/profile/` | 302 Login | Profil & Password Sendiri | Profil & Password Sendiri | Profil & Password Sendiri |
+| KPI Dashboard | `/` | 302 Login | Semua cabang (20 order terbaru) | KPI & order sendiri | KPI & order sendiri |
+| Master Data Lists | `/SI/product-list/`, `supplier`, `buyer`, `season`, `drop` | 302 Login | Read + CRUD Penuh | Read-only (403 saat write) | Read-only (403 saat write) |
+| Operasional Order | `/SI/order-list/`, `create`, `edit`, `status`, `delete` | 302 Login | CRUD Penuh + Status (POST delete) | Read Milik Sendiri (403 write) | Read Milik Sendiri (403 write) |
+| Delivery Tracking | `/SI/delivery-list/`, `create`, `edit`, `delete` | 302 Login | CRUD Penuh (POST delete) | Read Milik Sendiri (403 write) | Read Milik Sendiri (403 write) |
 {% /ArtifactModal %}
 
-{% ArtifactModal title="Matriks Ketertelusuran Kebutuhan (RTM: Cakupan 100%)" summary="Tabel audit lengkap yang memetakan BR-01..BR-10 ke Modul, Endpoint, View Django, serta ID Unit Test + Black-Box secara persis." perspective="sa" phase="Audit SA -> Dev -> QA" ctaLabel="Buka RTM Lengkap" %}
-**Tujuan:** Menjamin setiap kebutuhan bisnis telah diimplementasikan dalam kode dan diverifikasi oleh kasus uji bernama.
+{% ArtifactModal title="Requirements Traceability Matrix (RTM: 100% Coverage)" summary="Tabel audit lengkap yang memetakan BR-01..BR-10 ke Modul, Endpoint, View Django, serta ID Unit Test + Black-Box secara presisi." perspective="sa" phase="Audit SA -> Dev -> QA" ctaLabel="Buka RTM Lengkap" %}
+**Tujuan:** Memastikan setiap business requirement benar-benar diimplementasikan di kode dan diverifikasi oleh test case bernama.
 
-| ID BR | Kebutuhan Bisnis | Modul & Endpoint | Bukti Verifikasi / Unit Test Otomatis | Status |
+| ID BR | Business Requirement | Modul & Endpoint | Bukti Verifikasi / Automated Unit Test | Status |
 | --- | --- | --- | --- | --- |
-| **BR-01** | Gerbang autentikasi pada semua rute internal | M1-M9 (`dashboard`, semua `*-list`, `profile`) | `test_anonymous_cannot_access_any_list_or_dashboard`, `test_profile_requires_authentication` | PASS |
-| **BR-02** | Registrasi mandiri mitra & antrean persetujuan | M1 (`/users/register/`, `/approvals/*`) | `test_buyer_self_registration_requires_admin_approval`, `test_admin_can_reject_pending_supplier` | PASS |
-| **BR-03** | Ubah sandi profil & reset berbasis token | M1, M2 (`/profile/`, `/password-reset/*`) | `test_profile_password_change_succeeds_and_keeps_session`, `test_password_reset_full_token_workflow` | PASS |
+| **BR-01** | Authentication gate di semua rute internal | M1-M9 (`dashboard`, semua `*-list`, `profile`) | `test_anonymous_cannot_access_any_list_or_dashboard`, `test_profile_requires_authentication` | PASS |
+| **BR-02** | Partner self-registration & approval queue | M1 (`/users/register/`, `/approvals/*`) | `test_buyer_self_registration_requires_admin_approval`, `test_admin_can_reject_pending_supplier` | PASS |
+| **BR-03** | Ganti password profil & reset berbasis token | M1, M2 (`/profile/`, `/password-reset/*`) | `test_profile_password_change_succeeds_and_keeps_session`, `test_password_reset_full_token_workflow` | PASS |
 | **BR-04** | CRUD atomik Supplier/Buyer + User | M4, M5 (`/SI/create-supplier/`, `edit`, `delete`) | `test_supplier_password_mismatch_does_not_create_orphaned_user`, `test_supplier_create_edit_delete_atomic` | PASS |
-| **BR-05** | Keunikan data master & CRUD | M6, M7, M8 (`/SI/product-*`, `season-*`, `drop-*`) | `test_product_create_edit_delete`, `test_seed_demo_command_is_idempotent` | PASS |
-| **BR-06** | Siklus hidup pesanan 6 status & penolakan status tidak valid | M9 (`/SI/create-order/`, `edit`, `status`, `delete`) | `test_order_lifecycle_create_status_update_edit_delete` | PASS |
-| **BR-07** | Pelacakan pengiriman tertaut ke Pesanan | M9 (`/SI/delivery-list/`, `create`, `edit`, `delete`) | `BB-13..16` + `test_supplier_and_buyer_only_see_scoped_orders_and_deliveries` | PASS |
-| **BR-08** | Isolasi berbasis peran & HTTP 403 penulisan | M3, M9 (`OrderListView`, `DeliveryListView`) | `test_non_admin_forbidden_from_admin_write_endpoints`, `test_supplier_and_buyer_only_see_scoped_orders_and_deliveries` | PASS |
-| **BR-09** | Hapus khusus POST (HTTP 405) & CSRF | Semua `/delete/` & *endpoint* `POST` | `test_delete_endpoints_require_post` + verifikasi korelasi CSRF JMeter | PASS |
-| **BR-10** | Performa daftar multi-peran (1.508 pesanan) | M3, M9 (`OrderListView`, `dashboard`, `DeliveryListView`) | `INV-PERF-01..03` (`baseline.jtl` vs `tuned.jtl`, galat 0.00%) | PASS (Order/Delivery/Product); p95 Dasbor `602.7 ms` |
+| **BR-05** | Keunikan master data & CRUD | M6, M7, M8 (`/SI/product-*`, `season-*`, `drop-*`) | `test_product_create_edit_delete`, `test_seed_demo_command_is_idempotent` | PASS |
+| **BR-06** | Lifecycle order 6-state & penolakan status invalid | M9 (`/SI/create-order/`, `edit`, `status`, `delete`) | `test_order_lifecycle_create_status_update_edit_delete` | PASS |
+| **BR-07** | Delivery tracking tertaut ke Order | M9 (`/SI/delivery-list/`, `create`, `edit`, `delete`) | `BB-13..16` + `test_supplier_and_buyer_only_see_scoped_orders_and_deliveries` | PASS |
+| **BR-08** | Isolasi role & HTTP 403 pada write endpoint | M3, M9 (`OrderListView`, `DeliveryListView`) | `test_non_admin_forbidden_from_admin_write_endpoints`, `test_supplier_and_buyer_only_see_scoped_orders_and_deliveries` | PASS |
+| **BR-09** | POST-only delete (HTTP 405) & CSRF | Semua `/delete/` & endpoint `POST` | `test_delete_endpoints_require_post` + verifikasi korelasi CSRF JMeter | PASS |
+| **BR-10** | Performa list multi-role (1.508 order) | M3, M9 (`OrderListView`, `dashboard`, `DeliveryListView`) | `INV-PERF-01..03` (`baseline.jtl` vs `tuned.jtl`, error 0.00%) | PASS (Order/Delivery/Product); p95 Dashboard `602.7 ms` |
 {% /ArtifactModal %}
 
 ### Diagram Arsitektur Formal UML 2.5 & Crow's Foot
 
-Untuk menjaga pemangku kepentingan bisnis dan tim teknik tetap selaras mengenai batas sistem, serah terima antar *swimlane*, dan kardinalitas relasional, saya mendokumentasikan sistem menggunakan notasi formal UML 2.5 dan Crow's Foot (klik diagram mana pun untuk memperbesar):
+Supaya stakeholder bisnis dan tim engineering satu pemahaman soal batas sistem, handoff antar swimlane, dan kardinalitas relasional, saya mendokumentasikan sistem memakai notasi formal UML 2.5 dan Crow's Foot (klik diagram mana pun untuk memperbesar):
 
-{% Diagram src="/images/projects/inventory-system-django/uml-use-case.svg" alt="Diagram Use Case UML 2.5 dengan aktor stick-figure Admin, Supplier, dan Buyer, batas sistem, oval use case, dan autentikasi include" caption="Gambar 1: Diagram Use Case UML 2.5 yang menampilkan aktor eksternal (Admin, Supplier, Buyer), batas sistem, use case inti, dan autentikasi CSRF yang disertakan. Klik untuk memperbesar." /%}
+{% Diagram src="/images/projects/inventory-system-django/uml-use-case.svg" alt="Diagram Use Case UML 2.5 dengan aktor stick-figure Admin, Supplier, dan Buyer, batas sistem, oval use case, dan autentikasi include" caption="Gambar 1: Diagram Use Case UML 2.5 yang menampilkan aktor eksternal (Admin, Supplier, Buyer), system boundary, use case inti, dan autentikasi CSRF yang di-include. Klik untuk memperbesar." /%}
 
-{% Diagram src="/images/projects/inventory-system-django/uml-swimlane-activity.svg" alt="Diagram Aktivitas Swimlane UML 2.5 melintasi jalur Admin, Sistem Django, dan Supplier/Buyer dengan simpul keputusan serta node awal/akhir" caption="Gambar 2: Diagram Aktivitas Swimlane UML 2.5 yang memetakan pembuatan pesanan end-to-end, simpul keputusan validasi CSRF, transisi status, dan pelacakan pengiriman berbasis peran. Klik untuk memperbesar." /%}
+{% Diagram src="/images/projects/inventory-system-django/uml-swimlane-activity.svg" alt="Diagram Aktivitas Swimlane UML 2.5 melintasi jalur Admin, Sistem Django, dan Supplier/Buyer dengan simpul keputusan serta node awal/akhir" caption="Gambar 2: Diagram Aktivitas Swimlane UML 2.5 yang memetakan pembuatan order end-to-end, decision node validasi CSRF, transisi status, dan delivery tracking berbasis role. Klik untuk memperbesar." /%}
 
 {% Diagram src="/images/projects/inventory-system-django/erd-8-tables.svg" alt="Diagram Entity Relationship Crow's Foot dari 8 tabel Django ternormalisasi dengan PK, FK, kardinalitas satu-ke-satu, dan satu-ke-banyak" caption="Gambar 3: Crow's Foot ERD dari 8 tabel relasional ternormalisasi (User, Supplier, Buyer, Product, Season, Drop, Order, Delivery). Klik untuk memperbesar." /%}
 
-## 2. Perspektif Developer: Menerjemahkan Spesifikasi SA ke Kode & Mengatasi Bottleneck
+## 2. Perspektif Developer: Menerjemahkan Spesifikasi SA ke Kode & Memperbaiki Bottleneck
 
-Menerjemahkan spesifikasi SA 9 modul ke Django berarti menegakkan tiga invarian rekayasa:
-1. **Isolasi Peran di Sisi Server:** `OrderListView` dan `DeliveryListView` menyaring *queryset* berdasarkan `supplier__user` atau `buyer__user` pada lapisan kueri basis data, sementara seluruh rute tulis Admin menegakkan pemeriksaan `is_admin` yang mengembalikan HTTP `403`.
-2. **Integritas Data & Idempotensi:** Pembuatan mitra memvalidasi konfirmasi kata sandi sebelum menulis `User` maupun `Supplier`, *endpoint* hapus menolak `GET` dengan HTTP `405`, dan `manage.py seed_demo` bersifat idempoten (aman dijalankan ulang tanpa menggandakan baris).
-3. **Efisiensi Kueri di Skala Besar (Lab 2026):** Menyemai **1.508 Pesanan dan 502 Pengiriman** langsung menyingkap *bottleneck* ORM klasik: `OrderListView` tidak memiliki paginasi **dan** memanggil `self.get_queryset()` untuk kedua kalinya di dalam `get_context_data()`, menghasilkan **respons HTML 1,38 MB** dan **latensi p95 9,68 detik** pada 15 VU.
+Menerjemahkan spesifikasi SA 9 modul ke Django berarti menjaga tiga invarian engineering:
+1. **Server-Side Role Isolation:** `OrderListView` dan `DeliveryListView` memfilter queryset berdasarkan `supplier__user` atau `buyer__user` langsung di layer database query, sementara semua write route Admin mengecek `is_admin` dan mengembalikan HTTP `403`.
+2. **Data Integrity & Idempotency:** Pembuatan partner memvalidasi konfirmasi password sebelum menulis `User` maupun `Supplier`, endpoint delete menolak `GET` dengan HTTP `405`, dan `manage.py seed_demo` bersifat idempotent (aman dijalankan ulang tanpa menduplikasi row).
+3. **Efisiensi Query di Skala Besar (Lab 2026):** Seeding **1.508 Order dan 502 Delivery** langsung membuka bottleneck ORM klasik: `OrderListView` tidak punya pagination **dan** memanggil `self.get_queryset()` dua kali di dalam `get_context_data()`, menghasilkan **respons HTML 1,38 MB** dan **latency p95 9,68 detik** pada 15 VU.
 
 {% ArtifactModal title="Arsitektur Teknis & Diff Kode (Sebelum vs Sesudah Optimasi)" summary="Perbaikan ORM Django persis di OrderListView, dashboard(), dan DeliveryListView, ditambah Docker Fase 2 (Gunicorn + PostgreSQL 16) dan konfigurasi CI GitHub Actions." perspective="dev" phase="Fase 2 · Lab Rekayasa 2026" ctaLabel="Periksa Diff Kode" %}
-**1. Akar Masalah #1 (`INV-PERF-01`): Kueri Ganda Tanpa Batas di `SI/views.py`**
-`OrderListView` mengambil seluruh 1.508 baris untuk `object_list`, lalu mengeksekusi ulang `self.get_queryset()` di dalam `get_context_data()`, menggandakan beban basis data dan menyerialisasi 1.381 KB HTML pada setiap permintaan.
+**1. Root Cause #1 (`INV-PERF-01`): Double Unbounded Query di `SI/views.py`**
+`OrderListView` mengambil seluruh 1.508 row untuk `object_list`, lalu menjalankan ulang `self.get_queryset()` di dalam `get_context_data()`, menggandakan beban database dan men-serialize 1.381 KB HTML di setiap request.
 
 ```python
-# SEBELUM (Tanpa Batas + Kueri Ganda -> rata-rata 4,353.7 ms, p95 9,684.5 ms, 1,381 KB)
+# SEBELUM (Unbounded + Double Query -> avg 4,353.7 ms, p95 9,684.5 ms, 1,381 KB)
 class OrderListView(ListView):
     model = Order
     def get_queryset(self):
         return filter_orders_by_role(self.request.user)
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["order"] = self.get_queryset()  # Kueri penuh tabel ganda!
+        context["order"] = self.get_queryset()  # Double full-table query!
         return context
 
-# SESUDAH (Irisan Tunggal Terbatas -> rata-rata 119.7 ms, p95 394.9 ms, 87.9 KB, -97.3%)
+# SESUDAH (Bounded Single Slice -> avg 119.7 ms, p95 394.9 ms, 87.9 KB, -97.3%)
 class OrderListView(ListView):
     model = Order
     def get_queryset(self):
@@ -178,90 +178,90 @@ class OrderListView(ListView):
         ).order_by("-id")[:50]
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["order"] = context["object_list"]  # Gunakan ulang queryset yang sudah dibatasi
+        context["order"] = context["object_list"]  # Reuse queryset yang sudah dibatasi
         return context
 ```
 
-**2. Akar Masalah #2 & #3 (`INV-PERF-02`, `INV-PERF-03`)**
-- `Inventory_Project/views.py` (`dashboard()`): Membatasi `'orders': orders_qs[:20]` alih-alih merender seluruh 1.508 baris, memangkas rata-rata latensi Dasbor sebesar **87,6%** (`1,428.7 ms` menjadi `177.0 ms`).
-- `SI/views.py` (`DeliveryListView`): Membatasi ke 50 pengiriman terbaru dengan `select_related`, memangkas rata-rata latensi sebesar **91,2%** (`1,139.3 ms` menjadi `100.5 ms`) dan *payload* dari `176.2 KB` menjadi `51.4 KB`.
+**2. Root Cause #2 & #3 (`INV-PERF-02`, `INV-PERF-03`)**
+- `Inventory_Project/views.py` (`dashboard()`): Membatasi `'orders': orders_qs[:20]` alih-alih me-render seluruh 1.508 row, memangkas rata-rata latency Dashboard sebesar **87,6%** (`1,428.7 ms` menjadi `177.0 ms`).
+- `SI/views.py` (`DeliveryListView`): Membatasi ke 50 pengiriman terbaru dengan `select_related`, memangkas rata-rata latency sebesar **91,2%** (`1,139.3 ms` menjadi `100.5 ms`) dan payload dari `176.2 KB` menjadi `51.4 KB`.
 
-**3. Pengemasan Lab Fase 2 (Ekstensi 2026)**
-- `Dockerfile` + `docker-compose.yml`: Gunicorn (4 worker) + definisi layanan PostgreSQL 16.
-- `.github/workflows/perf-ci.yml`: Menjalankan `python manage.py test` (seluruh 17 unit test) dan pemeriksaan regresi beban secara otomatis pada setiap Pull Request.
+**3. Packaging Lab Fase 2 (Ekstensi 2026)**
+- `Dockerfile` + `docker-compose.yml`: Gunicorn (4 worker) + service PostgreSQL 16.
+- `.github/workflows/perf-ci.yml`: Menjalankan `python manage.py test` (seluruh 17 unit tests) dan load regression check otomatis di setiap Pull Request.
 {% /ArtifactModal %}
 
-## 3. Perspektif QA Engineer: 33 Kasus Uji Terverifikasi, Tolok Ukur Beban & Batasan Nyata
+## 3. Perspektif QA Engineer: 33 Test Case Terverifikasi, Load Benchmark & Batasan Nyata
 
-Dari perspektif QA, setiap kebutuhan dalam RTM harus dibuktikan pada dua lapisan:
-1. **Verifikasi Fungsional & Keamanan:** **16/16 skenario black-box manual** (baseline E-Journal Undip Fase 1) ditambah **17/17 unit test Django otomatis** (`SI/tests.py` + `users/tests.py`, mencakup Auth, Antrean Persetujuan, token Reset Kata Sandi, CRUD Supplier Atomik, siklus hidup Pesanan 6 status, RBAC `403`, hapus khusus POST `405`, dan *seeding* idempoten).
-2. **Pengujian Beban Terautentikasi Multi-Peran (Lab Fase 2):** Rencana uji JMeter (`perf/tarindo_inventory_loadtest.jmx`) menggunakan **HTTP Cookie Manager**, **Parameterisasi CSV** (`demo_admin`, `supplier1-3`, `buyer1-2`), dan **Korelasi Regex** (`csrfmiddlewaretoken`) pada 15 VU (*ramp-up* 5 detik) terhadap 1.508 pesanan dan 502 pengiriman.
+Dari sisi QA, setiap requirement di RTM harus terbukti di dua lapisan:
+1. **Verifikasi Fungsional & Keamanan:** **16/16 skenario black-box manual** (baseline E-Journal Undip Fase 1) ditambah **17/17 automated unit tests Django** (`SI/tests.py` + `users/tests.py`, mencakup Auth, Approval Queue, token Reset Password, CRUD Supplier Atomik, lifecycle Order 6-state, RBAC `403`, POST-only delete `405`, dan idempotent seeding).
+2. **Authenticated Multi-Role Load Testing (Lab Fase 2):** Test plan JMeter (`perf/tarindo_inventory_loadtest.jmx`) memakai **HTTP Cookie Manager**, **CSV Parameterization** (`demo_admin`, `supplier1-3`, `buyer1-2`), dan **Regex Correlation** (`csrfmiddlewaretoken`) pada 15 VU (ramp-up 5 detik) terhadap 1.508 order dan 502 pengiriman.
 
-{% Diagram src="/images/projects/inventory-system-django/perf-before-after.svg" alt="Grafik performa sebelum vs sesudah yang menampilkan penurunan latensi 97,3 persen pada daftar pesanan dan peningkatan throughput 470 persen" caption="Gambar 4: Peningkatan Performa Terukur Sebelum vs Sesudah pada 1.508 Pesanan & 502 Pengiriman (15 VU Multi-Peran). Klik untuk memperbesar." /%}
+{% Diagram src="/images/projects/inventory-system-django/perf-before-after.svg" alt="Grafik performa sebelum vs sesudah yang menampilkan penurunan latensi 97,3 persen pada daftar pesanan dan peningkatan throughput 470 persen" caption="Gambar 4: Peningkatan Performa Terukur Sebelum vs Sesudah pada 1.508 Order & 502 Delivery (15 VU Multi-Role). Klik untuk memperbesar." /%}
 
 | Endpoint / Metrik | Rata-Rata Baseline | Rata-Rata Tuned | p95 Baseline | p95 Tuned | Perubahan Payload | Peningkatan |
 | --- | --- | --- | --- | --- | --- | --- |
 | **`GET /SI/order-list/`** | 4,353.7 ms | **119.7 ms** | 9,684.5 ms | **394.9 ms** (PASS) | 1,381 KB menjadi **87.9 KB** | **-97.3% rata-rata (36x lebih cepat)** |
-| **`GET /` (Dasbor)** | 1,428.7 ms | **177.0 ms** | 4,316.4 ms | **602.7 ms** (2,7 ms di atas target 600 ms) | 30.7 KB | **-87.6% rata-rata (8x lebih cepat)** |
+| **`GET /` (Dashboard)** | 1,428.7 ms | **177.0 ms** | 4,316.4 ms | **602.7 ms** (2,7 ms di atas target 600 ms) | 30.7 KB | **-87.6% rata-rata (8x lebih cepat)** |
 | **`GET /SI/delivery-list/`** | 1,139.3 ms | **100.5 ms** | 1,613.8 ms | **339.8 ms** (PASS) | 176.2 KB menjadi **51.4 KB** | **-91.2% rata-rata (11x lebih cepat)** |
 | **`GET /SI/product-list/`** | 341.4 ms | **69.8 ms** | 420.7 ms | **357.4 ms** (PASS) | 13.5 KB | **-79.6% rata-rata** |
-| **Throughput Keseluruhan** | **4.4 TPS** | **25.1 TPS** | N/A | N/A | **Galat 0.00%** | **+470% kapasitas (5,7x)** |
+| **Throughput Keseluruhan** | **4.4 TPS** | **25.1 TPS** | N/A | N/A | **Error 0.00%** | **+470% kapasitas (5,7x)** |
 
-{% ArtifactModal title="Rangkaian Uji Otomatis Lengkap (Seluruh 17 Unit Test + 16 Alur Black-Box)" summary="Setiap metode Django TestCase otomatis dari SI/tests.py dan users/tests.py beserta asersi tepatnya, ditambah ringkasan cakupan black-box Fase 1." perspective="qa" phase="Fase 1 (16 BB) + Fase 2 (17 Unit)" ctaLabel="Buka Seluruh 17 Unit Test" %}
-**1. Unit Test Django Otomatis (`SI/tests.py`: 9 Pengujian, 100% PASS)**
+{% ArtifactModal title="Automated Test Suite Lengkap (17 Unit Tests + 16 Alur Black-Box)" summary="Daftar lengkap metode Django TestCase dari SI/tests.py dan users/tests.py beserta assertions tepatnya, ditambah ringkasan coverage black-box Fase 1." perspective="qa" phase="Fase 1 (16 BB) + Fase 2 (17 Unit)" ctaLabel="Buka Seluruh 17 Unit Test" %}
+**1. Automated Unit Tests Django (`SI/tests.py`: 9 Tests, 100% PASS)**
 
-| # | Metode Uji (`SI/tests.py`) | Kategori | Asersi Tepat yang Diverifikasi |
+| # | Metode Uji (`SI/tests.py`) | Kategori | Assertions Tepat yang Diverifikasi |
 | --- | --- | --- | --- |
-| 1 | `test_anonymous_cannot_access_any_list_or_dashboard` | Keamanan / Auth | Seluruh 8 rute terproteksi mengembalikan pengalihan `302` ke `/users/login/`. |
-| 2 | `test_non_admin_forbidden_from_admin_write_endpoints` | RBAC / Keamanan | Buyer menerima HTTP `403` pada seluruh 8 URL buat/ubah dan `/order/<pk>/status/`. |
-| 3 | `test_supplier_and_buyer_only_see_scoped_orders_and_deliveries` | Isolasi Data | `sup1` hanya melihat `D-101`/`JNE Cargo` (tidak pernah `D-202`/`Lalamove`); `buy2` hanya melihat `D-202`. |
-| 4 | `test_delete_endpoints_require_post` | Keamanan Mutasi | `GET /SI/product/<pk>/delete/` mengembalikan HTTP `405 Method Not Allowed`. |
-| 5 | `test_product_create_edit_delete` | CRUD Fungsional | Membuat `Shower Brass` (`sortno=120`), mengubah ke `Shower Brass Pro` (`95`), menghapus dengan bersih. |
-| 6 | `test_order_lifecycle_create_status_update_edit_delete` | State Machine + Negatif | Status awal `pending`; bertransisi ke `complete`; menolak `invalid_status` tanpa mutasi DB; ubah & hapus. |
-| 7 | `test_supplier_password_mismatch_does_not_create_orphaned_user` | Negatif / Atomisitas | Kata sandi tidak cocok menampilkan galat dan meninggalkan 0 baris `User` atau `Supplier` yatim. |
-| 8 | `test_supplier_create_edit_delete_atomic` | CRUD Atomik | Membuat `User` + `Supplier`, menyinkronkan email saat diubah, menghapus kedua rekaman secara berjenjang. |
-| 9 | `test_seed_demo_command_is_idempotent` | Idempotensi | Menjalankan `manage.py seed_demo` dua kali mempertahankan jumlah produk yang persis sama tanpa duplikat. |
+| 1 | `test_anonymous_cannot_access_any_list_or_dashboard` | Security / Auth | Seluruh 8 rute terproteksi mengembalikan redirect `302` ke `/users/login/`. |
+| 2 | `test_non_admin_forbidden_from_admin_write_endpoints` | RBAC / Security | Buyer menerima HTTP `403` pada seluruh 8 URL create/edit dan `/order/<pk>/status/`. |
+| 3 | `test_supplier_and_buyer_only_see_scoped_orders_and_deliveries` | Data Isolation | `sup1` hanya melihat `D-101`/`JNE Cargo` (tidak pernah `D-202`/`Lalamove`); `buy2` hanya melihat `D-202`. |
+| 4 | `test_delete_endpoints_require_post` | Mutation Safety | `GET /SI/product/<pk>/delete/` mengembalikan HTTP `405 Method Not Allowed`. |
+| 5 | `test_product_create_edit_delete` | Functional CRUD | Membuat `Shower Brass` (`sortno=120`), mengedit ke `Shower Brass Pro` (`95`), lalu menghapusnya dengan bersih. |
+| 6 | `test_order_lifecycle_create_status_update_edit_delete` | State Machine + Negative | Status awal `pending`; transisi ke `complete`; menolak `invalid_status` tanpa mengubah DB; edit & delete. |
+| 7 | `test_supplier_password_mismatch_does_not_create_orphaned_user` | Negative / Atomicity | Password mismatch menampilkan error dan meninggalkan 0 row `User` maupun `Supplier` yatim. |
+| 8 | `test_supplier_create_edit_delete_atomic` | Atomic CRUD | Membuat `User` + `Supplier`, menyinkronkan email saat edit, dan menghapus kedua record secara cascade. |
+| 9 | `test_seed_demo_command_is_idempotent` | Idempotency | Menjalankan `manage.py seed_demo` dua kali mempertahankan jumlah produk yang persis sama tanpa duplikat. |
 
-**2. Uji Pengguna & Persetujuan Otomatis (`users/tests.py`: 8 Pengujian, 100% PASS)**
+**2. Automated User & Approval Tests (`users/tests.py`: 8 Tests, 100% PASS)**
 
-| # | Metode Uji (`users/tests.py`) | Kategori | Asersi Tepat yang Diverifikasi |
+| # | Metode Uji (`users/tests.py`) | Kategori | Assertions Tepat yang Diverifikasi |
 | --- | --- | --- | --- |
-| 10 | `test_login_valid_credentials_redirects_to_dashboard` | Auth Positif | Login valid dengan `remember_me=1` mengarahkan ke Dasbor. |
-| 11 | `test_login_invalid_credentials_shows_error` | Auth Negatif | Kata sandi salah tetap `200` dengan pesan `"Invalid username or password"`. |
-| 12 | `test_logout_redirects_to_login` | Sesi Auth | Logout mengarahkan bersih ke `/users/login/`. |
-| 13 | `test_profile_requires_authentication` | Gerbang Auth | Akses anonim `/users/profile/` dialihkan ke `/users/login/?next=/users/profile/`. |
-| 14 | `test_profile_password_change_succeeds_and_keeps_session` | Kontinuitas Sesi | Hash kata sandi diperbarui dan pengguna tetap terautentikasi di Dasbor (`200`). |
-| 15 | `test_buyer_self_registration_requires_admin_approval` | Alur Tata Kelola | Buyer baru dimulai `is_active=False`, diblokir saat login hingga Admin menyetujui di `/users/approvals/`, lalu dapat login dengan lancar. |
-| 16 | `test_admin_can_reject_pending_supplier` | Penolakan Tata Kelola | Penolakan Admin menghapus akun supplier tertunda secara bersih. |
-| 17 | `test_password_reset_full_token_workflow` | Alur Token Keamanan | Mengirim 1 email berisi `uidb64`/`token`, memvalidasi tautan konfirmasi, dan menyimpan kata sandi baru. |
+| 10 | `test_login_valid_credentials_redirects_to_dashboard` | Positive Auth | Login valid dengan `remember_me=1` mengarahkan ke Dashboard. |
+| 11 | `test_login_invalid_credentials_shows_error` | Negative Auth | Password salah tetap `200` dengan pesan `"Invalid username or password"`. |
+| 12 | `test_logout_redirects_to_login` | Auth Session | Logout mengarahkan bersih ke `/users/login/`. |
+| 13 | `test_profile_requires_authentication` | Auth Gate | Akses anonim ke `/users/profile/` di-redirect ke `/users/login/?next=/users/profile/`. |
+| 14 | `test_profile_password_change_succeeds_and_keeps_session` | Session Continuity | Hash password terupdate dan user tetap login di Dashboard (`200`). |
+| 15 | `test_buyer_self_registration_requires_admin_approval` | Governance Workflow | Buyer baru dimulai `is_active=False`, diblokir saat login sampai Admin approve di `/users/approvals/`, lalu bisa login normal. |
+| 16 | `test_admin_can_reject_pending_supplier` | Governance Rejection | Penolakan Admin menghapus akun supplier pending secara bersih. |
+| 17 | `test_password_reset_full_token_workflow` | Security Token Flow | Mengirim 1 email berisi `uidb64`/`token`, memvalidasi link konfirmasi, dan menyimpan password baru. |
 
 **3. Rangkaian Black-Box Manual Fase 1 (16/16 Skenario Lulus, Baseline E-Journal Undip)**
-Mencakup penelusuran pengguna *end-to-end* pada login, entri data master (produk Bahan Baku/WIP/Barang Jadi, supplier, buyer), pembuatan pesanan, transisi status, pencatatan pengiriman kurir, dan galat validasi form.
+Mencakup walkthrough end-to-end pada login, input master data (produk Raw Material/WIP/Finished Goods, supplier, buyer), pembuatan order, transisi status, pencatatan pengiriman kurir, dan error validasi form.
 {% /ArtifactModal %}
 
-{% ArtifactModal title="Rencana Uji Performa & Log Cacat Jira (INV-PERF-01 hingga 03)" summary="Profil beban JMeter, pengaturan korelasi CSRF, kartu cacat Jira lengkap dengan angka sebelum/sesudah terverifikasi, serta analisis jujur p95 Dasbor 602,7 ms." perspective="qa" phase="Fase 2 · Lab Performa 2026" ctaLabel="Buka Log Cacat" %}
-**1. Profil Uji Beban (`perf/tarindo_inventory_loadtest.jmx`)**
-- **Konkurensi:** 15 Virtual Users (*ramp-up* 5 detik), trafik multi-peran terautentikasi melalui `perf/accounts.csv` (`demo_admin`, `supplier1-3`, `buyer1-2`).
+{% ArtifactModal title="Performance Test Plan & Log Defect Jira (INV-PERF-01 hingga 03)" summary="Profil beban JMeter, setup korelasi CSRF, kartu defect Jira lengkap dengan angka sebelum/sesudah terverifikasi, serta catatan jujur soal p95 Dashboard 602,7 ms." perspective="qa" phase="Fase 2 · Lab Performa 2026" ctaLabel="Buka Log Defect" %}
+**1. Profil Load Testing (`perf/tarindo_inventory_loadtest.jmx`)**
+- **Concurrency:** 15 Virtual Users (ramp-up 5 detik), trafik multi-role terautentikasi lewat `perf/accounts.csv` (`demo_admin`, `supplier1-3`, `buyer1-2`).
 - **Korelasi:** Regex Extractor menangkap `csrfmiddlewaretoken` dari `GET /users/login/` sebelum mengirim kredensial; HTTP Cookie Manager mempertahankan sesi per VU.
-- **Dataset:** 1.508 Pesanan, 502 Pengiriman, ternormalisasi pada 8 tabel.
+- **Dataset:** 1.508 Order, 502 Delivery, ternormalisasi di 8 tabel.
 
-**2. Cacat Performa Jira yang Dicatat**
-- **`INV-PERF-01` (S1 Kritis, CLOSED): Kueri Ganda OrderListView & Payload 1,38 MB**
-  - *Gejala:* `GET /SI/order-list/` memiliki rata-rata `4,353.7 ms` (p95 `9,684.5 ms`) dan mengembalikan `1,381 KB` HTML per permintaan.
-  - *Akar Masalah:* Kueri tanpa paginasi terhadap 1.508 pesanan + duplikasi `self.get_queryset()` di dalam `get_context_data()`.
-  - *Perbaikan & Verifikasi:* Dibatasi ke 50 baris terbaru dengan `select_related` dan menggunakan ulang `context['object_list']`. Terverifikasi pada rata-rata `119.7 ms` (p95 `394.9 ms`, `87.9 KB`, **-97.3%**).
-- **`INV-PERF-02` (S2 Tinggi, CLOSED): `orders_qs` Tanpa Batas pada Dasbor Eksekutif**
-  - *Gejala:* `GET /` memiliki rata-rata `1,428.7 ms` (p95 `4,316.4 ms`).
-  - *Akar Masalah:* Dasbor merender seluruh tabel historis `orders_qs` pada setiap permintaan.
-  - *Perbaikan & Verifikasi:* Membatasi `'orders': orders_qs[:20]`. Terverifikasi pada rata-rata `177.0 ms` (**-87.6%**).
-- **`INV-PERF-03` (S3 Sedang, CLOSED): `DeliveryListView` Tanpa Batas & CI Regresi**
-  - *Gejala:* `GET /SI/delivery-list/` memiliki rata-rata `1,139.3 ms` (p95 `1,613.8 ms`, `176.2 KB`).
-  - *Perbaikan & Verifikasi:* Dibatasi ke 50 pengiriman terbaru (rata-rata `100.5 ms`, p95 `339.8 ms`, **-91.2%**), memverifikasi 17/17 unit test lulus, dan mengotomatiskan pemeriksaan regresi di GitHub Actions.
+**2. Performance Defect Jira yang Dicatat**
+- **`INV-PERF-01` (S1 Critical, CLOSED): Double Query OrderListView & Payload 1,38 MB**
+  - *Gejala:* `GET /SI/order-list/` punya rata-rata `4,353.7 ms` (p95 `9,684.5 ms`) dan mengembalikan `1,381 KB` HTML per request.
+  - *Root Cause:* Query tanpa pagination terhadap 1.508 order + pemanggilan ulang `self.get_queryset()` di dalam `get_context_data()`.
+  - *Fix & Verifikasi:* Dibatasi ke 50 row terbaru dengan `select_related` dan menggunakan ulang `context['object_list']`. Terverifikasi turun ke rata-rata `119.7 ms` (p95 `394.9 ms`, `87.9 KB`, **-97.3%**).
+- **`INV-PERF-02` (S2 High, CLOSED): `orders_qs` Unbounded di Executive Dashboard**
+  - *Gejala:* `GET /` punya rata-rata `1,428.7 ms` (p95 `4,316.4 ms`).
+  - *Root Cause:* Dashboard me-render seluruh tabel histori `orders_qs` pada setiap request.
+  - *Fix & Verifikasi:* Membatasi `'orders': orders_qs[:20]`. Terverifikasi turun ke rata-rata `177.0 ms` (**-87.6%**).
+- **`INV-PERF-03` (S3 Medium, CLOSED): `DeliveryListView` Unbounded & CI Regresi**
+  - *Gejala:* `GET /SI/delivery-list/` punya rata-rata `1,139.3 ms` (p95 `1,613.8 ms`, `176.2 KB`).
+  - *Fix & Verifikasi:* Dibatasi ke 50 pengiriman terbaru (rata-rata `100.5 ms`, p95 `339.8 ms`, **-91.2%**), memverifikasi 17/17 unit tests lulus, dan mengotomatiskan regression check di GitHub Actions.
 
-**3. Catatan Rekayasa Jujur Pasca-Optimasi (p95 Dasbor `602.7 ms`)**
-- Meskipun rata-rata latensi turun 87,6%, p95 Dasbor (`602.7 ms`) masih berada **2,7 ms di atas** target ketat `600 ms`.
-- *Penyebab:* Beberapa agregasi `COUNT()` terpisah masih dijalankan pada setiap akses di SQLite di bawah pembacaan konkuren.
-- *Rencana Perbaikan Berikutnya untuk Produksi:* Menambahkan indeks basis data komposit pada `(status, created_date)`, menggabungkan hitungan KPI ke dalam satu kueri `GROUP BY` kondisional, atau menerapkan cache total KPI dengan TTL 30 detik.
+**3. Catatan Engineering Jujur Pasca-Optimasi (p95 Dashboard `602.7 ms`)**
+- Meski rata-rata latency turun 87,6%, p95 Dashboard (`602.7 ms`) masih berada **2,7 ms di atas** target ketat `600 ms`.
+- *Penyebab:* Beberapa agregasi `COUNT()` terpisah masih dijalankan pada setiap akses di SQLite di bawah concurrent read.
+- *Rencana Perbaikan untuk Production:* Menambahkan composite index pada `(status, created_date)`, menggabungkan hitungan KPI ke dalam satu conditional `GROUP BY` query, atau memasang cache untuk total KPI dengan TTL 30 detik.
 {% /ArtifactModal %}
 
 ## 4. Publikasi Ilmiah (E-Journal Universitas Diponegoro)

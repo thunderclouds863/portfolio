@@ -121,7 +121,7 @@ test.describe("Phase 3 UX refinement (desktop 1280px)", () => {
     await toggle.locator('[data-locale-btn="id"]').click();
     await expect(page.locator("html")).toHaveAttribute("lang", "id");
     await expect(page.locator("#projects-title")).toContainText(
-      "Tiga sistem yang saya tangani dari awal hingga selesai.",
+      "Tiga sistem yang saya pegang end-to-end.",
     );
     await expect(page.locator("[data-bottom-dock]")).toContainText("Proyek");
 
@@ -129,7 +129,7 @@ test.describe("Phase 3 UX refinement (desktop 1280px)", () => {
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("lang", "id");
     await expect(page.locator("#projects-title")).toContainText(
-      "Tiga sistem yang saya tangani dari awal hingga selesai.",
+      "Tiga sistem yang saya pegang end-to-end.",
     );
 
     await page.goto("/projects/keystone-erp");
@@ -137,7 +137,7 @@ test.describe("Phase 3 UX refinement (desktop 1280px)", () => {
     await expect(page.locator("main")).toContainText("Kembali ke daftar");
 
     await page.goto("/work-samples");
-    await expect(page.locator("h1")).toContainText("Contoh dokumen kerja");
+    await expect(page.locator("main")).toContainText("Kembali ke cara kerja");
 
     await page.goto("/cv");
     await expect(page.locator("#cv-experience")).toContainText("Pengalaman");

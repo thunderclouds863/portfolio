@@ -15,7 +15,7 @@ function Stack({ skills, projects, number = "05" }: StackProps) {
   const categories = buildSkillTaxonomy(skills, projects);
 
   return (
-    <Section id="stack" number={number} title={<BilingualText en="Stack" id="Teknologi & Alat" />}>
+    <Section id="stack" number={number} title={<BilingualText en="Stack" id="Tech Stack" />}>
       {categories.length === 0 ? (
         <Missing what="skills with honest levels (IN-04)" />
       ) : (

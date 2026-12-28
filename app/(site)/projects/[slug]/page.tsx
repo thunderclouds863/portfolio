@@ -244,7 +244,7 @@ async function CaseStudyContent({ params }: { params: PageProps<"/projects/[slug
           <div className="flex items-center gap-3">
             <span aria-hidden="true" className="bg-green/60 h-px w-6" />
             <h2 id="gallery-title" className="font-display text-2xl font-semibold text-white">
-              <BilingualText en="Visual Artifacts" id="Artifak Visual" />
+              <BilingualText en="Visual Artifacts" id="Visual Artifacts" />
             </h2>
           </div>
           <AnnotatedArtifactSplit items={galleryCallouts} />
@@ -261,7 +261,7 @@ async function CaseStudyContent({ params }: { params: PageProps<"/projects/[slug
             id="related-projects-title"
             className="text-label text-green text-xs tracking-[0.18em] uppercase"
           >
-            <BilingualText en="Related case studies" id="Studi kasus terkait" />
+            <BilingualText en="Related case studies" id="Case study terkait" />
           </h2>
           <ul className="divide-border/60 border-border/60 grid divide-y border-y sm:grid-cols-2 sm:divide-x sm:divide-y-0">
             {related.map((item) => {

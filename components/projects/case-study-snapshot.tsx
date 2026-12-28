@@ -37,7 +37,7 @@ function CaseStudySnapshot({ project }: { project: ProjectView }) {
       </p>
       <dl className="flex flex-col">
         {isFilled(project.role) || project.isDraft ? (
-          <Row label={<BilingualText en="role" id="peran" />}>
+          <Row label={<BilingualText en="role" id="role" />}>
             {isFilled(project.role) ? (
               <BilingualText en={project.role} id={idMeta?.role ?? project.role} />
             ) : (
@@ -62,7 +62,7 @@ function CaseStudySnapshot({ project }: { project: ProjectView }) {
         {/* Team size is optional: a Published project without one skips the row
             ("hide until filled"); drafts show the gap. */}
         {project.teamSize ? (
-          <Row label={<BilingualText en="team size" id="ukuran tim" />}>{project.teamSize}</Row>
+          <Row label={<BilingualText en="team size" id="tim" />}>{project.teamSize}</Row>
         ) : project.isDraft ? (
           <Row label={<BilingualText en="team size" id="ukuran tim" />}>
             <Missing what="team size (IN-05)" />
@@ -79,7 +79,7 @@ function CaseStudySnapshot({ project }: { project: ProjectView }) {
           </Row>
         ) : null}
         {project.repoUrl ? (
-          <Row label={<BilingualText en="source" id="kode sumber" />}>
+          <Row label={<BilingualText en="source" id="source code" />}>
             <RepoLink href={project.repoUrl} title={project.title} />
           </Row>
         ) : null}
@@ -104,7 +104,7 @@ function CaseStudySnapshot({ project }: { project: ProjectView }) {
           </Row>
         ) : null}
         {project.stack.length > 0 || project.isDraft ? (
-          <Row label={<BilingualText en="stack" id="teknologi" />}>
+          <Row label={<BilingualText en="stack" id="stack" />}>
             {project.stack.length > 0 ? (
               <ul aria-label="Stack" className="flex flex-wrap gap-2">
                 {project.stack.map((s) => (

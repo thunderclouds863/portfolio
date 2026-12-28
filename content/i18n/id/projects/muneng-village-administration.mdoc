@@ -1,42 +1,42 @@
 ## Konteks
 
-Sistem administrasi kependudukan berbasis Microsoft Excel VBA yang dibangun untuk Desa Muneng (`Sistem Administrasi Desa Muneng.xlsb`) guna mendukung transformasi digital praktis dalam administrasi kependudukan tingkat desa tanpa memerlukan koneksi internet atau infrastruktur server yang rumit.
+Sistem administrasi kependudukan berbasis Microsoft Excel VBA yang dibangun untuk Desa Muneng (`Sistem Administrasi Desa Muneng.xlsb`). Solusi ini mendorong digitalisasi administrasi tingkat desa secara praktis tanpa bergantung pada koneksi internet atau infrastruktur server yang rumit.
 
 ## Masalah
 
-Perangkat desa menangani pencarian data penduduk, pembuatan surat resmi (seperti surat keterangan dan surat domisili), dan pengarsipan dokumen secara manual. Mengetik ulang detail identitas penduduk untuk setiap permohonan memperlambat waktu layanan publik serta meningkatkan risiko kesalahan ketik dan ketidakkonsistenan format surat.
+Perangkat desa sebelumnya masih melakukan pencarian data penduduk, pembuatan surat resmi (seperti surat keterangan dan surat domisili), serta pengarsipan dokumen secara manual. Mengetik ulang detail identitas warga untuk setiap permohonan memperlambat layanan publik sekaligus meningkatkan risiko salah ketik dan format surat yang tidak konsisten.
 
 ## Peran saya
 
-Pemilik (Owner): Saya memetakan alur kerja administrasi desa, menyusun struktur workbook basis data penduduk, merancang antarmuka VBA yang mudah digunakan, serta mengimplementasikan makro untuk pencarian otomatis, pembuatan surat, dan pengarsipan.
+Owner: Saya memetakan workflow administrasi desa, merancang struktur workbook database penduduk, membuat antarmuka VBA yang mudah digunakan, dan menulis macro untuk pencarian otomatis, pembuatan surat, serta pengarsipan.
 
 ## Analisis kondisi saat ini
 
-Pengamatan terhadap alur surat-menyurat tingkat desa menunjukkan bahwa sebagian besar permohonan harian bergantung pada data inti penduduk yang sama, dan perbedaannya terutama terletak pada jenis surat, keperluan, serta tanggal. Menjalankan seluruh proses di dalam Excel VBA sejalan dengan perangkat yang sudah digunakan perangkat desa sehari-hari.
+Dari observasi alur surat-menyurat desa, mayoritas permohonan harian sebenarnya memakai data inti penduduk yang sama; yang berubah biasanya hanya jenis surat, keperluan, dan tanggal. Menjalankan seluruh proses di dalam Excel VBA langsung cocok dengan tools yang memang sudah dipakai perangkat desa setiap hari.
 
 ## Kebutuhan
 
-- Pencarian data penduduk secara cepat dan otomatis berdasarkan nama untuk menarik detail identitas secara akurat tanpa mengetik ulang secara manual.
-- Input terpandu untuk detail surat yang dinamis seperti keperluan dan tanggal.
-- Pembuatan otomatis dokumen resmi terstandar, termasuk surat keterangan, surat domisili, dan surat desa terkait lainnya.
-- Pengarsipan digital yang terorganisir untuk catatan yang telah diterbitkan di dalam workbook `.xlsb` yang ringan dan dapat digunakan secara luring (offline).
+- Pencarian data penduduk secara cepat dan otomatis berdasarkan nama untuk menarik detail identitas secara akurat tanpa ketik ulang.
+- Input terpandu untuk field surat yang dinamis, seperti keperluan dan tanggal.
+- Pembuatan otomatis dokumen resmi dengan format terstandar—termasuk surat keterangan, surat domisili, dan surat desa lainnya.
+- Pengarsipan digital yang rapi untuk dokumen yang sudah diterbitkan di dalam workbook `.xlsb` yang ringan dan bisa berjalan sepenuhnya offline.
 
 ## Desain solusi
 
-Workbook ini menggabungkan tabel master penduduk terpusat dengan antarmuka Excel VBA yang rapi dan templat dokumen yang terkunci. Memilih seorang penduduk akan secara otomatis mengisi detail identitasnya ke dalam format surat tujuan, sehingga petugas cukup memasukkan kolom dinamis berupa keperluan dan tanggal.
+Workbook ini menggabungkan tabel master penduduk terpusat dengan UI Excel VBA yang bersih dan template dokumen yang terkunci. Begitu petugas memilih nama penduduk, seluruh detail identitasnya otomatis terisi ke template surat tujuan—petugas cukup melengkapi kolom dinamis berupa keperluan dan tanggal.
 
 ## Implementasi
 
-Dibangun menggunakan Microsoft Excel VBA dan dikemas sebagai workbook biner berkemampuan makro (`Sistem Administrasi Desa Muneng.xlsb`) untuk pemuatan cepat dan penggunaan luring di komputer kantor desa. Kode sumber: [github.com/thunderclouds863/Sistem-Administrasi-Penduduk](https://github.com/thunderclouds863/Sistem-Administrasi-Penduduk).
+Dibangun menggunakan Microsoft Excel VBA dan dikemas sebagai binary workbook bermacro (`Sistem Administrasi Desa Muneng.xlsb`) agar loading cepat dan siap dipakai secara offline di komputer kantor desa. Source code: [github.com/thunderclouds863/Sistem-Administrasi-Penduduk](https://github.com/thunderclouds863/Sistem-Administrasi-Penduduk).
 
 ## Verifikasi
 
-Menguji pencarian data penduduk, pengisian kolom dinamis, tata letak surat terstandar, dan alur pengarsipan catatan di dalam workbook `.xlsb` untuk memastikan keluaran yang konsisten dengan pelatihan pengguna yang minimal.
+Menguji pencarian data penduduk, pengisian field dinamis, tata letak surat terstandar, dan alur pengarsipan di dalam workbook `.xlsb` untuk memastikan output selalu konsisten dengan kebutuhan training yang minimal.
 
 ## Hasil
 
-Menghasilkan sistem administrasi Excel VBA yang siap digunakan secara luring dan mudah dioperasikan untuk Desa Muneng, yang menyederhanakan pencarian data penduduk, pembuatan surat resmi, dan pengarsipan digital sekaligus mengurangi kesalahan input ulang manual.
+Menghasilkan sistem administrasi Excel VBA siap pakai yang berjalan offline dan mudah dioperasikan untuk Desa Muneng—mempercepat pencarian data penduduk, pembuatan surat resmi, dan pengarsipan digital sekaligus menekan error akibat input ulang manual.
 
 ## Refleksi
 
-Bagi kantor desa dengan infrastruktur TI terbatas, solusi Excel VBA luring memberikan dampak operasional langsung karena staf dapat langsung mengadopsinya tanpa beban pemeliharaan server maupun biaya lisensi tambahan.
+Untuk kantor desa dengan infrastruktur IT terbatas, solusi Excel VBA offline memberi dampak operasional instan karena staf bisa langsung mengadopsinya tanpa beban maintenance server maupun biaya lisensi tambahan.

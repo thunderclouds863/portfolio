@@ -1,42 +1,42 @@
 ## Konteks
 
-Aplikasi web multi-peran yang dibangun untuk menyederhanakan administrasi peminjaman dan pengembalian peralatan bagi organisasi seperti laboratorium, kantor, atau himpunan mahasiswa di kampus.
+Aplikasi web multi-role untuk menyederhanakan administrasi peminjaman dan pengembalian peralatan bagi organisasi seperti laboratorium, kantor, atau himpunan mahasiswa di kampus.
 
 ## Masalah
 
-Ketika peminjaman peralatan dicatat di atas kertas atau di grup chat, koordinator kesulitan memverifikasi ketersediaan barang secara real-time, mencegah peminjaman ganda, serta menjaga riwayat yang akurat mengenai siapa yang meminjam setiap barang dan dalam kondisi apa barang tersebut dikembalikan.
+Saat peminjaman peralatan masih dicatat di kertas atau grup chat, koordinator kesulitan mengecek ketersediaan barang secara real-time, mencegah peminjaman ganda, dan menjaga riwayat akurat tentang siapa meminjam barang apa serta dalam kondisi bagaimana barang tersebut dikembalikan.
 
 ## Peran saya
 
-Pemilik proyek (Owner): Saya memetakan alur kerja peminjaman dan persetujuan lintas peran organisasi, merancang skema MySQL (`pinjam.sql`), membangun aplikasi web PHP, serta men-deploy demo berbasis kontainer.
+Owner: Saya memetakan workflow peminjaman dan approval lintas role organisasi, merancang skema MySQL (`pinjam.sql`), membangun aplikasi web PHP, serta men-deploy demo berbasis container.
 
 ## Analisis kondisi saat ini
 
-Setiap peminjaman melibatkan tiga pihak: peminjam yang mengajukan permintaan barang, staf divisi/operator yang memverifikasi permintaan dan pengembalian, serta bendahara/admin yang mengawasi inventaris dan laporan. Ketika peminjaman dilakukan di atas kertas atau di grup chat, serah terima antar pihak inilah yang menjadi titik kegagalan: koordinator tidak dapat melihat ketersediaan secara real-time, barang yang sama bisa dipinjam dua kali, dan catatan mengenai siapa yang meminjam apa serta dalam kondisi apa barang dikembalikan menjadi tidak lengkap.
+Setiap peminjaman melibatkan tiga pihak: peminjam yang mengajukan barang, staf divisi/operator yang memverifikasi pengajuan dan pengembalian, serta bendahara/admin yang mengawasi inventaris dan laporan. Ketika pencatatan masih dilakukan di kertas atau grup chat, serah terima antar pihak inilah yang menjadi titik rawan: koordinator tidak bisa melihat ketersediaan secara real-time, barang yang sama berisiko dipinjam dua kali, dan catatan peminjam beserta kondisi pengembalian sering tidak lengkap.
 
 ## Kebutuhan
 
 - Akses terpisah untuk Bendahara/Admin, Divisi/Operator, dan Peminjam.
-- Peminjam dapat mengajukan beberapa barang dalam satu kali pengajuan.
-- Permintaan disetujui, pengembalian dicatat beserta kondisi barang, dan setiap pengguna memiliki riwayat peminjaman.
+- Peminjam bisa mengajukan beberapa barang sekaligus dalam satu pengajuan.
+- Permintaan melalui alur approval, pengembalian dicatat beserta kondisi barang, dan tiap pengguna punya riwayat peminjaman.
 - Manajemen inventaris terpusat dan laporan aktivitas peminjaman.
 
 ## Desain solusi
 
-Saya menggunakan kembali pola keranjang dan checkout dari belanja daring karena sudah akrab bagi pengguna: peminjam menambahkan barang ke keranjang lalu mengirimkan satu pengajuan. Pengajuan tersebut kemudian mengalir melalui dasbor persetujuan berbasis peran, dan setiap peran bekerja pada satu buku besar inventaris MySQL bersama, sehingga ketersediaan barang diperbarui saat pengajuan disetujui dan saat barang dikembalikan.
+Saya mengadopsi pola keranjang dan checkout dari belanja online karena sudah familier bagi pengguna: peminjam memasukkan barang ke keranjang lalu mengirimkan satu pengajuan. Pengajuan tersebut mengalir melalui dashboard approval berbasis role, dengan semua role bekerja di atas satu ledger inventaris MySQL bersama—sehingga ketersediaan barang langsung diperbarui saat pengajuan disetujui maupun saat barang dikembalikan.
 
 ## Implementasi
 
-Dibangun dengan PHP, MySQL, HTML/CSS/JavaScript, dan Docker (deployment Vercel di `peminjaman-alat-demo.vercel.app`), mencakup registrasi/login, dasbor peran (`bendahara_dashboard.php`, `divisi_dashboard.php`, `peminjam_dashboard.php`), alur pengajuan keranjang (`add_to_chart.php`, `shopping-cart.php`, `checkout.php`), manajemen inventaris (`inventory_management.php`), dan pelacakan pesanan (`order-management.php`, `order-details.php`, `order-history.php`). Kode sumber: [github.com/thunderclouds863/Peminjaman-Barang](https://github.com/thunderclouds863/Peminjaman-Barang).
+Dibangun menggunakan PHP, MySQL, HTML/CSS/JavaScript, dan Docker (deployment Vercel di `peminjaman-alat-demo.vercel.app`), mencakup registrasi/login, dashboard role (`bendahara_dashboard.php`, `divisi_dashboard.php`, `peminjam_dashboard.php`), alur keranjang (`add_to_chart.php`, `shopping-cart.php`, `checkout.php`), manajemen inventaris (`inventory_management.php`), dan pelacakan pengajuan (`order-management.php`, `order-details.php`, `order-history.php`). Kode sumber: [github.com/thunderclouds863/Peminjaman-Barang](https://github.com/thunderclouds863/Peminjaman-Barang).
 
 ## Verifikasi
 
-Memverifikasi login multi-peran, pemilihan peralatan, pengiriman checkout, dan alur pengelolaan dasbor pada deployment Docker langsung.
+Memverifikasi login multi-role, pemilihan peralatan, submit checkout, dan alur pengelolaan dashboard di live deployment berbasis Docker.
 
 ## Hasil
 
-Menghadirkan sistem manajemen peminjaman peralatan multi-peran yang berfungsi untuk menggantikan catatan peminjaman kertas dengan catatan digital yang dapat ditelusuri beserta akses demo langsung.
+Menghasilkan sistem manajemen peminjaman peralatan multi-role yang menggantikan catatan kertas dengan catatan digital yang mudah ditelusuri, lengkap dengan akses live demo.
 
 ## Refleksi
 
-Menggunakan alur pengajuan bergaya keranjang membuat peminjaman beberapa barang sekaligus menjadi intuitif bagi pengguna baru sambil menjaga catatan persetujuan tetap terstruktur bagi administrator.
+Menggunakan alur pengajuan bergaya keranjang belanja membuat peminjaman beberapa barang sekaligus terasa intuitif bagi pengguna baru, sekaligus menjaga catatan approval tetap rapi bagi admin.

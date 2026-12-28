@@ -1,95 +1,95 @@
 ## Konteks
 
-Keystone ERP v1.1.0 adalah platform operasional modular unggulan yang dibangun di bawah Keystone Tech Consultant. Alih-alih bersaing sebagai perangkat lunak akuntansi generik, satu basis kode modular *single-tenant* dideploy secara terpisah untuk setiap klien (*instance* dan basis data terisolasi), lalu alur kerja, hak akses, dan dokumen PDF otomatis (Surat Jalan, Faktur, serta Surat Penagihan, BAST, dan *Project Milestone* kustom) disesuaikan dengan SOP masing-masing perusahaan sambil tetap kompatibel dengan perangkat akuntansi yang sudah digunakan.
+Keystone ERP v1.1.0 adalah platform operasional modular unggulan yang saya bangun di bawah Keystone Tech Consultant. Alih-alih bersaing sebagai software akuntansi generik, satu codebase modular single-tenant ini di-deploy terpisah untuk setiap klien (instance dan database terisolasi). Dari sana, workflow, hak akses, dan dokumen PDF otomatis—mulai dari Surat Jalan dan Invoice hingga Surat Penagihan, BAST, dan Project Milestone kustom—disesuaikan dengan SOP masing-masing perusahaan sambil tetap kompatibel dengan software akuntansi yang sudah mereka pakai.
 
-Showroom langsung dan pemilih modul interaktif: https://erp.keystonetech.my.id  
-Sandbox langsung multi-peran 24/7: https://demo.keystonetech.my.id
+Live showroom & interactive module picker: https://erp.keystonetech.my.id  
+Live multi-role sandbox 24/7: https://demo.keystonetech.my.id
 
 ## Permasalahan
 
-Perusahaan B2B menengah dan berkembang (15 hingga 100 staf) terjebak di antara dua ekstrem yang mahal:
+Perusahaan B2B menengah yang sedang berkembang (15–100 staf) biasanya terjebak di antara dua pilihan yang sama-sama mahal:
 
-- **Spreadsheet dan pesan chat:** Stok per gudang dan batch tersebar di file-file terpisah, batch kedaluwarsa baru ketahuan terlambat, admin penjualan tidak dapat melihat sisa batas kredit pelanggan saat input pesanan, dan pemilik usaha baru mengetahui posisi kas serta laba setelah rekap manual akhir bulan.
-- **Suite ERP korporat:** Biaya lisensi per pengguna yang tinggi serta kustomisasi partner yang memakan waktu berbulan-bulan memaksa SOP nyata klien mengikuti layar generik yang kaku.
+- **Spreadsheet dan chat:** Stok per gudang dan batch tersebar di file terpisah, batch kedaluwarsa baru ketahuan saat sudah telat, sales admin tidak bisa melihat sisa credit limit customer saat input order, dan owner baru tahu posisi kas serta profit setelah rekap manual akhir bulan.
+- **Enterprise ERP suite:** Biaya lisensi per user yang tinggi serta kustomisasi partner yang memakan waktu berbulan-bulan ujung-ujungnya memaksa SOP nyata klien tunduk pada layar generik yang kaku.
 
-Pada tahap *discovery*, 5 kandidat industri B2B dinilai berdasarkan intensitas masalah, celah pasar, anggaran, akses, tingkat penggunaan ulang modul, dan stabilitas. **Distribusi dan Grosir B2B (4.35/5)** dipilih untuk rilis inti v1.1.0 karena inti inventaris, pembelian, penjualan, dan piutangnya mencapai tingkat penggunaan ulang maksimal (5/5), dengan **Kontraktor dan Jasa Proyek (3.90/5)** sebagai jalur kustomisasi berikutnya.
+Di tahap discovery, saya menilai 5 kandidat industri B2B berdasarkan intensitas masalah, celah pasar, budget, akses, tingkat reuse modul, dan stabilitas. **Distribusi & Grosir B2B (4.35/5)** terpilih untuk rilis core v1.1.0 karena modul inventory, purchasing, sales, dan piutangnya punya tingkat reuse maksimal (5/5), dengan **Kontraktor & Jasa Proyek (3.90/5)** sebagai jalur kustomisasi berikutnya.
 
 ## Peran Saya
 
-Pemilik (*Owner*): Saya memimpin seluruh siklus hidup produk melalui 6 tahap rekayasa, mulai dari *discovery* 5 industri dan 15 dokumen spesifikasi formal (BRD, PRD, FSD, UML 2.5, 3NF ERD, Spesifikasi API, Keamanan) hingga arsitektur, implementasi *full-stack*, QA otomatis, dan verifikasi produksi langsung.
+Owner: Saya memimpin seluruh lifecycle produk lewat 6 tahap engineering—mulai dari discovery 5 industri dan 15 dokumen spesifikasi formal (BRD, PRD, FSD, UML 2.5, 3NF ERD, API Spec, Security) sampai arsitektur, implementasi full-stack, automated QA, dan verifikasi langsung di production.
 
 ## Analisis Kebutuhan & Sistem
 
-Logika domain diformalkan ke dalam **19 Aturan Bisnis inti (`BR-01` hingga `BR-19`)** ditambah **7 aturan Finance Lite (`BR-20` hingga `BR-26`)**, yang didukung skenario penerimaan Gherkin 4 jalur (Positif, Negatif, *Edge/Concurrency*, dan Keamanan/RBAC):
+Domain logic diformalkan ke dalam **19 Business Rules inti (`BR-01` hingga `BR-19`)** ditambah **7 aturan Finance Lite (`BR-20` hingga `BR-26`)**, lengkap dengan skenario acceptance Gherkin 4 jalur (Positive, Negative, Edge/Concurrency, dan Security/RBAC):
 
-- **RBAC 5 Peran & Pemisahan Tugas (`BR-12`):** `OWNER`, `SALES_ADMIN`, `WAREHOUSE_ADMIN`, `FINANCE_AR`, dan `SYSTEM_ADMIN`. Pemberi persetujuan tidak pernah dapat menyetujui dokumen yang mereka buat atau ajukan sendiri; peran penjualan tidak memiliki visibilitas HPP/biaya baik di UI maupun pada *payload* JSON.
-- **Kontrak Aksi Berbasis Server:** Frontend tidak pernah menebak visibilitas tombol hanya dari peran; backend menghitung `allowed_actions` per dokumen dan menegakkan setiap penjagaan di dalam kelas Policy dan Action.
-- **Rem Kredit Ganda (`BR-03`):** Sales Order yang melebihi batas kredit atau berasal dari pelanggan dengan faktur jatuh tempo lebih dari 30 hari secara otomatis diarahkan ke `PENDING_APPROVAL` untuk tinjauan Owner.
-- **Integritas Batch & Kedaluwarsa (`BR-05` hingga `BR-08`):** 1 Surat Jalan (*Delivery Order*) = 1 Gudang, stok ketat non-negatif, pemblokiran keras untuk batch kedaluwarsa, dan rantai pembatalan berurutan (`PAY -> INV -> DO`).
+- **RBAC 5 Role & Segregation of Duties (`BR-12`):** `OWNER`, `SALES_ADMIN`, `WAREHOUSE_ADMIN`, `FINANCE_AR`, dan `SYSTEM_ADMIN`. Approver tidak bisa menyetujui dokumen yang ia buat atau ajukan sendiri; role sales juga tidak punya visibilitas HPP/cost baik di UI maupun di JSON payload.
+- **Server-Driven Action Contract:** Frontend tidak pernah menebak tombol mana yang muncul hanya dari role user. Backend menghitung `allowed_actions` per dokumen dan menegakkan setiap guard di dalam kelas Policy dan Action.
+- **Dual Credit Brake (`BR-03`):** Sales Order yang melewati credit limit atau berasal dari customer dengan invoice overdue lebih dari 30 hari otomatis masuk ke `PENDING_APPROVAL` untuk review Owner.
+- **Integritas Batch & Expiry (`BR-05` hingga `BR-08`):** 1 Surat Jalan (Delivery Order) = 1 Gudang, stok ketat non-negatif, hard block untuk batch kedaluwarsa, dan urutan pembatalan berantai (`PAY -> INV -> DO`).
 
-{% Diagram src="/images/projects/keystone-erp/activity.svg" alt="Diagram Aktivitas UML 2.5 untuk Order-to-Cash melintasi swimlane Sales Admin, Owner, Sistem, Warehouse Admin, dan Finance AR" caption="Diagram Aktivitas UML 2.5: Alur Order-to-Cash dengan pemeriksaan kredit ganda (BR-03), persetujuan Owner (BR-12), posting batch, penagihan, dan alokasi pembayaran." /%}
+{% Diagram src="/images/projects/keystone-erp/activity.svg" alt="Diagram Aktivitas UML 2.5 untuk Order-to-Cash melintasi swimlane Sales Admin, Owner, Sistem, Warehouse Admin, dan Finance AR" caption="Diagram Aktivitas UML 2.5: Alur Order-to-Cash dengan dual credit check (BR-03), approval Owner (BR-12), posting batch, invoicing, dan alokasi pembayaran." /%}
 
 ## Desain Solusi & Arsitektur
 
-Proses rekayasa mengikuti enam tahap yang disiplin:
+Proses engineering berjalan disiplin dalam enam tahap:
 
 {% Steps %}
 {% Step title="01 Discovery" %}
-Mengevaluasi 5 industri B2B menggunakan matriks penilaian berbobot dan merumuskan posisi produk modular *single-tenant*.
+Mengevaluasi 5 industri B2B dengan weighted scoring matrix dan merumuskan positioning produk modular single-tenant.
 {% /Step %}
 {% Step title="02 Analisis Sistem" %}
-Menyusun PRD, FSD, 26 Aturan Bisnis, matriks RBAC 5 peran, dan skenario penerimaan Gherkin 4 kategori.
+Menyusun PRD, FSD, 26 Business Rules, matriks RBAC 5 role, dan skenario acceptance Gherkin 4 kategori.
 {% /Step %}
 {% Step title="03 UML 2.5 & 3NF ERD" %}
-Memodelkan Aktivitas Order-to-Cash, Sequence Posting Konkuren, Deployment Single-Tenant, 3NF Crow's Foot ERD, dan kontrak REST API.
+Memodelkan Activity Order-to-Cash, Sequence Concurrent Posting, Single-Tenant Deployment, 3NF Crow's Foot ERD, dan kontrak REST API.
 {% /Step %}
 {% Step title="04 Pengembangan Modular" %}
-Mengimplementasikan monolit modular Laravel 13 (PHP 8.5), SPA React 19 + TypeScript strict, dan PostgreSQL 18 dengan Dual-Mode Finance.
+Membangun modular monolith Laravel 13 (PHP 8.5), SPA React 19 + TypeScript strict, dan PostgreSQL 18 dengan Dual-Mode Finance.
 {% /Step %}
 {% Step title="05 QA Berlapis" %}
-Menjalankan 312 pengujian Pest (11.049 asersi), rekonsiliasi R-1 hingga R-7, 3 uji konkurensi paralel proc_open, PHPStan Level 6, dan impor langsung ke Accurate Online.
+Menjalankan 312 automated tests Pest (11.049 assertions), rekonsiliasi R-1 hingga R-7, 3 parallel concurrency tests proc_open, PHPStan Level 6, dan import langsung ke Accurate Online.
 {% /Step %}
-{% Step title="06 Verifikasi Produksi Langsung" %}
-Memverifikasi 8/8 skenario produksi *end-to-end* pada Cloudflare + Render Singapore + Neon PostgreSQL 18 Singapore.
+{% Step title="06 Verifikasi Production" %}
+Memverifikasi 8/8 skenario production end-to-end di Cloudflare + Render Singapore + Neon PostgreSQL 18 Singapore.
 {% /Step %}
 {% /Steps %}
 
-### Konkurensi & Integritas Buku Besar
+### Concurrency & Integritas Ledger
 
-Untuk mencegah *overselling* atau saldo kas negatif saat posting bersamaan, setiap *endpoint* pengubah status menerapkan `Idempotency-Key`, *optimistic locking* (`version` yang mengembalikan `409 VERSION_CONFLICT`), dan PostgreSQL `SELECT ... FOR UPDATE` dalam urutan baris kanonis. Nilai uang disimpan dan dihitung sebagai bilangan bulat Rupiah presisi penuh (`bcmath`, tanpa *float*), sementara *trigger* basis data menegakkan sifat *append-only* yang tidak dapat diubah pada `audit_logs`, `stock_movements`, dan `cash_movements`.
+Untuk mencegah overselling atau saldo kas negatif saat ada posting bersamaan, setiap endpoint pengubah state menerapkan `Idempotency-Key`, optimistic locking (`version` yang mengembalikan `409 VERSION_CONFLICT`), dan PostgreSQL `SELECT ... FOR UPDATE` dalam urutan row kanonis. Nilai uang disimpan dan dihitung sebagai integer Rupiah presisi penuh (`bcmath`, tanpa float), sementara database trigger menjaga sifat append-only yang immutable pada `audit_logs`, `stock_movements`, dan `cash_movements`.
 
-{% Diagram src="/images/projects/keystone-erp/sequence.svg" alt="Diagram Sequence UML 2.5 yang menampilkan dua admin gudang memposting Surat Jalan secara bersamaan yang dilindungi Idempotency-Key dan PostgreSQL SELECT FOR UPDATE" caption="Diagram Sequence UML 2.5: Posting Surat Jalan konkuren dengan Idempotency-Key dan penguncian baris kanonis SELECT ... FOR UPDATE." /%}
+{% Diagram src="/images/projects/keystone-erp/sequence.svg" alt="Diagram Sequence UML 2.5 yang menampilkan dua admin gudang memposting Surat Jalan secara bersamaan yang dilindungi Idempotency-Key dan PostgreSQL SELECT FOR UPDATE" caption="Diagram Sequence UML 2.5: Concurrent Delivery Order posting dengan Idempotency-Key dan canonical row locking SELECT ... FOR UPDATE." /%}
 
-### Deployment Single-Tenant & Model Data
+### Single-Tenant Deployment & Model Data
 
-Setiap klien berjalan pada tumpukan Docker Compose *single-tenant* terisolasi (Caddy 2 otomatis HTTPS/HSTS/CSP, PHP 8.5-FPM + Laravel 13, PostgreSQL 18 dengan peran DB `keystone_app` non-destruktif, serta cadangan `pg_dump` *offsite* terenkripsi melalui `rclone crypt`). Batas tenant ditegakkan melalui *global scope* `company_id` yang *fail-closed* dan *composite foreign key* `(company_id, id)`.
+Setiap klien berjalan di stack Docker Compose single-tenant yang terisolasi (Caddy 2 auto-HTTPS/HSTS/CSP, PHP 8.5-FPM + Laravel 13, PostgreSQL 18 dengan role DB `keystone_app` non-destruktif, serta backup `pg_dump` offsite terenkripsi via `rclone crypt`). Batas tenant ditegakkan lewat global scope `company_id` yang fail-closed dan composite foreign key `(company_id, id)`.
 
-{% Diagram src="/images/projects/keystone-erp/deployment.svg" alt="Diagram Deployment UML 2.5 yang menampilkan batas kepercayaan VPS single-tenant, proxy Caddy 2, Laravel 13 PHP-FPM, PostgreSQL 18, scheduler, dan cadangan offsite" caption="Diagram Deployment UML 2.5: Batas kepercayaan single-tenant, protokol FastCGI/SQL, dan isolasi tenant fail-closed." /%}
+{% Diagram src="/images/projects/keystone-erp/deployment.svg" alt="Diagram Deployment UML 2.5 yang menampilkan batas kepercayaan VPS single-tenant, proxy Caddy 2, Laravel 13 PHP-FPM, PostgreSQL 18, scheduler, dan cadangan offsite" caption="Diagram Deployment UML 2.5: Trust boundary single-tenant, protokol FastCGI/SQL, dan isolasi tenant fail-closed." /%}
 
-{% Diagram src="/images/projects/keystone-erp/erd-a.svg" alt="3NF Crow's Foot ERD yang menampilkan tabel companies, users, warehouses, customers, products, price tiers, document sequences, idempotency keys, dan audit logs" caption="3NF Crow's Foot ERD (Data Master Inti, Autentikasi, Penomoran & Audit)." /%}
+{% Diagram src="/images/projects/keystone-erp/erd-a.svg" alt="3NF Crow's Foot ERD yang menampilkan tabel companies, users, warehouses, customers, products, price tiers, document sequences, idempotency keys, dan audit logs" caption="3NF Crow's Foot ERD (Core Master Data, Auth, Penomoran & Audit)." /%}
 
-## Dual-Mode Finance & Penguatan Keamanan
+## Dual-Mode Finance & Security Hardening
 
-Keystone ERP v1.1.0 hadir dengan arsitektur **Dual-Mode Finance** yang dapat diaktifkan sesuai kebutuhan:
+Keystone ERP v1.1.0 hadir dengan arsitektur **Dual-Mode Finance** yang bisa diaktifkan sesuai kebutuhan klien:
 
-- **Track 1 - Operational Finance Lite:** HPP *Moving Average* maju (`CostEngine`), `CashLedger` non-negatif, Tagihan & Pembayaran Pemasok, Beban Operasional, Buku Kas, Arus Kas, Umur Hutang (AP Aging), dan Laba Rugi Operasional tanpa memerlukan langganan perangkat lunak kedua.
-- **Track 2 - Integrasi Accurate Online:** Ekspor `.xlsx` persis 116 kolom Faktur Penjualan dan 14 kolom Penerimaan Penjualan yang diuji langsung terhadap server Accurate Online dengan pelacakan audit ekspor `BR-18` dan konfirmasi ekspor ulang.
-- **Kesiapan OWASP Top 10 & UU PDP:** Cookie SPA Sanctum (`HttpOnly`, `Secure`, `SameSite=Lax`), `X-XSRF-TOKEN`, penjagaan `Sec-Fetch-Site: same-origin` untuk tab PDF, hashing Argon2id, proteksi SSRF DomPDF (`isRemoteEnabled=false`), sanitasi formula CSV/XLSX, dan alur kerja anonimisasi kontak sesuai UU PDP No. 27/2022 yang terdokumentasi.
+- **Track 1 - Operational Finance Lite:** HPP Moving Average maju (`CostEngine`), `CashLedger` non-negatif, Tagihan & Pembayaran Supplier, Beban Operasional, Buku Kas, Arus Kas, AP Aging, dan Laba Rugi Operasional—tanpa perlu langganan software kedua.
+- **Track 2 - Integrasi Accurate Online:** Export `.xlsx` persis 116 kolom Sales Invoice dan 14 kolom Sales Receipt yang sudah dites langsung ke server Accurate Online, lengkap dengan audit tracking export `BR-18` dan konfirmasi re-export.
+- **Kesiapan OWASP Top 10 & UU PDP:** Cookie SPA Sanctum (`HttpOnly`, `Secure`, `SameSite=Lax`), `X-XSRF-TOKEN`, guard `Sec-Fetch-Site: same-origin` untuk tab PDF, hashing Argon2id, proteksi SSRF DomPDF (`isRemoteEnabled=false`), sanitasi formula CSV/XLSX, serta workflow anonimisasi kontak sesuai UU PDP No. 27/2022 yang terdokumentasi.
 
 {% Callout tone="note" %}
-Empat cacat *runtime* S1 yang ditemukan selama QA (cetak PDF melalui window.open noreferrer, izin direktori sementara ekspor, izin kunci Demo Reset, dan cakupan audit log dengan company_id nullable) telah diselesaikan dan dikunci secara permanen dengan uji regresi otomatis.
+Empat runtime bug S1 yang ditemukan saat QA (cetak PDF lewat window.open noreferrer, permission direktori temp untuk export, permission key Demo Reset, dan scope audit log dengan company_id nullable) sudah diperbaiki dan dikunci permanen dengan regression tests otomatis.
 {% /Callout %}
 
 ## Verifikasi & Hasil
 
-Seluruh klaim rekayasa diverifikasi terhadap PostgreSQL 18 nyata dan infrastruktur produksi langsung:
+Semua klaim engineering diverifikasi langsung di PostgreSQL 18 dan infrastruktur production:
 
-- **Rangkaian Uji Otomatis:** 312 pengujian Pest 4 (11.049 asersi) lulus pada PostgreSQL 18; PHPStan Level 6 dengan 0 galat.
-- **Rekonsiliasi (`R-1` hingga `R-7`):** 0 selisih hingga ketelitian 1 Rupiah pada 5.002 faktur, 4.828 pembayaran, dan 10.399 pergerakan stok.
-- **Konkurensi Paralel:** 3 uji paralel `proc_open` nyata (Kas Keluar, Pembayaran Pemasok, Pembatalan Penerimaan Barang vs Tagihan) memverifikasi tepat satu pemenang dan nol saldo negatif.
-- **Performa:** Latensi API p95 produksi 92 hingga 210 ms; kueri Laba Rugi 5.002 faktur selesai dalam 15,6 ms; p95 Dasbor dalam 123 ms; Pencarian Cepat dalam 105 ms.
-- **Pemeriksaan Produksi Langsung:** 8/8 skenario lulus pada Cloudflare (`erp.keystonetech.my.id`) + Render Free Docker Singapore 512 MB / 0.1 CPU (`demo.keystonetech.my.id`) + Neon PostgreSQL 18 Singapore (`DB_SSLMODE=require`), dengan pembuatan PDF dalam 1,41 hingga 1,73 detik dan Demo Reset penuh selesai dalam 67 detik tanpa OOM.
+- **Automated Test Suite:** 312 Pest 4 tests (11.049 assertions) lulus di PostgreSQL 18; PHPStan Level 6 dengan 0 error.
+- **Rekonsiliasi (`R-1` hingga `R-7`):** 0 selisih hingga ketelitian 1 Rupiah di 5.002 invoice, 4.828 pembayaran, dan 10.399 pergerakan stok.
+- **Parallel Concurrency:** 3 real parallel `proc_open` tests (Kas Keluar, Pembayaran Supplier, Pembatalan Penerimaan Barang vs Tagihan) membuktikan tepat satu pemenang dan nol saldo negatif.
+- **Performa:** API latency p95 production 92–210 ms; query Laba Rugi 5.002 invoice selesai dalam 15,6 ms; p95 Dashboard 123 ms; Quick Search 105 ms.
+- **Live Production Checks:** 8/8 skenario lulus di Cloudflare (`erp.keystonetech.my.id`) + Render Free Docker Singapore 512 MB / 0.1 CPU (`demo.keystonetech.my.id`) + Neon PostgreSQL 18 Singapore (`DB_SSLMODE=require`), dengan generate PDF dalam 1,41–1,73 detik dan full Demo Reset selesai dalam 67 detik tanpa OOM.
 
 ## Refleksi
 
-Memperlakukan analisis sistem, pemodelan konkurensi, dan pengujian rekonsiliasi sebagai artefak rekayasa kelas satu sebelum menulis kode UI mencegah pergeseran akuntansi dan stok secara diam-diam yang biasanya merusak perangkat lunak B2B kustom di produksi. Fondasi *single-tenant* yang modular juga membuat kustomisasi SOP khusus klien dan penskalaan VPS terdedikasi menjadi mudah dilakukan tanpa merombak arsitektur inti.
+Memperlakukan analisis sistem, pemodelan concurrency, dan uji rekonsiliasi sebagai deliverable engineering kelas satu sebelum menyentuh kode UI berhasil mencegah selisih stok dan akuntansi diam-diam yang sering menjatuhkan software B2B kustom di production. Fondasi modular single-tenant juga membuat kustomisasi SOP per klien dan scaling ke VPS terdedikasi jadi jauh lebih mulus tanpa membongkar arsitektur inti.

@@ -1,42 +1,42 @@
 ## Konteks
 
-Dibangun selama masa magang saya di Customer Assistance Center, PT Toyota-Astra Motor (2025-2026), untuk mengotomatiskan pelaporan bulanan survei pelanggan terkait media edukasi (poster) di 38 cabang dealer mobil.
+Dibangun saat magang di Customer Assistance Center, PT Toyota-Astra Motor (2025-2026), untuk mengotomatiskan pelaporan bulanan survei pelanggan terkait media edukasi (poster) di 38 cabang dealer mobil.
 
 ## Masalah
 
-Respons survei berasal dari Google Forms dan diproses secara manual. Untuk setiap grup dealer, staf harus menyalin angka dari pivot table, menyesuaikan kolom bulan, menghitung ulang tingkat survei (survey rate), dan mengekspor PDF satu per satu, yang memakan waktu sekitar 1 jam per siklus serta berisiko menghasilkan format yang tidak konsisten.
+Respons survei dari Google Forms sebelumnya masih diolah manual. Untuk setiap grup dealer, staf harus menyalin angka dari pivot table, menyesuaikan kolom bulan, menghitung ulang survey rate, lalu mengekspor PDF satu per satu—proses yang memakan waktu sekitar 1 jam per siklus dan rawan menghasilkan format yang tidak konsisten.
 
 ## Peran saya
 
-Pemilik (Owner): Saya memetakan langkah pelaporan manual, merancang alur workbook terpandu dengan 4 tombol, serta menulis makro Excel VBA untuk pengambilan data, deduplikasi, sinkronisasi pivot, perhitungan survey rate, dan ekspor PDF secara massal.
+Owner: Saya memetakan langkah pelaporan manual, merancang workflow workbook terpandu dengan 4 tombol, dan menulis macro Excel VBA untuk pengambilan data, deduplikasi, sinkronisasi pivot, kalkulasi survey rate, hingga bulk export PDF.
 
 ## Analisis kondisi saat ini
 
-Peninjauan siklus pelaporan manual menunjukkan empat hambatan berulang yang rawan kesalahan: pengiriman survei duplikat, pergeseran kolom bulanan di pivot table, perhitungan persentase manual per grup dealer, serta pengaturan halaman dan ekspor PDF satu per satu yang berulang.
+Dari evaluasi siklus pelaporan manual, ditemukan empat bottleneck berulang yang rawan error: submit survei duplikat, pergeseran kolom bulanan di pivot table, perhitungan persentase manual per grup dealer, serta page setup dan export PDF satu per satu yang repetitif.
 
 ## Kebutuhan
 
-- Mengimpor file ekspor survei Excel atau CSV baru sambil mendeteksi dan menangani duplikasi secara bersih.
-- Menyegarkan pivot table secara otomatis dan menyinkronkan kolom bulan yang baru ditambahkan ke sheet ringkasan.
-- Menghitung survey rate bulanan per cabang dan grup dealer dengan penanda visual untuk nilai nol.
-- Mengekspor laporan PDF satu halaman terstandar per grup dealer serta satu PDF gabungan untuk seluruh dealer.
+- Import file export survei Excel atau CSV baru sekaligus mendeteksi dan menangani duplikasi secara bersih.
+- Refresh pivot table secara otomatis dan menyinkronkan kolom bulan baru ke sheet ringkasan.
+- Menghitung survey rate bulanan per cabang dan grup dealer lengkap dengan highlight visual untuk nilai nol.
+- Export laporan PDF satu halaman terstandar per grup dealer serta satu file PDF gabungan untuk seluruh dealer.
 
 ## Desain solusi
 
-Saya menyusun workbook sebagai alur kerja dasbor terpandu 4 langkah (`Add Data` -> `Refresh` -> `Olah Data` -> `Export to PDF`) sehingga setiap anggota tim dapat menjalankan siklus pelaporan bulanan secara konsisten tanpa menyentuh rumus maupun makro.
+Workbook ini saya susun sebagai workflow dashboard terpandu 4 langkah (`Add Data` -> `Refresh` -> `Olah Data` -> `Export to PDF`) sehingga siapa pun di tim bisa menjalankan siklus pelaporan bulanan secara konsisten tanpa perlu menyentuh rumus maupun macro.
 
 ## Implementasi
 
-Dibangun di Excel VBA dengan makro dasbor modular: `AddData` (impor berbasis array, deteksi duplikasi berdasarkan Timestamp + tanggal survei + cabang, dan pengurutan kronologis), `RefreshSemuaPivot` dan `SinkronkanSemuaData` (penyelarasan kolom bulan dinamis), `OlahDataSurveyRate_Fixed` (penilaian biner cabang dan perhitungan tingkat survei grup dealer dengan sorotan nilai nol), serta `ExportPDF_Dinamis_SatuHalaman` / `ExportPDF_SatuFile_BoldSaja_HinggaBulanTerakhir` (pembuatan PDF massal). Kode sumber (templat bersih dengan data pelanggan yang telah dihapus): [github.com/thunderclouds863/excel-vba-survey-report-automation](https://github.com/thunderclouds863/excel-vba-survey-report-automation).
+Dibangun di Excel VBA dengan modul macro dashboard: `AddData` (import berbasis array, deteksi duplikasi berdasarkan Timestamp + tanggal survei + cabang, dan pengurutan kronologis), `RefreshSemuaPivot` dan `SinkronkanSemuaData` (penyelarasan kolom bulan dinamis), `OlahDataSurveyRate_Fixed` (scoring biner per cabang dan kalkulasi survey rate grup dealer dengan highlight nilai nol), serta `ExportPDF_Dinamis_SatuHalaman` / `ExportPDF_SatuFile_BoldSaja_HinggaBulanTerakhir` (bulk PDF export). Source code (template bersih tanpa data pelanggan): [github.com/thunderclouds863/excel-vba-survey-report-automation](https://github.com/thunderclouds863/excel-vba-survey-report-automation).
 
 ## Verifikasi
 
-Memverifikasi akurasi deduplikasi, sinkronisasi kolom bulanan, rumus survey rate grup dealer, dan paginasi PDF di seluruh 38 cabang terhadap laporan manual yang sebelumnya dihasilkan.
+Memverifikasi akurasi deduplikasi, sinkronisasi kolom bulanan, rumus survey rate per grup dealer, serta paginasi PDF di seluruh 38 cabang terhadap laporan manual dari siklus sebelumnya.
 
 ## Hasil
 
-Memangkas waktu pengerjaan satu siklus lengkap laporan survei dari sekitar 1 jam menjadi 5-10 menit sekaligus menjamin format yang seragam di setiap PDF grup dealer.
+Memangkas waktu pengerjaan satu siklus penuh laporan survei dari sekitar 1 jam menjadi 5-10 menit sekaligus memastikan format yang seragam di setiap PDF grup dealer.
 
 ## Refleksi
 
-Mengubah spreadsheet multi-sheet yang kompleks menjadi empat tombol berlabel jelas membuat otomatisasi ini langsung dapat digunakan oleh rekan tim non-teknis dan menghilangkan penyimpangan format antar siklus bulanan.
+Menyederhanakan spreadsheet multi-sheet yang kompleks menjadi empat tombol berlabel jelas membuat otomatisasi ini langsung bisa dipakai rekan tim non-teknis dan menghilangkan inkonsistensi format antar siklus bulanan.

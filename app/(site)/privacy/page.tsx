@@ -172,92 +172,86 @@ export default async function PrivacyPage() {
         }
         id={
           <>
-            <Part id="privacy-collect-id" title="Data yang dikumpulkan formulir kontak">
+            <Part id="privacy-collect-id" title="Data yang dikumpulkan form kontak">
               <ul className="flex list-[square] flex-col gap-1 pl-5">
-                <li>Nama Anda</li>
-                <li>Alamat email Anda</li>
-                <li>Jenis keperluan yang Anda pilih</li>
-                <li>Isi pesan Anda</li>
-                <li>Persetujuan Anda terhadap pemberitahuan ini (kotak centang persetujuan)</li>
+                <li>Nama kamu</li>
+                <li>Alamat email</li>
+                <li>Jenis keperluan yang dipilih</li>
+                <li>Isi pesan</li>
+                <li>Persetujuan atas kebijakan ini (checkbox consent)</li>
                 <li>
-                  Alamat IP dan sinyal peramban Anda yang digunakan Cloudflare Turnstile untuk
-                  pemeriksaan anti-bot
+                  Alamat IP dan sinyal browser yang dipakai Cloudflare Turnstile untuk cek anti-bot
                 </li>
               </ul>
             </Part>
 
-            <Part
-              id="privacy-recommendations-id"
-              title="Data yang dikumpulkan formulir rekomendasi"
-            >
+            <Part id="privacy-recommendations-id" title="Data yang dikumpulkan form rekomendasi">
               <ul className="flex list-[square] flex-col gap-1 pl-5">
-                <li>Nama lengkap serta peran atau jabatan Anda</li>
-                <li>Perusahaan atau organisasi Anda (opsional)</li>
-                <li>Pilihan hubungan kerja dan platform atau konteks</li>
+                <li>Nama lengkap dan role / jabatan</li>
+                <li>Perusahaan atau organisasi (opsional)</li>
+                <li>Pilihan hubungan kerja serta platform atau konteks</li>
                 <li>
-                  Teks rekomendasi Anda, termasuk detail pribadi atau pekerjaan yang Anda cantumkan
-                  pada kolom teks bebas
+                  Teks rekomendasi, termasuk detail pekerjaan atau info lain yang kamu tulis di
+                  kolom pesan
                 </li>
-                <li>Tautan profil LinkedIn atau profil lainnya (opsional)</li>
-                <li>Konfirmasi bahwa rekomendasi dapat ditinjau dan ditampilkan secara publik</li>
+                <li>Link profil LinkedIn atau profil lain (opsional)</li>
+                <li>Konfirmasi bahwa rekomendasi boleh di-review dan ditampilkan secara publik</li>
                 <li>
-                  Alamat IP dan sinyal peramban untuk verifikasi Cloudflare Turnstile serta
-                  pemeriksaan spam dan duplikasi sementara di memori server
+                  Alamat IP dan sinyal browser untuk verifikasi Cloudflare Turnstile serta cek spam
+                  dan duplikat sementara di memori server
                 </li>
               </ul>
             </Part>
 
-            <Part id="privacy-why-id" title="Tujuan pemrosesan">
+            <Part id="privacy-why-id" title="Kenapa data ini dikumpulkan">
               <p>
-                Pesan formulir kontak hanya digunakan untuk membaca dan membalas pertanyaan Anda.
-                Pengajuan rekomendasi hanya digunakan untuk peninjauan manual oleh pemilik situs
-                guna menentukan apakah rekomendasi akan dipublikasikan di halaman Rekomendasi. Tidak
-                satu pun formulir digunakan untuk pemasaran atau periklanan.
+                Pesan dari form kontak cuma dipakai untuk membaca dan membalas pertanyaan kamu.
+                Rekomendasi yang masuk hanya dipakai untuk review manual oleh pemilik situs sebelum
+                diputuskan tampil di halaman Rekomendasi. Tidak ada satu pun yang dipakai buat
+                marketing atau iklan.
               </p>
             </Part>
 
-            <Part id="privacy-storage-id" title="Tempat penyimpanan data">
+            <Part id="privacy-storage-id" title="Di mana data disimpan">
               <p>
-                Kiriman dari kedua formulir tidak disimpan dalam basis data di situs ini. Saat Anda
-                mengirim salah satu formulir, informasi tersebut dikirim sebagai email teks biasa ke
-                kotak masuk pribadi pemilik situs yang hanya dapat diakses oleh pemilik situs.
+                Kiriman dari kedua form tidak disimpan di database situs ini. Saat kamu submit,
+                datanya langsung dikirim sebagai email plain-text ke inbox pribadi pemilik situs
+                yang hanya bisa diakses pemilik situs.
               </p>
               <p>
-                Rekomendasi tidak pernah dipublikasikan secara otomatis. Rekomendasi yang dikirimkan
-                hanya tampil secara publik di situs ini jika pemilik situs menyetujui dan
-                memublikasikannya secara manual melalui alur pengelolaan konten.
+                Rekomendasi tidak pernah langsung terbit otomatis. Rekomendasi baru muncul ke publik
+                kalau pemilik situs menyetujui dan mem-publish-nya secara manual lewat alur CMS.
               </p>
               <p>
-                Pembatasan laju (rate-limiting) dan pemeriksaan kiriman duplikat sementara hanya
-                berjalan di memori server berumur pendek dan tidak disimpan setelah restart. Tidak
-                ada periode retensi otomatis pada email yang masuk; email tetap berada di kotak
-                masuk pemilik hingga diarsipkan atau dihapus secara manual.
+                Rate-limiting dan pengecekan kiriman duplikat hanya berjalan sementara di memori
+                server dan tidak disimpan setelah restart. Email yang masuk tetap ada di inbox
+                pemilik sampai diarsipkan atau dihapus secara manual.
               </p>
               <p>
-                Log server hanya mencatat kode status dan jenis galat. Log tidak pernah memuat isi
-                pesan, teks rekomendasi, maupun alamat email Anda.
+                Log server cuma mencatat status code dan tipe error—tidak pernah menyimpan isi
+                pesan, teks rekomendasi, atau alamat email kamu.
               </p>
             </Part>
 
-            <Part id="privacy-processors-id" title="Pihak pemroses data">
+            <Part id="privacy-processors-id" title="Layanan pihak ketiga yang memproses">
               <ul className="flex list-[square] flex-col gap-2 pl-5">
                 <li>
-                  <strong className="text-white">Vercel</strong> menghosting situs ini dan
-                  menjalankan kode server yang menangani kedua formulir.
+                  <strong className="text-white">Vercel</strong> menghosting website ini dan
+                  menjalankan kode server yang memproses kedua form.
                 </li>
                 <li>
                   <strong className="text-white">Resend</strong> mengirimkan pesan kontak dan
-                  notifikasi tinjauan rekomendasi tertunda sebagai email teks biasa.
+                  notifikasi review rekomendasi sebagai email plain-text.
                 </li>
                 <li>
-                  <strong className="text-white">Cloudflare Turnstile</strong> memverifikasi bahwa
-                  pengiriman formulir dilakukan oleh manusia dan bukan bot.
+                  <strong className="text-white">Cloudflare Turnstile</strong> memastikan kiriman
+                  form berasal dari manusia, bukan bot.
                 </li>
               </ul>
             </Part>
 
-            <Part id="privacy-cookies-id" title="Cookie dan analitik">
-              <p>Situs ini tidak memasang cookie untuk pelacakan atau periklanan.</p>
+            <Part id="privacy-cookies-id" title="Cookies dan analytics">
+              <p>Situs ini tidak memasang cookie untuk tracking maupun iklan.</p>
             </Part>
 
             <Part id="privacy-rights-id" title="Hak dan pilihan Anda">

@@ -64,14 +64,14 @@ export default async function ProjectsPage() {
             {String(projects.length).padStart(2, "0")}{" "}
             <BilingualText
               en={`archived case ${projects.length === 1 ? "study" : "studies"}`}
-              id="studi kasus terarsip"
+              id="case study terarsip"
             />
           </span>
         </div>
         <p className="text-muted max-w-[62ch] text-base leading-relaxed md:text-lg">
           <BilingualText
             en="Systems analysis, business process improvement, data analytics, and working web applications. Filter by capability or open any project for architecture notes and live demos."
-            id="Analisis sistem, perbaikan proses bisnis, analitik data, dan aplikasi web berjalan. Filter berdasarkan kapabilitas atau buka proyek mana pun untuk catatan arsitektur dan demo langsung."
+            id="System analysis, business process improvement, data analytics, dan web app yang jalan. Filter berdasarkan kapabilitas atau buka proyek mana pun buat lihat detail arsitektur dan live demo."
           />
         </p>
       </header>

@@ -1,37 +1,37 @@
 ## Konteks
 
-Skripsi sarjana, Juni 2025: *Perancangan Sistem Informasi Pemantauan Kenyamanan Termal dengan Metode Rapid Application Development*. Sistem ini mendukung kesehatan dalam ruang, ergonomi, dan produktivitas dengan memantau kondisi lingkungan ruangan secara berkelanjutan.
+Skripsi sarjana, Juni 2025: *Perancangan Sistem Informasi Pemantauan Kenyamanan Termal dengan Metode Rapid Application Development*. Sistem ini mendukung kesehatan ruang, ergonomi, dan produktivitas dengan memantau kondisi lingkungan dalam ruangan secara berkelanjutan.
 
 ## Permasalahan
 
-Evaluasi kenyamanan termal dalam ruang secara manual dengan alat ukur mandiri hanya menangkap potret sesaat, tanpa catatan historis berkelanjutan, tanpa visibilitas tren, dan tanpa peringatan tepat waktu ketika kondisi melenceng dari ambang batas kenyamanan.
+Evaluasi kenyamanan termal secara manual menggunakan alat ukur terpisah hanya memberi snapshot sesaat—tanpa histori data berkelanjutan, tanpa visibilitas tren, dan tanpa alert tepat waktu saat kondisi ruangan keluar dari ambang batas nyaman.
 
 ## Peran Saya
 
-Tim inti (*Core team* — System Analyst & Developer): Saya merancang arsitektur sistem informasi, skema data, dan dasbor web RAD yang menghubungkan aliran sensor IoT ke visualisasi waktu nyata, pencatatan historis, serta pengaturan peringatan yang dapat dikonfigurasi pengguna.
+Core team (System Analyst & Developer): Saya merancang arsitektur sistem informasi, skema database, dan web dashboard RAD yang menghubungkan stream sensor IoT ke visualisasi real-time, logging historis, dan pengaturan alert yang bisa dikonfigurasi user.
 
 ## Analisis As-Is
 
-Pemeriksaan lingkungan manual memerlukan pengukuran berkala di lokasi dan pencatatan spreadsheet secara manual, sehingga lambat dalam mendeteksi penurunan kenyamanan termal maupun menganalisis pola dari waktu ke waktu untuk penelitian akademik dan operasional ruangan.
+Pengecekan lingkungan secara manual butuh pengukuran berkala di lokasi dan input spreadsheet manual, sehingga lambat mendeteksi penurunan kenyamanan termal maupun menganalisis pola jangka panjang untuk kebutuhan riset akademik dan operasional ruangan.
 
 ## Kebutuhan
 
-- Penyerapan data waktu nyata berkelanjutan untuk empat parameter lingkungan: suhu, kelembapan, kualitas udara, dan kecepatan angin.
-- Dasbor berbasis web yang menampilkan pembacaan langsung berdampingan dengan data historis tersimpan dan grafik tren waktu.
-- Personalisasi pengguna untuk ambang batas notifikasi peringatan dan frekuensi sinkronisasi data.
-- Pengiriman iteratif cepat menggunakan *Rapid Application Development* (RAD).
+- Data ingestion real-time secara berkelanjutan untuk empat parameter lingkungan: suhu, kelembapan, kualitas udara, dan kecepatan angin.
+- Web dashboard yang menampilkan pembacaan live berdampingan dengan histori data dan grafik tren waktu.
+- Pengaturan personal oleh user untuk threshold notifikasi alert dan frekuensi sinkronisasi data.
+- Delivery iteratif cepat dengan metode Rapid Application Development (RAD).
 
 ## Desain Solusi
 
-Arsitektur menghubungkan perangkat sensor Arduino MKR Wi-Fi 1010 melalui Wi-Fi ke server web PHP/MySQL. Mengikuti *Rapid Application Development* (RAD), dasbor dan alur peringatan diprototipekan secara iteratif bersama umpan balik pengguna agar hasil pembacaan tetap jelas dan dapat ditindaklanjuti.
+Arsitekturnya menghubungkan sensor Arduino MKR Wi-Fi 1010 lewat Wi-Fi ke web server PHP/MySQL. Mengikuti metode Rapid Application Development (RAD), dashboard dan alur alert diprototipekan secara iteratif berdasarkan feedback user agar pembacaan data tetap jernih dan actionable.
 
 ## Pengembangan
 
-Sistem informasi *full-stack* yang dibangun dengan Arduino MKR Wi-Fi 1010, HTML/CSS/JavaScript, PHP, dan MySQL (`monitoring-termal-demo.vercel.app`), menyajikan aliran sensor langsung, grafik tren historis, dan notifikasi ambang batas yang dapat dikonfigurasi. Kode sumber: [github.com/thunderclouds863/monitoring-kenyamanan-termal](https://github.com/thunderclouds863/monitoring-kenyamanan-termal).
+Sistem informasi full-stack ini dibangun dengan Arduino MKR Wi-Fi 1010, HTML/CSS/JavaScript, PHP, dan MySQL (`monitoring-termal-demo.vercel.app`), menyajikan live sensor stream, grafik tren historis, dan notifikasi threshold yang bisa dikonfigurasi. Source code: [github.com/thunderclouds863/monitoring-kenyamanan-termal](https://github.com/thunderclouds863/monitoring-kenyamanan-termal).
 
 ## Verifikasi
 
-Memvalidasi transmisi data *end-to-end* dari sensor ke dasbor, penyimpanan log historis, visualisasi tren, dan pemicu peringatan ambang batas selama pengujian dan sidang skripsi.
+Saya memvalidasi transmisi data end-to-end dari sensor ke dashboard, penyimpanan log historis, visualisasi tren, dan pemicu alert threshold selama tahap pengujian dan sidang skripsi.
 
 ## Hasil
 
@@ -39,4 +39,4 @@ Lulus sidang skripsi tanpa revisi, dan program komputer (*Monitoring Kenyamanan 
 
 ## Refleksi
 
-Memadukan telemetri perangkat keras dengan antarmuka web RAD yang rapi menunjukkan betapa pentingnya ambang batas dan interval sinkronisasi yang dapat dikonfigurasi untuk mengubah pembacaan sensor mentah menjadi keputusan operasional yang praktis.
+Menggabungkan telemetri hardware dengan web dashboard RAD yang rapi membuktikan betapa krusialnya threshold dan interval sinkronisasi yang bisa diatur user untuk mengubah data sensor mentah menjadi keputusan operasional yang praktis.
