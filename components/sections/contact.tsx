@@ -3,9 +3,11 @@ import { ArrowUpRight } from "lucide-react";
 import { FallbackLinkIcon, linkIcons } from "@/components/content/link-icons";
 import { Missing } from "@/components/content/missing";
 import { DraftBadge, Val, isFilled } from "@/components/content/val";
+import { BilingualText } from "@/components/i18n/bilingual";
 import { ContactVortexCanvas } from "@/components/motion/contact-vortex-canvas";
 import { Reveal } from "@/components/motion/reveal";
 import { formatYearMonth, isYearMonth, joinOr, workModeLabel } from "@/lib/format";
+import { ID_EXPERIENCE, ID_PROFILE } from "@/lib/i18n/id-content";
 import { DEFAULT_AVAILABILITY_SUMMARY } from "@/lib/schema";
 import type { ExperienceView, ProfileView, SettingsView } from "@/lib/views";
 
@@ -37,6 +39,7 @@ function Contact({ profile, settings, experience = [], number = "07" }: ContactP
 
   const bookExperience = experience.map((e) => ({
     role: e.role,
+    roleId: ID_EXPERIENCE[e.slug]?.role,
     organization: e.organization,
     period: formatRange(e.start, e.end),
   }));
@@ -69,24 +72,33 @@ function Contact({ profile, settings, experience = [], number = "07" }: ContactP
               tabIndex={-1}
               className="font-display text-[clamp(2.75rem,6vw,4.75rem)] leading-[0.98] font-bold tracking-tighter text-white"
             >
-              Let&apos;s talk.
+              <BilingualText en="Let's talk." id="Mari berdiskusi." />
             </h2>
 
             {availability ? (
               <div className="flex max-w-[54ch] flex-col gap-2">
                 {availability.openToWork ? (
                   <p className="text-muted text-base leading-relaxed md:text-lg">
-                    {isFilled(availability.summary)
-                      ? availability.summary
-                      : DEFAULT_AVAILABILITY_SUMMARY}
+                    <BilingualText
+                      en={
+                        isFilled(availability.summary)
+                          ? availability.summary
+                          : DEFAULT_AVAILABILITY_SUMMARY
+                      }
+                      id={ID_PROFILE.availabilitySummary}
+                    />
                   </p>
                 ) : null}
                 <p className="text-meta text-muted text-xs">
                   {profile.preferredLocations.length > 0
                     ? `${joinOr(profile.preferredLocations)}${workModes.length > 0 ? ` (${joinOr(workModes)})` : ""} · `
                     : ""}
-                  Start: <Val value={availability.availableFrom} what="availability" /> ·{" "}
-                  <Val value={settings?.contactResponseTime} what="response time" />
+                  <BilingualText en="Start:" id="Mulai:" />{" "}
+                  <Val value={availability.availableFrom} what="availability" /> ·{" "}
+                  <BilingualText
+                    en={settings?.contactResponseTime ?? "Usually replies within 2 business days"}
+                    id={ID_PROFILE.contactResponseTime}
+                  />
                 </p>
               </div>
             ) : (

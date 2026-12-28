@@ -4,11 +4,20 @@ import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 
 import { formatYearMonth, isYearMonth, scopeShortLabel } from "@/lib/format";
+import { useIdDict } from "@/lib/i18n/locale";
 import { cn } from "@/lib/utils";
 import type { ExperienceView } from "@/lib/views";
 
+export type IdExperienceOverride = {
+  role: string;
+  organization: string;
+  highlights: readonly string[];
+};
+
 type JourneyWaveProps = {
   items: readonly ExperienceView[];
+  /** Optional Indonesian translations keyed by experience slug (passed from Server Components). */
+  idItems?: Record<string, IdExperienceOverride>;
   /** Compact mode for home page; full mode for /cv with "Show all" option. */
   allowShowAll?: boolean;
 };
@@ -27,9 +36,14 @@ function shortYear(start: string) {
   return `'${start.slice(2, 4)}`;
 }
 
-function formatRange(start: string, end: string | null, current: boolean) {
+function formatRange(
+  start: string,
+  end: string | null,
+  current: boolean,
+  presentLabel = "Present",
+) {
   const from = formatYearMonth(start) ?? start;
-  const to = current ? "Present" : (formatYearMonth(end) ?? end ?? "");
+  const to = current ? presentLabel : (formatYearMonth(end) ?? end ?? "");
   return `${from} – ${to}`;
 }
 
@@ -38,9 +52,17 @@ function formatRange(start: string, end: string | null, current: boolean) {
  * Left: giant translucent year numeral + active role summary + expandable full milestone.
  * Right: organic cubic-bezier SVG sine wave with glowing nodes on alternating peaks/troughs.
  */
-function JourneyWave({ items, allowShowAll = false }: JourneyWaveProps) {
+function JourneyWave({ items, idItems, allowShowAll = false }: JourneyWaveProps) {
+  const idDict = useIdDict();
   // Sort chronologically left-to-right; default active to the most recent milestone.
   const ordered = useMemo(() => [...items].sort((a, b) => a.start.localeCompare(b.start)), [items]);
+
+  const getRole = (item: ExperienceView) => (idDict && idItems?.[item.slug]?.role) || item.role;
+  const getOrg = (item: ExperienceView) =>
+    (idDict && idItems?.[item.slug]?.organization) || item.organization;
+  const getHighlight = (item: ExperienceView, idx: number, fallback: string) =>
+    (idDict && idItems?.[item.slug]?.highlights[idx]) || fallback;
+  const presentLabel = idDict?.journey.present ?? "Present";
 
   const [activeIdx, setActiveIdx] = useState(Math.max(0, ordered.length - 1));
   const [expanded, setExpanded] = useState(false);
@@ -118,7 +140,7 @@ function JourneyWave({ items, allowShowAll = false }: JourneyWaveProps) {
             onClick={() => setShowAll(false)}
             className="border-border-strong bg-panel text-muted hover:border-amber rounded-full border px-4 py-1.5 font-mono text-xs transition-colors hover:text-white"
           >
-            Sine-wave view
+            {idDict?.journey.sineWaveView ?? "Sine-wave view"}
           </button>
         </div>
         <ol className="flex flex-col gap-5">
@@ -130,20 +152,20 @@ function JourneyWave({ items, allowShowAll = false }: JourneyWaveProps) {
                 className="border-border bg-panel flex flex-col gap-3 rounded-2xl border p-6"
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h3 className="font-display text-lg font-semibold text-white">{item.role}</h3>
+                  <h3 className="font-display text-lg font-semibold text-white">{getRole(item)}</h3>
                   <span className="text-meta text-amber text-xs">
-                    {formatRange(item.start, item.end, current)}
+                    {formatRange(item.start, item.end, current, presentLabel)}
                   </span>
                 </div>
-                <p className="text-meta text-green text-xs">{item.organization}</p>
+                <p className="text-meta text-green text-xs">{getOrg(item)}</p>
                 <ul className="text-muted flex max-w-[64ch] flex-col gap-1.5 text-sm">
-                  {item.highlights.map((h) => (
+                  {item.highlights.map((h, hIdx) => (
                     <li key={h.text} className="flex gap-2">
                       <span aria-hidden="true" className="text-green-dim">
                         ▸
                       </span>
                       <span>
-                        {h.text}{" "}
+                        {getHighlight(item, hIdx, h.text)}{" "}
                         {h.scope !== "unset" ? (
                           <span className="text-meta text-xs opacity-75">
                             ({scopeShortLabel[h.scope]})
@@ -279,7 +301,7 @@ function JourneyWave({ items, allowShowAll = false }: JourneyWaveProps) {
                 onClick={() => setShowAll(true)}
                 className="border-border-strong text-muted hover:border-amber cursor-pointer rounded-full border px-3 py-1 font-mono text-[11px] transition-colors hover:text-white"
               >
-                Show all
+                {idDict?.journey.showAll ?? "Show all"}
               </button>
             ) : null}
           </div>
@@ -287,17 +309,17 @@ function JourneyWave({ items, allowShowAll = false }: JourneyWaveProps) {
 
         <div className="flex flex-col gap-1.5">
           <p className="text-meta text-amber text-xs">
-            {formatRange(active.start, active.end, activeCurrent)}
+            {formatRange(active.start, active.end, activeCurrent, presentLabel)}
           </p>
           <h3 className="font-display text-xl leading-snug font-semibold text-white md:text-2xl">
-            {active.role}
+            {getRole(active)}
           </h3>
-          <p className="text-meta text-green text-xs">{active.organization}</p>
+          <p className="text-meta text-green text-xs">{getOrg(active)}</p>
         </div>
 
         {active.highlights.length > 0 ? (
           <p className="text-muted max-w-[48ch] text-sm leading-relaxed">
-            {active.highlights[0]!.text}
+            {getHighlight(active, 0, active.highlights[0]!.text)}
           </p>
         ) : null}
 
@@ -310,7 +332,9 @@ function JourneyWave({ items, allowShowAll = false }: JourneyWaveProps) {
               className="text-meta text-green-dim hover:text-amber inline-flex items-center gap-1 self-start text-xs transition-colors"
             >
               <span>
-                {expanded ? "Hide details" : `Read full milestone (${active.highlights.length})`}
+                {expanded
+                  ? (idDict?.journey.hideDetails ?? "Hide details")
+                  : `${idDict?.journey.readFull ?? "Read full milestone"} (${active.highlights.length})`}
               </span>
               <ChevronDown
                 aria-hidden="true"
@@ -323,13 +347,13 @@ function JourneyWave({ items, allowShowAll = false }: JourneyWaveProps) {
 
             {expanded ? (
               <ul className="border-border animate-fade-in text-muted flex flex-col gap-2 border-t pt-3 text-xs leading-relaxed">
-                {active.highlights.slice(1).map((h) => (
+                {active.highlights.slice(1).map((h, hIdx) => (
                   <li key={h.text} className="flex gap-2">
                     <span aria-hidden="true" className="text-green-dim">
                       ▸
                     </span>
                     <span>
-                      {h.text}
+                      {getHighlight(active, hIdx + 1, h.text)}
                       {h.scope !== "unset" ? (
                         <span className="text-meta ml-1 opacity-75">
                           ({scopeShortLabel[h.scope]})
@@ -347,7 +371,7 @@ function JourneyWave({ items, allowShowAll = false }: JourneyWaveProps) {
       {/* Right ~62%: Continuous Organic SVG Sine-Wave Curve */}
       <div className="min-w-0 lg:col-span-7">
         <p className="text-muted mb-1 flex items-center justify-end font-mono text-[10px] tracking-wider md:hidden">
-          Swipe curve to explore &rarr;
+          {idDict?.journey.swipeExplore ?? "Swipe curve to explore"} &rarr;
         </p>
         <div
           ref={waveScrollRef}
@@ -543,7 +567,7 @@ function JourneyWave({ items, allowShowAll = false }: JourneyWaveProps) {
           </div>
         </div>
         <p className="text-muted mt-2 text-right font-mono text-[10px] tracking-wide">
-          {count} milestones &middot; tap node or use &larr; &rarr;
+          {count} {idDict?.journey.milestonesHint ?? "milestones · tap node or use ← →"}
         </p>
       </div>
     </div>

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { DraftBadge, Val, isFilled } from "@/components/content/val";
+import { BilingualSlot, BilingualText } from "@/components/i18n/bilingual";
 import { SubpageBackBar } from "@/components/layout/subpage-nav";
 import { MarkdocContent } from "@/components/markdoc/markdoc-content";
 import { ZoomableFigure } from "@/components/markdoc/zoomable-figure";
@@ -19,6 +20,8 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { DemoWarmup } from "@/components/ui/demo-link";
 import { DemoLink, RepoLink } from "@/components/ui/project-card";
 import { capabilityLabel, projectTypeLabel } from "@/lib/format";
+import { getIdCaseStudyBody } from "@/lib/i18n/case-study-id";
+import { ID_CAPABILITY_LABELS, ID_PROJECTS_META, ID_TYPE_LABELS } from "@/lib/i18n/id-content";
 import { nodeFromJson } from "@/lib/markdoc";
 import { caseStudyJsonLd, pageMetadata } from "@/lib/seo";
 import { getCaseStudy, getProjectSlugs } from "@/lib/site-data";
@@ -63,11 +66,16 @@ export default function CaseStudyPage({ params }: PageProps<"/projects/[slug]">)
 
 async function CaseStudyContent({ params }: { params: PageProps<"/projects/[slug]">["params"] }) {
   const { slug } = await params;
-  const study = await getCaseStudy(slug);
+  const [study, idBody] = await Promise.all([getCaseStudy(slug), getIdCaseStudyBody(slug)]);
   if (!study) notFound();
   const { project, headings, prev, next, related } = study;
+  const idMeta = ID_PROJECTS_META[project.slug];
   const typeText = projectTypeLabel[project.type] ?? project.type;
+  const typeTextId = ID_TYPE_LABELS[project.type] ?? typeText;
   const capabilityTexts = project.capabilities.map((c) => capabilityLabel[c] ?? c);
+  const capabilityTextsId = project.capabilities.map(
+    (c) => ID_CAPABILITY_LABELS[c] ?? capabilityLabel[c] ?? c,
+  );
 
   const galleryCallouts: ArtifactCallout[] = project.gallery
     .filter((g): g is typeof g & { image: string } => Boolean(g.image))
@@ -87,9 +95,11 @@ async function CaseStudyContent({ params }: { params: PageProps<"/projects/[slug
         backHref="/projects"
         backSrPrefix="< "
         backLabel="Back to index"
+        backLabelId="Kembali ke daftar"
         showHome
         parentHref="/projects"
         parentLabel="Projects"
+        parentLabelId="Proyek"
         current={project.title}
       />
 
@@ -98,7 +108,9 @@ async function CaseStudyContent({ params }: { params: PageProps<"/projects/[slug
         <div className="flex flex-col gap-4 lg:col-span-8">
           <div className="flex flex-wrap items-center gap-3">
             <span aria-hidden="true" className="bg-green/60 h-px w-8" />
-            <span className="text-label text-green text-xs">{typeText}</span>
+            <span className="text-label text-green text-xs">
+              <BilingualText en={typeText} id={typeTextId} />
+            </span>
             <DraftBadge show={project.isDraft} />
           </div>
 
@@ -108,7 +120,7 @@ async function CaseStudyContent({ params }: { params: PageProps<"/projects/[slug
 
           {isFilled(project.summary) ? (
             <p className="text-muted max-w-[62ch] text-base leading-relaxed md:text-lg">
-              {project.summary}
+              <BilingualText en={project.summary} id={idMeta?.summary ?? project.summary} />
             </p>
           ) : project.isDraft ? (
             <p className="text-muted max-w-[62ch] text-base leading-relaxed md:text-lg">
@@ -120,7 +132,7 @@ async function CaseStudyContent({ params }: { params: PageProps<"/projects/[slug
         <div className="flex flex-col gap-4 lg:col-span-4 lg:items-end lg:text-right">
           {capabilityTexts.length > 0 ? (
             <p className="text-meta text-muted font-mono text-xs leading-relaxed">
-              {capabilityTexts.join(" · ")}
+              <BilingualText en={capabilityTexts.join(" · ")} id={capabilityTextsId.join(" · ")} />
             </p>
           ) : null}
           {project.demoUrl || project.repoUrl ? (
@@ -167,7 +179,14 @@ async function CaseStudyContent({ params }: { params: PageProps<"/projects/[slug
           <CaseStudySnapshot project={project} />
 
           <div className="case-body">
-            <MarkdocContent node={nodeFromJson(study.bodyAst)} />
+            {idBody ? (
+              <BilingualSlot
+                en={<MarkdocContent node={nodeFromJson(study.bodyAst)} />}
+                id={<MarkdocContent node={idBody.node} />}
+              />
+            ) : (
+              <MarkdocContent node={nodeFromJson(study.bodyAst)} />
+            )}
           </div>
         </div>
 
@@ -179,20 +198,38 @@ async function CaseStudyContent({ params }: { params: PageProps<"/projects/[slug
               className="border-border/60 sticky top-[calc(var(--nav-height)+2rem)] border-l pl-5"
             >
               <p className="text-label text-green mb-4 text-[11px] tracking-[0.18em] uppercase">
-                On this page
+                <BilingualText en="On this page" id="Di halaman ini" />
               </p>
-              <ol className="flex flex-col gap-2.5">
-                {headings.map((h) => (
-                  <li key={h.id} className={h.level === 3 ? "pl-3" : undefined}>
-                    <a
-                      href={`#${h.id}`}
-                      className="text-muted hover:text-amber block font-mono text-xs leading-snug transition-colors duration-(--dur-fast)"
-                    >
-                      {h.title}
-                    </a>
-                  </li>
-                ))}
-              </ol>
+              <BilingualSlot
+                en={
+                  <ol className="flex flex-col gap-2.5">
+                    {headings.map((h) => (
+                      <li key={h.id} className={h.level === 3 ? "pl-3" : undefined}>
+                        <a
+                          href={`#${h.id}`}
+                          className="text-muted hover:text-amber block font-mono text-xs leading-snug transition-colors duration-(--dur-fast)"
+                        >
+                          {h.title}
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                }
+                id={
+                  <ol className="flex flex-col gap-2.5">
+                    {(idBody?.headings.length ? idBody.headings : headings).map((h) => (
+                      <li key={h.id} className={h.level === 3 ? "pl-3" : undefined}>
+                        <a
+                          href={`#${h.id}`}
+                          className="text-muted hover:text-amber block font-mono text-xs leading-snug transition-colors duration-(--dur-fast)"
+                        >
+                          {h.title}
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                }
+              />
             </nav>
           </aside>
         ) : null}
@@ -207,7 +244,7 @@ async function CaseStudyContent({ params }: { params: PageProps<"/projects/[slug
           <div className="flex items-center gap-3">
             <span aria-hidden="true" className="bg-green/60 h-px w-6" />
             <h2 id="gallery-title" className="font-display text-2xl font-semibold text-white">
-              Visual Artifacts
+              <BilingualText en="Visual Artifacts" id="Artifak Visual" />
             </h2>
           </div>
           <AnnotatedArtifactSplit items={galleryCallouts} />
@@ -224,29 +261,35 @@ async function CaseStudyContent({ params }: { params: PageProps<"/projects/[slug
             id="related-projects-title"
             className="text-label text-green text-xs tracking-[0.18em] uppercase"
           >
-            Related case studies
+            <BilingualText en="Related case studies" id="Studi kasus terkait" />
           </h2>
           <ul className="divide-border/60 border-border/60 grid divide-y border-y sm:grid-cols-2 sm:divide-x sm:divide-y-0">
-            {related.map((item) => (
-              <li key={item.slug}>
-                <Link
-                  href={`/projects/${item.slug}`}
-                  className="hover:bg-panel/40 group flex h-full flex-col gap-2 p-6 transition-colors duration-(--dur-fast)"
-                >
-                  <span className="text-meta text-green-dim text-[11px]">
-                    {projectTypeLabel[item.type] ?? item.type}
-                  </span>
-                  <span className="font-display group-hover:text-amber text-lg font-semibold text-white transition-colors">
-                    {item.title}
-                  </span>
-                  {isFilled(item.summary) ? (
-                    <p className="text-muted line-clamp-2 text-xs leading-relaxed">
-                      {item.summary}
-                    </p>
-                  ) : null}
-                </Link>
-              </li>
-            ))}
+            {related.map((item) => {
+              const relId = ID_PROJECTS_META[item.slug];
+              return (
+                <li key={item.slug}>
+                  <Link
+                    href={`/projects/${item.slug}`}
+                    className="hover:bg-panel/40 group flex h-full flex-col gap-2 p-6 transition-colors duration-(--dur-fast)"
+                  >
+                    <span className="text-meta text-green-dim text-[11px]">
+                      <BilingualText
+                        en={projectTypeLabel[item.type] ?? item.type}
+                        id={ID_TYPE_LABELS[item.type] ?? projectTypeLabel[item.type] ?? item.type}
+                      />
+                    </span>
+                    <span className="font-display group-hover:text-amber text-lg font-semibold text-white transition-colors">
+                      {item.title}
+                    </span>
+                    {isFilled(item.summary) ? (
+                      <p className="text-muted line-clamp-2 text-xs leading-relaxed">
+                        <BilingualText en={item.summary} id={relId?.summary ?? item.summary} />
+                      </p>
+                    ) : null}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </section>
       ) : null}
@@ -264,7 +307,7 @@ async function CaseStudyContent({ params }: { params: PageProps<"/projects/[slug
           >
             <span className="text-meta text-muted group-hover:text-green inline-flex items-center gap-1.5 text-[11px] tracking-[0.18em] uppercase transition-colors">
               <ArrowLeft aria-hidden="true" className="size-3.5" />
-              Previous project
+              <BilingualText en="Previous project" id="Proyek sebelumnya" />
             </span>
             <span className="font-display group-hover:text-amber text-xl font-semibold text-white transition-colors sm:text-2xl">
               {prev.title}
@@ -280,7 +323,7 @@ async function CaseStudyContent({ params }: { params: PageProps<"/projects/[slug
             className="group flex flex-col gap-2 py-2 transition-colors sm:items-end sm:text-right"
           >
             <span className="text-meta text-green group-hover:text-amber inline-flex items-center gap-1.5 text-[11px] tracking-[0.18em] uppercase transition-colors">
-              Next project
+              <BilingualText en="Next project" id="Proyek berikutnya" />
               <ArrowRight aria-hidden="true" className="size-3.5" />
             </span>
             <span className="font-display group-hover:text-amber text-xl font-semibold text-white transition-colors sm:text-2xl">

@@ -1,0 +1,42 @@
+## Konteks
+
+Sistem administrasi kependudukan berbasis Microsoft Excel VBA yang dibangun untuk Desa Muneng (`Sistem Administrasi Desa Muneng.xlsb`) guna mendukung transformasi digital praktis dalam administrasi kependudukan tingkat desa tanpa memerlukan koneksi internet atau infrastruktur server yang rumit.
+
+## Masalah
+
+Perangkat desa menangani pencarian data penduduk, pembuatan surat resmi (seperti surat keterangan dan surat domisili), dan pengarsipan dokumen secara manual. Mengetik ulang detail identitas penduduk untuk setiap permohonan memperlambat waktu layanan publik serta meningkatkan risiko kesalahan ketik dan ketidakkonsistenan format surat.
+
+## Peran saya
+
+Pemilik (Owner): Saya memetakan alur kerja administrasi desa, menyusun struktur workbook basis data penduduk, merancang antarmuka VBA yang mudah digunakan, serta mengimplementasikan makro untuk pencarian otomatis, pembuatan surat, dan pengarsipan.
+
+## Analisis kondisi saat ini
+
+Pengamatan terhadap alur surat-menyurat tingkat desa menunjukkan bahwa sebagian besar permohonan harian bergantung pada data inti penduduk yang sama, dan perbedaannya terutama terletak pada jenis surat, keperluan, serta tanggal. Menjalankan seluruh proses di dalam Excel VBA sejalan dengan perangkat yang sudah digunakan perangkat desa sehari-hari.
+
+## Kebutuhan
+
+- Pencarian data penduduk secara cepat dan otomatis berdasarkan nama untuk menarik detail identitas secara akurat tanpa mengetik ulang secara manual.
+- Input terpandu untuk detail surat yang dinamis seperti keperluan dan tanggal.
+- Pembuatan otomatis dokumen resmi terstandar, termasuk surat keterangan, surat domisili, dan surat desa terkait lainnya.
+- Pengarsipan digital yang terorganisir untuk catatan yang telah diterbitkan di dalam workbook `.xlsb` yang ringan dan dapat digunakan secara luring (offline).
+
+## Desain solusi
+
+Workbook ini menggabungkan tabel master penduduk terpusat dengan antarmuka Excel VBA yang rapi dan templat dokumen yang terkunci. Memilih seorang penduduk akan secara otomatis mengisi detail identitasnya ke dalam format surat tujuan, sehingga petugas cukup memasukkan kolom dinamis berupa keperluan dan tanggal.
+
+## Implementasi
+
+Dibangun menggunakan Microsoft Excel VBA dan dikemas sebagai workbook biner berkemampuan makro (`Sistem Administrasi Desa Muneng.xlsb`) untuk pemuatan cepat dan penggunaan luring di komputer kantor desa. Kode sumber: [github.com/thunderclouds863/Sistem-Administrasi-Penduduk](https://github.com/thunderclouds863/Sistem-Administrasi-Penduduk).
+
+## Verifikasi
+
+Menguji pencarian data penduduk, pengisian kolom dinamis, tata letak surat terstandar, dan alur pengarsipan catatan di dalam workbook `.xlsb` untuk memastikan keluaran yang konsisten dengan pelatihan pengguna yang minimal.
+
+## Hasil
+
+Menghasilkan sistem administrasi Excel VBA yang siap digunakan secara luring dan mudah dioperasikan untuk Desa Muneng, yang menyederhanakan pencarian data penduduk, pembuatan surat resmi, dan pengarsipan digital sekaligus mengurangi kesalahan input ulang manual.
+
+## Refleksi
+
+Bagi kantor desa dengan infrastruktur TI terbatas, solusi Excel VBA luring memberikan dampak operasional langsung karena staf dapat langsung mengadopsinya tanpa beban pemeliharaan server maupun biaya lisensi tambahan.

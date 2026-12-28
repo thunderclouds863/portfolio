@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
+import { useIsId } from "@/lib/i18n/locale";
 import { cn } from "@/lib/utils";
 
 export type RelationshipOption = { value: string; label: string; count: number };
@@ -15,7 +16,8 @@ type ChipsProps = { active: string; options: RelationshipOption[]; total: number
  * (globals.css). No hooks here: also used as the Suspense fallback.
  */
 function RelationshipChips({ active, options, total }: ChipsProps) {
-  const chips = [{ value: "all", label: "All", count: total }, ...options];
+  const isId = useIsId();
+  const chips = [{ value: "all", label: isId ? "Semua" : "All", count: total }, ...options];
   const shown = chips.find((c) => c.value === active)?.count ?? total;
   return (
     <div data-active-relationship={active} className="flex flex-col gap-4">
@@ -50,7 +52,9 @@ function RelationshipChips({ active, options, total }: ChipsProps) {
         </ul>
       </nav>
       <p role="status" className="text-meta text-muted">
-        Showing {shown} of {total} testimonial{total === 1 ? "" : "s"}.
+        {isId
+          ? `Menampilkan ${shown} dari ${total} rekomendasi.`
+          : `Showing ${shown} of ${total} testimonial${total === 1 ? "" : "s"}.`}
       </p>
     </div>
   );

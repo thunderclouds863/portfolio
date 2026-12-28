@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
+import { useIdDict } from "@/lib/i18n/locale";
 import { cn } from "@/lib/utils";
 
 import cutout from "../../public/images/profile/desi-portrait-cutout.png";
@@ -28,6 +29,7 @@ type Particle = {
 
 type ParticlePortraitHeroProps = {
   headline: string;
+  headlineId?: string;
   cvPdf: string | null;
 };
 
@@ -64,7 +66,9 @@ const PALETTE = {
  *   z-20 Centered cutout bust (Sobel edge-aware 3D halftone cloud <-> editorial soft-focus PNG)
  *   z-30 Minimal edge framing (bottom-left CLI caption, bottom-center REVEAL pill, bottom-right CV/scroll)
  */
-function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
+function ParticlePortraitHero({ headline, headlineId, cvPdf }: ParticlePortraitHeroProps) {
+  const idDict = useIdDict();
+  const displayHeadline = idDict && headlineId ? headlineId : headline;
   const reduced = useSyncExternalStore(subscribeReduced, getReducedSnapshot, getReducedServer);
   const [manualMode, setManualMode] = useState<"dots" | "photo" | null>(null);
   const revealed = manualMode === null ? reduced : manualMode === "photo";
@@ -726,10 +730,12 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
         {/* Mobile-only upper editorial focal block so tall 9:20 phone screens feel balanced */}
         <div className="absolute inset-x-0 top-16 flex flex-col items-center px-6 text-center md:hidden">
           <p className="text-green font-mono text-[10px] tracking-[0.22em] uppercase">
-            System Analyst · Industrial Engineering
+            {idDict
+              ? "System Analyst · Teknik Industri"
+              : "System Analyst · Industrial Engineering"}
           </p>
           <p className="font-display [html[data-theme=light]_&]:text-ink mt-2.5 max-w-[22ch] text-[1.45rem] leading-[1.18] font-semibold tracking-tight text-white sm:text-[1.75rem]">
-            {headline}
+            {displayHeadline}
           </p>
           <div
             aria-hidden="true"
@@ -740,7 +746,7 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
         {/* Positioning CLI caption: shown on md+ (mobile uses the upper editorial block above) */}
         <p className="text-muted absolute bottom-24 left-6 hidden max-w-[280px] font-mono text-[11px] leading-relaxed md:block">
           <span className="text-green-dim">{"// "}</span>
-          turning operational bottlenecks into verified systems
+          {idDict?.hero.caption ?? "turning operational bottlenecks into verified systems"}
           <span
             aria-hidden="true"
             className="animate-blink bg-green ml-0.5 inline-block h-[10px] w-[5px] translate-y-[1px] sm:h-[11px] sm:w-[6px]"
@@ -763,7 +769,9 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
                 revealed ? "bg-amber" : "bg-green",
               )}
             />
-            {revealed ? "Back to dots" : "Reveal"}
+            {revealed
+              ? (idDict?.hero.backToDots ?? "Back to dots")
+              : (idDict?.hero.reveal ?? "Reveal")}
           </button>
         </div>
 
@@ -775,7 +783,7 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
               download="desi-armanda-sari-cv.pdf"
               className="text-muted hidden min-h-10 items-center gap-1 font-mono text-[11px] tracking-wider uppercase transition-colors hover:text-white sm:inline-flex"
             >
-              [ Download CV
+              [ {idDict?.hero.downloadCv ?? "Download CV"}
               <ArrowUpRight aria-hidden="true" className="text-amber size-3.5" /> ]
             </a>
           ) : null}
@@ -783,7 +791,7 @@ function ParticlePortraitHero({ headline, cvPdf }: ParticlePortraitHeroProps) {
             href="#projects"
             className="text-muted hover:text-green inline-flex min-h-10 items-center gap-1 font-mono text-[10px] tracking-wider uppercase transition-colors sm:text-[11px]"
           >
-            Scroll
+            {idDict?.hero.scroll ?? "Scroll"}
             <ArrowDown aria-hidden="true" className="size-3.5" />
           </a>
         </div>

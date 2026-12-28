@@ -1,0 +1,65 @@
+## Konteks
+
+Proyek prototipe *freelance* yang dibangun di atas Odoo Community Edition untuk memodelkan alur kerja rumah sakit yang saling terhubung, meliputi pengadaan (*procurement*), inventaris, operasional farmasi, penagihan (*billing*), piutang, utang, dan pelaporan keuangan.
+
+## Permasalahan
+
+Tidak semua alur kerja rumah sakit yang diminta dapat dipenuhi secara bawaan oleh fitur standar Odoo Community Edition. Secara khusus, suite Akuntansi penuh tidak tersedia di Community Edition, sehingga menimbulkan kesenjangan fungsional untuk pelacakan dan pelaporan keuangan khusus rumah sakit.
+
+## Peran Saya
+
+Pemilik (*Owner*): Saya memetakan kebutuhan fungsional ke dalam alur kerja ERP, mengevaluasi kapabilitas bawaan Odoo Community Edition terhadap kesenjangan yang ada, serta merancang dan mengimplementasikan modul kustom bersama lingkungan prototipe lokal.
+
+## Analisis As-Is
+
+Sebelum membangun komponen kustom, saya menganalisis ruang lingkup yang diminta—pengadaan, inventaris, operasional farmasi, penagihan, piutang, utang, dan pelaporan keuangan—terhadap perilaku bawaan Odoo Community Edition. Karena ini merupakan penugasan prototipe berbasis batasan platform dan bukan studi implementasi rumah sakit langsung, analisis difokuskan pada pemisahan antara bagian yang sudah dipenuhi modul standar (seperti pembelian dan penagihan) dan bagian di mana Community Edition tidak memiliki cakupan akuntansi bawaan sehingga memerlukan ekstensi kustom.
+
+## Kebutuhan
+
+- Operasional pengadaan, inventaris, dan farmasi yang terhubung dengan alur pembelian vendor dan stok.
+- Pelacakan penagihan, piutang, dan utang dalam batasan Community Edition.
+- Pelaporan keuangan khusus rumah sakit yang melampaui fitur Invoicing standar Community Edition.
+- Penyiapan prototipe lokal yang dapat direproduksi untuk pengujian iteratif sebelum deployment ke server atau cloud.
+
+## Desain Solusi
+
+Saya memperlakukan keterbatasan platform sebagai batasan rekayasa yang terstruktur, bukan penghambat:
+
+{% Steps %}
+{% Step title="Kebutuhan bisnis" /%}
+
+{% Step title="Identifikasi kesenjangan sistem" /%}
+
+{% Step title="Evaluasi kapabilitas bawaan" /%}
+
+{% Step title="Rancang solusi alternatif" /%}
+
+{% Step title="Kembangkan modul kustom" /%}
+
+{% Step title="Integrasikan dan uji" /%}
+{% /Steps %}
+
+Untuk setiap kebutuhan, saya menilai apa yang sudah disediakan Odoo Community Edition, di mana letak kesenjangan fungsionalnya, dan bagaimana menjembataninya secara rapi di dalam platform. Alih-alih menduplikasi perilaku inti ERP atau mengklaim fungsionalitas yang setara dengan Odoo Enterprise Accounting, saya merancang arsitektur prototipe hibrida:
+
+- **Alur kerja bawaan yang dikonfigurasi:** Modul standar Odoo menangani *Purchase Requests for Quotation*, *Purchase Orders*, pergerakan Inventaris, serta Odoo Invoicing dasar untuk penagihan pelanggan dan tagihan vendor.
+- **Ekstensi Python dan XML kustom:** Aturan keuangan khusus rumah sakit, ekstensi piutang/utang, dan tampilan pelaporan diimplementasikan sebagai modul *add-on* Odoo kustom yang terintegrasi langsung dengan model relasional dan tampilan keamanan Odoo.
+
+## Pengembangan
+
+Prototipe ini menggabungkan modul standar Odoo Community Edition yang dikonfigurasi dengan modul Python dan tampilan XML buatan khusus berbasis PostgreSQL, yang diorkestrasi menggunakan Docker dan Docker Compose:
+
+- **Fungsionalitas terkonfigurasi:** Alur Pembelian dan Penagihan standar (seperti terlihat pada layar *Purchase Requests for Quotation* `hospital_erp` di gambar sampul, yang menampilkan entri pesanan pembelian terkonfirmasi `P00001`).
+- **Modul prototipe kustom:** Model Python, logika bisnis, dan tampilan UI/pelaporan XML yang memperluas alur kerja Odoo untuk keterkaitan farmasi/penagihan rumah sakit dan kebutuhan pelaporan keuangan yang tidak tersedia di Community Edition.
+- **Runtime terkontainerisasi:** Tumpukan lokal yang dapat direproduksi melalui Docker dan Docker Compose yang menghubungkan kontainer aplikasi Odoo dan basis data PostgreSQL.
+
+## Verifikasi
+
+Verifikasi dilakukan pada tingkat prototipe lokal di dalam lingkungan Docker Compose menggunakan data sampel dan alur kerja terkonfigurasi—memvalidasi transisi status *end-to-end* dari *Request for Quotation* ke *Purchase Order* (seperti `P00001` di `hospital_erp`), pembuatan faktur, serta pemuatan modul bersama ekstensi Python/XML kustom. Pengujian beban produksi, UAT rumah sakit, dan deployment langsung berada di luar ruang lingkup tahap prototipe ini.
+
+## Hasil
+
+Menghasilkan prototipe Hospital ERP terkontainerisasi yang berjalan di lingkungan Docker Compose terisolasi, menghubungkan alur pembelian, inventaris, farmasi, dan penagihan terkonfigurasi dengan ekstensi keuangan Python/XML kustom—membentuk fondasi yang dapat direproduksi untuk pengujian dan iterasi sebelum deployment server atau cloud.
+
+## Refleksi
+
+Pengembangan ERP tidak selalu bergantung pada tersedianya seluruh modul *enterprise* secara bawaan. Dalam batasan Community Edition, analisis kesenjangan yang jelas menentukan bagian mana yang sebaiknya tetap menggunakan konfigurasi standar dan di mana modul kustom terarah dapat menjembatani kebutuhan khusus rumah sakit tanpa *over-engineering*.

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { Missing } from "@/components/content/missing";
+import { BilingualText } from "@/components/i18n/bilingual";
 import { SubpageBackBar } from "@/components/layout/subpage-nav";
 import { Reveal } from "@/components/motion/reveal";
 import { RecommendationForm } from "@/components/testimonials/recommendation-form";
@@ -34,14 +35,26 @@ export default async function TestimonialsPage() {
 
   return (
     <div className="mx-auto flex max-w-[1160px] flex-col gap-10 px-5 pt-24 pb-28 md:px-8 md:pt-28">
-      <SubpageBackBar backHref="/" backLabel="Back to home" current="Recommendations" />
+      <SubpageBackBar
+        backHref="/"
+        backLabel="Back to home"
+        backLabelId="Kembali ke beranda"
+        current="Recommendations"
+        currentId="Rekomendasi"
+      />
       <header className="flex flex-col gap-4">
         <p className="text-meta text-green-dim text-xs">
           <span className="text-amber">&gt;</span> cat ./recommendations
         </p>
         <h1 className="font-display text-4xl leading-[1.04] font-bold tracking-tight text-white sm:text-5xl">
-          Recommendations
+          <BilingualText en="Recommendations" id="Rekomendasi" />
         </h1>
+        <p className="text-meta text-muted text-xs">
+          <BilingualText
+            en="Published with permission and displayed verbatim in the recommender's original wording."
+            id="Dipublikasikan atas izin pemberi rekomendasi dan ditampilkan apa adanya sesuai kutipan asli."
+          />
+        </p>
       </header>
 
       {recommendations.length === 0 ? (

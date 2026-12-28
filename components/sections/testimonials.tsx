@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { BilingualText } from "@/components/i18n/bilingual";
 import { Reveal } from "@/components/motion/reveal";
 import { TestimonialCard } from "@/components/testimonials/testimonial-card";
 import { Button } from "@/components/ui/button";
@@ -21,7 +22,17 @@ function Testimonials({ items, number }: { items: RecommendationView[]; number: 
   const shown = items.slice(0, MAX_ON_HOME);
 
   return (
-    <Section id="testimonials" number={number} title="Recommendations">
+    <Section
+      id="testimonials"
+      number={number}
+      title={<BilingualText en="Recommendations" id="Rekomendasi" />}
+    >
+      <p className="text-meta text-muted mb-6 text-xs">
+        <BilingualText
+          en="Verified LinkedIn recommendations, published verbatim."
+          id="Rekomendasi LinkedIn terverifikasi, ditampilkan apa adanya sesuai kutipan asli."
+        />
+      </p>
       <Reveal stagger direction="scale" className="grid gap-6 lg:grid-cols-12">
         {shown.map((item, index) => (
           <TestimonialCard
@@ -34,7 +45,9 @@ function Testimonials({ items, number }: { items: RecommendationView[]; number: 
       </Reveal>
       <div className="mt-10">
         <Button asChild variant="secondary">
-          <Link href="/testimonials">[ All recommendations ]</Link>
+          <Link href="/testimonials">
+            <BilingualText en="[ All recommendations ]" id="[ Semua rekomendasi ]" />
+          </Link>
         </Button>
       </div>
     </Section>

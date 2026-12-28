@@ -1,10 +1,12 @@
 import { Missing } from "@/components/content/missing";
 import { DraftBadge, isFilled } from "@/components/content/val";
+import { BilingualText } from "@/components/i18n/bilingual";
 import {
   CapabilitiesArchive,
   type DossierAccent,
   type DossierItem,
 } from "@/components/sections/capabilities-archive";
+import { ID_CAPABILITIES, ID_PROJECTS_META } from "@/lib/i18n/id-content";
 import type { ProjectView, SettingsView } from "@/lib/views";
 
 import { Section } from "./section";
@@ -52,28 +54,38 @@ function Capabilities({ settings, projects, number = "04" }: CapabilitiesProps) 
       filterKey: "",
       sheets: ["SPEC.md", "NOTES.md"],
     };
+    const idCap = ID_CAPABILITIES[item.key];
     const evidence = projects
       .filter((p) => p.capabilities.includes(item.key))
-      .map((p) => ({
-        slug: p.slug,
-        title: p.title,
-        period: isFilled(p.period) ? p.period : "",
-        role: isFilled(p.role) ? p.role : "",
-        topOutcome:
-          p.outcomes.length > 0 && isFilled(p.outcomes[0]?.statement)
-            ? p.outcomes[0]!.statement
-            : null,
-        demoUrl: p.demoUrl ?? null,
-      }));
+      .map((p) => {
+        const idProj = ID_PROJECTS_META[p.slug];
+        return {
+          slug: p.slug,
+          title: p.title,
+          period: isFilled(p.period) ? p.period : "",
+          role: isFilled(p.role) ? p.role : "",
+          roleId: idProj?.role,
+          topOutcome:
+            p.outcomes.length > 0 && isFilled(p.outcomes[0]?.statement)
+              ? p.outcomes[0]!.statement
+              : null,
+          topOutcomeId: idProj?.outcomes?.[0] ?? null,
+          demoUrl: p.demoUrl ?? null,
+        };
+      });
 
     return {
       key: item.key,
       index: indexLabel,
       tabCode: meta.tabCode,
       pillarLabel: isPrimary ? `Pillar ${indexLabel} // Lead Focus` : `Pillar ${indexLabel}`,
+      pillarLabelId: isPrimary ? `Pilar ${indexLabel} // Fokus Utama` : `Pilar ${indexLabel}`,
       title: isFilled(item.title) ? item.title : item.key,
+      titleId: idCap?.title,
       summary: isFilled(item.summary) ? item.summary : "",
+      summaryId: idCap?.summary,
       activities: item.activities.filter((a) => isFilled(a)),
+      activitiesId: idCap?.activities,
       sheets: meta.sheets,
       accent: meta.accent,
       filterKey: meta.filterKey || null,
@@ -82,7 +94,16 @@ function Capabilities({ settings, projects, number = "04" }: CapabilitiesProps) 
   });
 
   return (
-    <Section id="capabilities" number={number} title="How I Improve Systems End-to-End">
+    <Section
+      id="capabilities"
+      number={number}
+      title={
+        <BilingualText
+          en="How I Improve Systems End-to-End"
+          id="Cara Saya Memperbaiki Sistem End-to-End"
+        />
+      }
+    >
       <div className="mb-6 flex items-center gap-3">
         <p className="text-meta text-green-dim text-xs">
           <span className="text-amber">&gt;</span> capabilities --archive --verified

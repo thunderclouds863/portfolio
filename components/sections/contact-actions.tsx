@@ -4,6 +4,8 @@ import { Check, Copy, Mail, Send } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useState } from "react";
 
+import { useIdDict } from "@/lib/i18n/locale";
+
 const LazyContactMessageDialog = dynamic(
   () => import("./contact-message-dialog").then((m) => m.ContactMessageDialog),
   { ssr: false },
@@ -19,6 +21,7 @@ type ContactActionsProps = {
  * preserving the real Cloudflare Turnstile + Resend ContactForm without heavy chrome.
  */
 function ContactActions({ email, fallbackEmail }: ContactActionsProps) {
+  const idDict = useIdDict();
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -44,7 +47,7 @@ function ContactActions({ email, fallbackEmail }: ContactActionsProps) {
         className="bg-amber text-bg shadow-pixel-amber ease-pixel inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-6 py-3 font-mono text-xs font-medium tracking-wider uppercase transition-all duration-300 hover:brightness-105"
       >
         <Send aria-hidden="true" className="size-3.5" />
-        Send a message
+        {idDict?.contact.sendMessage ?? "Send a message"}
       </button>
 
       {open ? (
@@ -64,12 +67,12 @@ function ContactActions({ email, fallbackEmail }: ContactActionsProps) {
           {copied ? (
             <>
               <Check aria-hidden="true" className="text-green size-3.5" />
-              Copied email
+              {idDict?.contact.copiedEmail ?? "Copied email"}
             </>
           ) : (
             <>
               <Mail aria-hidden="true" className="text-muted size-3.5" />
-              <span>Copy email</span>
+              <span>{idDict?.contact.copyEmail ?? "Copy email"}</span>
               <Copy aria-hidden="true" className="text-muted size-3" />
             </>
           )}

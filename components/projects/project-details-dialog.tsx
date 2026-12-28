@@ -6,6 +6,8 @@ import { Dialog as DialogPrimitive } from "radix-ui";
 
 import { Tag } from "@/components/ui/tag";
 import { scopeLabel } from "@/lib/format";
+import { ID_PROJECTS_META, ID_SCOPE_LABELS } from "@/lib/i18n/id-content";
+import { useIdDict } from "@/lib/i18n/locale";
 import type { ProjectView } from "@/lib/views";
 
 const isFilled = (value: string | null | undefined): value is string =>
@@ -29,7 +31,14 @@ function ProjectDetailsDialog({
   tags,
   badge,
 }: ProjectDetailsDialogProps) {
-  const verifiedOutcomes = project.outcomes.filter((o) => isFilled(o.statement));
+  const idDict = useIdDict();
+  const idMeta = idDict ? ID_PROJECTS_META[project.slug] : undefined;
+  const displaySummary = idMeta?.summary ?? project.summary;
+  const displayProblem = idMeta?.problem ?? project.problem;
+  const displayRole = idMeta?.role ?? project.role;
+  const verifiedOutcomes = idMeta?.outcomes
+    ? idMeta.outcomes.map((statement) => ({ statement }))
+    : project.outcomes.filter((o) => isFilled(o.statement));
 
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
@@ -62,25 +71,31 @@ function ProjectDetailsDialog({
           </div>
 
           <DialogPrimitive.Description className="text-muted mt-5 max-w-[60ch] text-sm leading-relaxed md:text-base">
-            {isFilled(project.summary) ? project.summary : project.problem}
+            {isFilled(displaySummary) ? displaySummary : displayProblem}
           </DialogPrimitive.Description>
 
           <div className="border-border mt-6 flex flex-col gap-6 border-t pt-6">
-            {isFilled(project.problem) ? (
+            {isFilled(displayProblem) ? (
               <div className="flex flex-col gap-1.5">
-                <h4 className="text-label text-green-dim">Problem</h4>
-                <p className="text-muted max-w-[60ch] text-sm leading-relaxed">{project.problem}</p>
+                <h4 className="text-label text-green-dim">{idDict?.drawer.problem ?? "Problem"}</h4>
+                <p className="text-muted max-w-[60ch] text-sm leading-relaxed">{displayProblem}</p>
               </div>
             ) : null}
 
-            {isFilled(project.role) || project.contribution !== "unset" ? (
+            {isFilled(displayRole) || project.contribution !== "unset" ? (
               <div className="flex flex-col gap-1.5">
-                <h4 className="text-label text-green-dim">Role &amp; scope</h4>
+                <h4 className="text-label text-green-dim">
+                  {idDict?.drawer.roleScope ?? "Role & scope"}
+                </h4>
                 <p className="text-sm text-white">
-                  {project.role}
+                  {displayRole}
                   {project.contribution !== "unset" ? (
                     <span className="text-meta text-amber ml-2 text-xs">
-                      · {scopeLabel[project.contribution]}
+                      ·{" "}
+                      {idDict
+                        ? (ID_SCOPE_LABELS[project.contribution] ??
+                          scopeLabel[project.contribution])
+                        : scopeLabel[project.contribution]}
                     </span>
                   ) : null}
                 </p>
@@ -89,7 +104,9 @@ function ProjectDetailsDialog({
 
             {verifiedOutcomes.length > 0 ? (
               <div className="flex flex-col gap-2.5">
-                <h4 className="text-label text-green-dim">Key outcomes</h4>
+                <h4 className="text-label text-green-dim">
+                  {idDict?.drawer.keyOutcomes ?? "Key outcomes"}
+                </h4>
                 <ul className="flex flex-col gap-2.5">
                   {verifiedOutcomes.map((o) => (
                     <li
@@ -109,7 +126,9 @@ function ProjectDetailsDialog({
 
             {tags.length > 0 ? (
               <div className="flex flex-col gap-2">
-                <h4 className="text-label text-green-dim">Capabilities</h4>
+                <h4 className="text-label text-green-dim">
+                  {idDict?.drawer.capabilities ?? "Capabilities"}
+                </h4>
                 <ul className="flex flex-wrap gap-1.5">
                   {tags.map((t) => (
                     <li key={t}>
@@ -122,7 +141,9 @@ function ProjectDetailsDialog({
 
             {project.stack.length > 0 ? (
               <div className="flex flex-col gap-2">
-                <h4 className="text-label text-green-dim">Technology stack</h4>
+                <h4 className="text-label text-green-dim">
+                  {idDict?.drawer.techStack ?? "Technology stack"}
+                </h4>
                 <ul className="flex flex-wrap gap-1.5">
                   {project.stack.map((item) => (
                     <li
@@ -142,7 +163,7 @@ function ProjectDetailsDialog({
               href={`/projects/${project.slug}`}
               className="bg-amber text-bg inline-flex min-h-10 items-center gap-1.5 rounded-full px-5 py-2 font-mono text-xs font-medium tracking-wide uppercase transition-all hover:brightness-105"
             >
-              Read full case study
+              {idDict?.drawer.readCaseStudy ?? "Read full case study"}
               <ArrowUpRight aria-hidden="true" className="size-3.5" />
             </Link>
             {project.demoUrl ? (
@@ -152,7 +173,7 @@ function ProjectDetailsDialog({
                 rel="noopener noreferrer"
                 className="border-border-strong bg-elevated hover:border-amber inline-flex min-h-10 items-center gap-1.5 rounded-full border px-4 py-2 font-mono text-xs text-white transition-colors"
               >
-                Live demo
+                {idDict?.drawer.liveDemo ?? "Live demo"}
                 <ExternalLink aria-hidden="true" className="size-3.5" />
               </a>
             ) : null}
@@ -163,7 +184,7 @@ function ProjectDetailsDialog({
                 rel="noopener noreferrer"
                 className="border-border-strong text-muted hover:border-amber inline-flex min-h-10 items-center gap-1.5 rounded-full border px-4 py-2 font-mono text-xs transition-colors hover:text-white"
               >
-                Source
+                {idDict?.drawer.source ?? "Source"}
                 <Code2 aria-hidden="true" className="size-3.5" />
               </a>
             ) : null}

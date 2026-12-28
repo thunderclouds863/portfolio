@@ -1,0 +1,42 @@
+## Konteks
+
+Sistem informasi berbasis web yang dirancang untuk organisasi sosial, yayasan, dan komunitas donasi guna mengoordinasikan penggalangan dana serta penyaluran bantuan secara transparan dalam satu platform.
+
+## Masalah
+
+Ketika arus masuk donasi dan penyaluran bantuan dicatat secara manual di spreadsheet atau aplikasi pesan yang terpisah-pisah, kesalahan pencatatan meningkat, distribusi melambat, dan donatur memiliki visibilitas yang terbatas mengenai bagaimana dana atau barang dialokasikan.
+
+## Peran saya
+
+Pemilik proyek (Owner): Saya merancang alur kerja pelacakan donasi dan penyaluran, membangun aplikasi web (`SI_Penyaluran Donasi`), serta mengemasnya dalam kontainer untuk deployment langsung di Vercel.
+
+## Analisis kondisi saat ini
+
+Ada tiga pihak yang terlibat: donatur yang berkontribusi, pengelola yang memverifikasi dan mengalokasikan bantuan, serta penerima manfaat yang menerima penyaluran. Ketika donasi masuk dan penyaluran keluar dicatat dalam spreadsheet atau aplikasi pesan yang terpisah, pengelola harus merekonsiliasi keduanya secara manual. Langkah rekonsiliasi inilah yang menjadi sumber kesalahan pencatatan dan keterlambatan, sekaligus membuat donatur hanya memiliki sedikit visibilitas atas alokasi kontribusi mereka.
+
+## Kebutuhan
+
+- Pencatatan digital terpusat untuk donasi masuk dan penyaluran keluar.
+- Visibilitas yang jelas yang menghubungkan data donatur, pengelola program, dan penerima manfaat.
+- Antarmuka yang sederhana dan mudah digunakan oleh relawan komunitas serta staf yayasan non-teknis.
+- Riwayat penyaluran yang dapat ditelusuri untuk mendukung pelaporan yang transparan.
+
+## Desain solusi
+
+Alih-alih menyimpan data donasi dan penyaluran sebagai dua daftar terpisah, saya memodelkannya sebagai catatan yang saling terhubung dalam satu basis data MySQL. Pengelola mencatat setiap penyaluran terhadap bantuan yang tersedia, sehingga mereka dapat melihat sisa bantuan yang masih ada tanpa menduplikasi entri di berbagai lembar kerja, dan riwayat penyaluran dapat ditelusuri untuk pelaporan yang transparan. Antarmuka dirancang tetap sederhana agar relawan komunitas dan staf yayasan non-teknis dapat menggunakannya tanpa pelatihan khusus.
+
+## Implementasi
+
+Dibangun dengan PHP, MySQL, HTML/CSS/JavaScript, dan dikemas dalam kontainer dengan Docker (deployment Vercel di `penyaluran-donasi-demo.vercel.app`). Kode sumber: [github.com/thunderclouds863/Sistem-Penyaluran-Donasi](https://github.com/thunderclouds863/Sistem-Penyaluran-Donasi).
+
+## Verifikasi
+
+Menguji alur kerja inti pencatatan donasi dan pelacakan penyaluran di lingkungan demo langsung yang berjalan di dalam kontainer.
+
+## Hasil
+
+Menghadirkan platform penyaluran donasi berbasis web yang berfungsi dengan akses demo langsung, mendukung pelacakan bantuan yang terstruktur dan akuntabel bagi organisasi sosial.
+
+## Refleksi
+
+Merancang dengan mengutamakan kejelasan dan kesederhanaan sangat penting bagi perangkat komunitas dan yayasan, di mana kemudahan entri data sehari-hari secara langsung menentukan apakah catatan tetap akurat dan transparan.

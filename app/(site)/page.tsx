@@ -1,3 +1,4 @@
+import { BilingualText } from "@/components/i18n/bilingual";
 import { PageDepthBackdrop } from "@/components/motion/page-depth-backdrop";
 import { About } from "@/components/sections/about";
 import { Approach } from "@/components/sections/approach";
@@ -12,6 +13,7 @@ import { Testimonials } from "@/components/sections/testimonials";
 import { WorkspaceDeckRail } from "@/components/sections/workspace-deck-rail";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getHomeData } from "@/lib/home-data";
+import { ID_EXPERIENCE } from "@/lib/i18n/id-content";
 import { pageMetadata, personJsonLd } from "@/lib/seo";
 
 export const metadata = pageMetadata({ path: "/" });
@@ -36,8 +38,12 @@ export default async function Home() {
         <WorkspaceDeckRail />
         <div className="min-w-0 flex-1">
           <About profile={data.profile} education={data.education[0]} />
-          <Section id="journey" number="03" title="Career Journey">
-            <JourneyWave items={data.experience} />
+          <Section
+            id="journey"
+            number="03"
+            title={<BilingualText en="Career Journey" id="Perjalanan Karier" />}
+          >
+            <JourneyWave items={data.experience} idItems={ID_EXPERIENCE} />
           </Section>
           <Capabilities settings={data.settings} projects={data.projects} number="04" />
           <Approach

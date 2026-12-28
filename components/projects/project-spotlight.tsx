@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { MonolithStage, type MonolithNode } from "@/components/projects/monolith-stage";
 import { ProjectDetailsDrawer } from "@/components/projects/project-details-drawer";
 import { capabilityLabel, projectTypeLabel } from "@/lib/format";
+import { useIdDict } from "@/lib/i18n/locale";
 import { cn } from "@/lib/utils";
 import type { ProjectView } from "@/lib/views";
 
@@ -358,12 +359,13 @@ type ProjectSpotlightProps = {
 };
 
 function ProjectSpotlight({ projects }: ProjectSpotlightProps) {
+  const idDict = useIdDict();
   const [activeIdx, setActiveIdx] = useState(0);
 
   const active = projects[activeIdx] ?? projects[0];
   if (!active) return null;
 
-  const meta: SpotlightMeta = SPOTLIGHT_META[active.slug] ?? {
+  const baseMeta: SpotlightMeta = SPOTLIGHT_META[active.slug] ?? {
     indexLabel: String(activeIdx + 1).padStart(2, "0"),
     shortTitle: active.title,
     eyebrow: `${String(activeIdx + 1).padStart(2, "0")} · Case Study`,
@@ -389,6 +391,25 @@ function ProjectSpotlight({ projects }: ProjectSpotlightProps) {
       },
     ],
   };
+
+  const idProj = idDict?.spotlight.projects[active.slug as keyof typeof idDict.spotlight.projects];
+  const meta: SpotlightMeta = idProj
+    ? {
+        ...baseMeta,
+        eyebrow: idProj.eyebrow,
+        headline: idProj.headline,
+        metrics: idProj.metrics,
+        pipeline: baseMeta.pipeline.map((node) => {
+          const override = (
+            idProj.pipeline as Record<
+              string,
+              { label: string; sub: string; artifact: string } | undefined
+            >
+          )[node.id];
+          return override ? { ...node, ...override } : node;
+        }),
+      }
+    : baseMeta;
 
   const tags = [
     projectTypeLabel[active.type] ?? active.type,
@@ -484,7 +505,7 @@ function ProjectSpotlight({ projects }: ProjectSpotlightProps) {
               <button
                 type="button"
                 onClick={() => selectProject(activeIdx - 1)}
-                aria-label="Previous featured project"
+                aria-label={idDict?.spotlight.prevProject ?? "Previous featured project"}
                 className="border-border-strong/80 bg-bg/60 hover:border-amber inline-flex size-9 items-center justify-center rounded-full border text-white backdrop-blur-md transition-colors"
               >
                 <ChevronLeft aria-hidden="true" className="size-4" />
@@ -492,7 +513,7 @@ function ProjectSpotlight({ projects }: ProjectSpotlightProps) {
               <button
                 type="button"
                 onClick={() => selectProject(activeIdx + 1)}
-                aria-label="Next featured project"
+                aria-label={idDict?.spotlight.nextProject ?? "Next featured project"}
                 className="border-border-strong/80 bg-bg/60 hover:border-amber inline-flex size-9 items-center justify-center rounded-full border text-white backdrop-blur-md transition-colors"
               >
                 <ChevronRight aria-hidden="true" className="size-4" />
@@ -562,7 +583,7 @@ function ProjectSpotlight({ projects }: ProjectSpotlightProps) {
                   rel="noopener noreferrer"
                   className="bg-amber text-bg inline-flex min-h-9 items-center gap-1.5 rounded-full px-4 py-1.5 font-mono text-xs font-medium transition-all hover:brightness-105"
                 >
-                  Live Demo
+                  {idDict?.spotlight.liveDemo ?? "Live Demo"}
                   <ExternalLink aria-hidden="true" className="size-3.5" />
                 </a>
               ) : active.repoUrl ? (
@@ -572,7 +593,7 @@ function ProjectSpotlight({ projects }: ProjectSpotlightProps) {
                   rel="noopener noreferrer"
                   className="border-border-strong bg-bg/70 hover:border-amber inline-flex min-h-9 items-center gap-1.5 rounded-full border px-4 py-1.5 font-mono text-xs text-white backdrop-blur-md transition-colors"
                 >
-                  Source Code
+                  {idDict?.spotlight.sourceCode ?? "Source Code"}
                   <Code2 aria-hidden="true" className="size-3.5" />
                 </a>
               ) : null}
@@ -581,7 +602,7 @@ function ProjectSpotlight({ projects }: ProjectSpotlightProps) {
                 prefetch={false}
                 className="text-meta text-green hover:text-amber inline-flex min-h-9 items-center gap-1 px-1 text-xs underline-offset-4 hover:underline"
               >
-                Full case study
+                {idDict?.spotlight.fullCaseStudy ?? "Full case study"}
                 <ArrowUpRight aria-hidden="true" className="size-3.5" />
               </Link>
             </div>

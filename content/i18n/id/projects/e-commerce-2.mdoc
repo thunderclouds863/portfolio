@@ -1,0 +1,42 @@
+## Konteks
+
+Aplikasi e-commerce berbasis web yang dibangun dengan PHP dan MySQL yang berfokus pada akses etalase terautentikasi, manajemen akun pengguna, dan pemenuhan pesanan terstruktur antara admin, kurir, dan pelanggan.
+
+## Masalah
+
+Tanpa autentikasi terstruktur dan tampilan administratif khusus, pengelolaan akun pengguna, pengaturan ulang kata sandi, pembaruan stok, dan serah terima pengiriman menjadi rentan kesalahan seiring meningkatnya volume pesanan.
+
+## Peran saya
+
+Pemilik proyek (Owner): Saya merancang struktur data relasional, mengimplementasikan autentikasi dan dasbor berbasis peran di PHP, serta men-deploy demo langsung berbasis kontainer di Vercel.
+
+## Analisis kondisi saat ini
+
+Proyek ini berfokus pada bagian pemenuhan pesanan yang rentan kesalahan saat volume pesanan meningkat: mengelola akun pengguna, pengaturan ulang kata sandi, pembaruan stok, dan serah terima pengiriman. Peninjauan terhadap alur etalase standar menunjukkan dua kebutuhan. Pertama, batasan yang jelas antara apa yang dilihat pelanggan (melacak pesanan mereka sendiri) dan apa yang ditangani admin serta kurir secara internal. Kedua, pemulihan akun mandiri agar pengguna dapat mengatur ulang kata sandi yang terlupa sendiri.
+
+## Kebutuhan
+
+- Login, logout, dan pemulihan lupa kata sandi.
+- Dasbor terpisah untuk pekerjaan admin dan kurir, berdampingan dengan checkout serta riwayat pesanan pelanggan.
+- Manajemen pengguna dan manajemen inventaris terpusat.
+- Tampilan detail pesanan yang berbeda untuk admin (administrasi) dan pelanggan (pelacakan).
+
+## Desain solusi
+
+Setelah login, setiap sesi langsung diarahkan ke antarmuka yang sesuai dengan perannya: dasbor admin, dasbor kurir, atau checkout etalase. Semua peran berbagi tabel MySQL yang sama untuk pengguna, produk, dan pesanan, tetapi detail pesanan dirender melalui dua tampilan terpisah sehingga pelanggan mendapatkan tampilan pelacakan sedangkan admin mendapatkan tampilan administratif.
+
+## Implementasi
+
+Diimplementasikan dengan PHP, MySQL, HTML/CSS/JavaScript, dan Docker, di-deploy di `ecommerce2-demo.vercel.app/login.php`. Modul inti mencakup autentikasi dan pemulihan (`login.php`, `forgot_password.php`), dasbor peran (`admin_dashboard.php`, `courier_dashboard.php`), `management-user.php`, `inventory_management.php`, `checkout.php`, `order-history.php`, `fetch_order_details.php`, serta tampilan detail pesanan terpisah untuk admin dan pelanggan (`order-details-admin.php`, `order-details.php`). Kode sumber: [github.com/thunderclouds863/E-Commerce2](https://github.com/thunderclouds863/E-Commerce2).
+
+## Verifikasi
+
+Menguji alur login, perutean dasbor berbasis peran, manajemen inventaris, dan tampilan detail pesanan di dalam demo langsung yang dijalankan dengan Docker.
+
+## Hasil
+
+Menghadirkan aplikasi web e-commerce PHP multi-peran yang terautentikasi dan tersedia sebagai demo langsung interaktif.
+
+## Refleksi
+
+Memisahkan tampilan pesanan admin dari tampilan pesanan pelanggan mencegah tereksposnya kontrol operasional internal secara tidak sengaja sekaligus menjaga agar kedua sisi tetap mudah dinavigasi.

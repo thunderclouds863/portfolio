@@ -18,6 +18,7 @@ import {
   STAGE_BLUEPRINT_DETAILS,
   type StageBlueprintDetail,
 } from "@/components/projects/stage-blueprint-data";
+import { useIdDict } from "@/lib/i18n/locale";
 import { cn } from "@/lib/utils";
 
 type StageBlueprintModalProps = {
@@ -30,7 +31,15 @@ type StageBlueprintModalProps = {
   caseStudyHref?: string;
 };
 
-function InteractiveBlueprint({ detail }: { detail: StageBlueprintDetail | undefined }) {
+function InteractiveBlueprint({
+  detail,
+  blueprintLabel,
+  clickNodeLabel,
+}: {
+  detail: StageBlueprintDetail | undefined;
+  blueprintLabel: string;
+  clickNodeLabel: string;
+}) {
   const steps = detail?.blueprint ?? [];
   const [focusedStepId, setFocusedStepId] = useState<string>(steps[0]?.id ?? "");
   const focused = steps.find((s) => s.id === focusedStepId) ?? steps[0];
@@ -41,9 +50,9 @@ function InteractiveBlueprint({ detail }: { detail: StageBlueprintDetail | undef
       <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-widest uppercase">
         <span className="text-green-dim inline-flex items-center gap-1.5">
           <Layers aria-hidden="true" className="size-3" />
-          Interactive Blueprint &middot; {visual}
+          {blueprintLabel} &middot; {visual}
         </span>
-        {steps.length > 0 ? <span className="text-muted">Click any node to inspect</span> : null}
+        {steps.length > 0 ? <span className="text-muted">{clickNodeLabel}</span> : null}
       </div>
 
       {/* Animated metric/comparison bars for discovery or qa */}
@@ -221,6 +230,7 @@ function StageBlueprintModal({
   projectTitle,
   caseStudyHref,
 }: StageBlueprintModalProps) {
+  const idDict = useIdDict();
   const node = nodes[activeIndex] ?? nodes[0];
   if (!node) return null;
 
@@ -253,7 +263,7 @@ function StageBlueprintModal({
                 </DialogPrimitive.Description>
               </div>
               <DialogPrimitive.Close
-                aria-label="Close stage blueprint"
+                aria-label={idDict?.stageModal.close ?? "Close stage blueprint"}
                 className="border-border-strong bg-bg text-muted hover:border-amber inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors hover:text-white"
               >
                 <XIcon aria-hidden="true" className="size-4" />
@@ -262,7 +272,12 @@ function StageBlueprintModal({
 
             {/* Scrollable body */}
             <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">
-              <InteractiveBlueprint key={node.id} detail={detail} />
+              <InteractiveBlueprint
+                key={node.id}
+                detail={detail}
+                blueprintLabel={idDict?.stageModal.interactiveBlueprint ?? "Interactive Blueprint"}
+                clickNodeLabel={idDict?.stageModal.clickNode ?? "Click any node to inspect"}
+              />
 
               {detail?.summary ? (
                 <p className="text-muted max-w-[64ch] text-sm leading-relaxed">{detail.summary}</p>
@@ -273,7 +288,9 @@ function StageBlueprintModal({
                 <div className="border-border grid gap-6 border-t pt-5 sm:grid-cols-12">
                   {detail.highlights && detail.highlights.length > 0 ? (
                     <div className="flex flex-col gap-2.5 sm:col-span-7">
-                      <h3 className="text-label text-green text-[11px]">What was done</h3>
+                      <h3 className="text-label text-green text-[11px]">
+                        {idDict?.stageModal.whatWasDone ?? "What was done"}
+                      </h3>
                       <ul className="flex flex-col gap-2 text-xs leading-relaxed text-white/95 sm:text-sm">
                         {detail.highlights.map((item) => (
                           <li key={item} className="flex items-start gap-2">
@@ -288,7 +305,9 @@ function StageBlueprintModal({
                   ) : null}
                   {detail.deliverables && detail.deliverables.length > 0 ? (
                     <div className="flex flex-col gap-2.5 sm:col-span-5">
-                      <h3 className="text-label text-green text-[11px]">Deliverables</h3>
+                      <h3 className="text-label text-green text-[11px]">
+                        {idDict?.stageModal.deliverables ?? "Deliverables"}
+                      </h3>
                       <ul className="flex flex-wrap gap-1.5">
                         {detail.deliverables.map((d) => (
                           <li
@@ -301,7 +320,7 @@ function StageBlueprintModal({
                       </ul>
                       {detail.evidence ? (
                         <p className="text-muted mt-1 font-mono text-[11px] leading-relaxed">
-                          Evidence: {detail.evidence}
+                          {idDict?.stageModal.evidence ?? "Evidence"}: {detail.evidence}
                         </p>
                       ) : null}
                     </div>
@@ -319,14 +338,14 @@ function StageBlueprintModal({
                   className="border-border-strong bg-panel hover:border-amber inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-full border px-3 font-mono text-xs text-white transition-colors"
                 >
                   <ChevronLeft aria-hidden="true" className="size-3.5" />
-                  <span>Prev stage</span>
+                  <span>{idDict?.stageModal.prevStage ?? "Prev stage"}</span>
                 </button>
                 <button
                   type="button"
                   onClick={goNext}
                   className="border-border-strong bg-panel hover:border-amber inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-full border px-3 font-mono text-xs text-white transition-colors"
                 >
-                  <span>Next stage</span>
+                  <span>{idDict?.stageModal.nextStage ?? "Next stage"}</span>
                   <ChevronRight aria-hidden="true" className="size-3.5" />
                 </button>
               </div>
@@ -337,7 +356,7 @@ function StageBlueprintModal({
                   onClick={() => onOpenChange(false)}
                   className="text-green hover:text-amber inline-flex items-center gap-1 font-mono text-xs underline-offset-4 hover:underline"
                 >
-                  <span>Open full case study</span>
+                  <span>{idDict?.stageModal.openCaseStudy ?? "Open full case study"}</span>
                   <ArrowUpRight aria-hidden="true" className="size-3.5" />
                 </Link>
               ) : null}

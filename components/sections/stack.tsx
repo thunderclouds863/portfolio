@@ -1,4 +1,5 @@
 import { Missing } from "@/components/content/missing";
+import { BilingualText } from "@/components/i18n/bilingual";
 import { buildSkillTaxonomy } from "@/lib/skills-taxonomy";
 import type { ProjectView, SkillView } from "@/lib/views";
 
@@ -14,7 +15,7 @@ function Stack({ skills, projects, number = "05" }: StackProps) {
   const categories = buildSkillTaxonomy(skills, projects);
 
   return (
-    <Section id="stack" number={number} title="Stack">
+    <Section id="stack" number={number} title={<BilingualText en="Stack" id="Teknologi & Alat" />}>
       {categories.length === 0 ? (
         <Missing what="skills with honest levels (IN-04)" />
       ) : (

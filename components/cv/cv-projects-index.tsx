@@ -4,30 +4,38 @@ import { ArrowUpRight, ChevronDown, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
+import { useIdDict, useIsId } from "@/lib/i18n/locale";
 import { cn } from "@/lib/utils";
 
 export type CvProjectItem = {
   slug: string;
   title: string;
   summary: string;
+  summaryId?: string;
   period: string;
   role: string;
+  roleId?: string;
   scope: string;
+  scopeId?: string;
   topOutcome: string | null;
+  topOutcomeId?: string | null;
   demoUrl: string | null;
   filterKeys: readonly string[];
   typeLabel: string;
+  typeLabelId?: string;
 };
 
 type CvProjectsIndexProps = {
   projects: readonly CvProjectItem[];
-  filters: readonly { value: string; label: string; count: number }[];
+  filters: readonly { value: string; label: string; labelId?: string; count: number }[];
 };
 
 /**
  * Interactive filterable & expandable Selected Projects ledger for /cv (screen only).
  */
 function CvProjectsIndex({ projects, filters }: CvProjectsIndexProps) {
+  const isId = useIsId();
+  const idDict = useIdDict();
   const [activeFilter, setActiveFilter] = useState<string>("all");
   const [expandedSlug, setExpandedSlug] = useState<string | null>(projects[0]?.slug ?? null);
 
@@ -62,14 +70,14 @@ function CvProjectsIndex({ projects, filters }: CvProjectsIndexProps) {
                     : "border-border-strong bg-panel text-muted hover:text-white",
                 )}
               >
-                <span>{f.label}</span>
+                <span>{isId && f.labelId ? f.labelId : f.label}</span>
                 <span className="tabular-nums">{f.count}</span>
               </button>
             );
           })}
         </div>
         <p role="status" className="text-muted font-mono text-xs tabular-nums">
-          {visible.length} of {projects.length}
+          {visible.length} {idDict?.cvTools.of ?? "of"} {projects.length}
         </p>
       </div>
 
@@ -94,7 +102,7 @@ function CvProjectsIndex({ projects, filters }: CvProjectsIndexProps) {
                         {p.title}
                       </span>
                       <span className="text-muted ml-2 hidden font-mono text-xs sm:inline">
-                        {p.typeLabel}
+                        {isId && p.typeLabelId ? p.typeLabelId : p.typeLabel}
                         {p.period ? ` · ${p.period}` : ""}
                       </span>
                     </span>
@@ -111,18 +119,24 @@ function CvProjectsIndex({ projects, filters }: CvProjectsIndexProps) {
                 {isOpen ? (
                   <div className="animate-fade-in flex flex-col gap-3 pt-2 pl-7">
                     {p.summary ? (
-                      <p className="text-muted max-w-[62ch] text-sm leading-relaxed">{p.summary}</p>
+                      <p className="text-muted max-w-[62ch] text-sm leading-relaxed">
+                        {isId && p.summaryId ? p.summaryId : p.summary}
+                      </p>
                     ) : null}
                     {p.topOutcome ? (
                       <p className="border-green/60 max-w-[62ch] border-l-2 pl-3 text-xs leading-relaxed text-white/95 sm:text-sm">
-                        {p.topOutcome}
+                        {isId && p.topOutcomeId ? p.topOutcomeId : p.topOutcome}
                       </p>
                     ) : null}
                     {p.role || p.scope ? (
                       <p className="text-muted font-mono text-xs">
-                        {p.role}
+                        {isId && p.roleId ? p.roleId : p.role}
                         {p.role && p.scope ? " · " : ""}
-                        {p.scope ? <span className="text-amber">{p.scope}</span> : null}
+                        {p.scope ? (
+                          <span className="text-amber">
+                            {isId && p.scopeId ? p.scopeId : p.scope}
+                          </span>
+                        ) : null}
                       </p>
                     ) : null}
                     <div className="flex flex-wrap items-center gap-4 pt-1">
@@ -131,7 +145,7 @@ function CvProjectsIndex({ projects, filters }: CvProjectsIndexProps) {
                         prefetch={false}
                         className="text-green hover:text-amber inline-flex items-center gap-1 font-mono text-xs underline-offset-4 hover:underline"
                       >
-                        <span>Open case study</span>
+                        <span>{idDict?.cvTools.openCaseStudy ?? "Open case study"}</span>
                         <ArrowUpRight aria-hidden="true" className="size-3.5" />
                       </Link>
                       {p.demoUrl ? (
@@ -141,7 +155,7 @@ function CvProjectsIndex({ projects, filters }: CvProjectsIndexProps) {
                           rel="noopener noreferrer"
                           className="text-amber inline-flex items-center gap-1 font-mono text-xs underline-offset-4 hover:underline"
                         >
-                          <span>Live demo</span>
+                          <span>{idDict?.cvTools.liveDemo ?? "Live demo"}</span>
                           <ExternalLink aria-hidden="true" className="size-3.5" />
                         </a>
                       ) : null}
