@@ -1,18 +1,22 @@
 import { ArrowLeft, Home } from "lucide-react";
 import Link from "next/link";
 
+import { BilingualText } from "@/components/i18n/bilingual";
 import { cn } from "@/lib/utils";
 
 type SubpageBackBarProps = {
   backHref?: string;
   backLabel?: string;
+  backLabelId?: string;
   /** Optional screen-reader-only prefix before backLabel (e.g. "< " to match legacy accessible names). */
   backSrPrefix?: string;
   /** Optional breadcrumb current page label shown on desktop. */
   current?: string;
+  currentId?: string;
   /** Optional intermediate breadcrumb crumb (e.g. Projects on a case study). */
   parentHref?: string;
   parentLabel?: string;
+  parentLabelId?: string;
   /** Show a compact Home shortcut when backHref is not "/". */
   showHome?: boolean;
   className?: string;
@@ -25,10 +29,13 @@ type SubpageBackBarProps = {
 function SubpageBackBar({
   backHref = "/",
   backLabel = "Back to home",
+  backLabelId = "Kembali ke beranda",
   backSrPrefix,
   current,
+  currentId,
   parentHref,
   parentLabel,
+  parentLabelId,
   showHome = false,
   className,
 }: SubpageBackBarProps) {
@@ -46,7 +53,9 @@ function SubpageBackBar({
         >
           <ArrowLeft aria-hidden="true" className="size-3.5 shrink-0" />
           {backSrPrefix ? <span className="sr-only">{backSrPrefix}</span> : null}
-          <span>{backLabel}</span>
+          <span>
+            <BilingualText en={backLabel} id={backLabelId} />
+          </span>
         </Link>
         {showHome && backHref !== "/" ? (
           <Link
@@ -54,7 +63,9 @@ function SubpageBackBar({
             className="border-border bg-bg/60 text-muted hover:border-border-strong inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-xs transition-colors duration-(--dur-fast) hover:text-white"
           >
             <Home aria-hidden="true" className="size-3.5 shrink-0" />
-            <span>Home</span>
+            <span>
+              <BilingualText en="Home" id="Beranda" />
+            </span>
           </Link>
         ) : null}
       </div>
@@ -65,7 +76,7 @@ function SubpageBackBar({
           className="text-muted hidden items-center gap-2 font-mono text-[11px] sm:flex"
         >
           <Link href="/" className="transition-colors hover:text-white">
-            Home
+            <BilingualText en="Home" id="Beranda" />
           </Link>
           {parentHref && parentLabel ? (
             <>
@@ -73,7 +84,7 @@ function SubpageBackBar({
                 /
               </span>
               <Link href={parentHref} className="transition-colors hover:text-white">
-                {parentLabel}
+                <BilingualText en={parentLabel} id={parentLabelId ?? parentLabel} />
               </Link>
             </>
           ) : null}
@@ -81,7 +92,7 @@ function SubpageBackBar({
             /
           </span>
           <span aria-current="page" className="max-w-[26ch] truncate text-white">
-            {current}
+            <BilingualText en={current} id={currentId ?? current} />
           </span>
         </nav>
       ) : null}

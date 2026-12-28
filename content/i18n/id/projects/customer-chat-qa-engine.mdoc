@@ -1,0 +1,42 @@
+## Konteks
+
+Peninjauan kualitas live chat layanan pelanggan di PT Toyota-Astra Motor, yang mencakup 1.000+ tiket per bulan di seluruh kanal bantuan pelanggan.
+
+## Masalah
+
+Peninjauan kualitas secara manual atas transkrip percakapan yang tidak terstruktur memakan waktu satu hari kerja penuh di setiap siklusnya, sehingga pelacakan SLA yang konsisten, klasifikasi tingkat keparahan (severity), dan evaluasi kualitas respons sulit untuk ditingkatkan skalanya.
+
+## Peran saya
+
+Pemilik proyek (Owner): Saya menganalisis kriteria peninjauan QA, merancang logika penilaian hibrida berbasis aturan (rule-based) dan NLP, membangun mesin pemrosesan Python serta antarmuka Streamlit, dan menghadirkan pelaporan QA otomatis dalam format Excel dan PDF.
+
+## Analisis kondisi saat ini
+
+Sebelum otomatisasi, peninjau QA membaca log percakapan mentah tiket demi tiket untuk menemukan masalah pelanggan yang sebenarnya (menyaring sapaan dan prompt bot), memeriksa respons pertama dan terakhir dari agen, menghitung waktu tunggu respons (lead time), serta memverifikasi kesesuaian jawaban dengan pedoman standar.
+
+## Kebutuhan
+
+- Memproses 1.000+ transkrip live chat bulanan secara andal dalam satu kali eksekusi batch.
+- Membedakan pertanyaan pelanggan yang sebenarnya dari sapaan, menu navigasi bot, tiket yang dibuka kembali (reopened), dan percakapan yang ditinggalkan (abandoned).
+- Mendeteksi secara otomatis balasan pertama dan terakhir dari agen, mengklasifikasikan tingkat keparahan pertanyaan, dan menghitung waktu tunggu SLA.
+- Mengekspor laporan ringkasan terstruktur dalam format Excel dan PDF untuk tim QA.
+
+## Desain solusi
+
+Mesin ini menggabungkan logika deterministik berbasis aturan dengan kemiripan teks TF-IDF (scikit-learn). Aturan menangani metrik operasional yang objektif seperti kepatuhan SLA, lead time berbasis stempel waktu, dan transisi status percakapan, sedangkan lapisan kemiripan TF-IDF mengidentifikasi masalah utama pelanggan serta membandingkan respons agen dengan templat jawaban standar.
+
+## Implementasi
+
+Dibangun dengan Python, Pandas, scikit-learn (TF-IDF), dan Streamlit (`livechat-analysis-desi.streamlit.app`). Aplikasi ini memproses ekspor percakapan, menjalankan pipeline QA hibrida, menampilkan diagnostik tingkat tiket, dan menghasilkan laporan Excel serta PDF yang dapat diunduh. Kode sumber: [github.com/thunderclouds863/Live-Chat-Analysis-System](https://github.com/thunderclouds863/Live-Chat-Analysis-System).
+
+## Verifikasi
+
+Melakukan pemeriksaan silang atas klasifikasi masalah otomatis, perhitungan lead time, dan penanganan kasus tepi (tiket yang dibuka kembali, alur bot, dan percakapan tanpa balasan) terhadap sampel peninjauan QA manual untuk menyetel aturan serta ambang batas kemiripan.
+
+## Hasil
+
+Memangkas peninjauan QA manual yang sebelumnya memakan waktu satu hari penuh atas 1.000+ tiket live chat bulanan menjadi kurang dari 30 menit dengan penilaian SLA dan tingkat keparahan yang konsisten.
+
+## Refleksi
+
+Memadukan aturan yang sederhana dan transparan dengan NLP ringan (TF-IDF) terbukti lebih unggul dibandingkan pendekatan black-box yang lebih berat untuk QA operasional, karena peninjau dapat langsung memahami dan mengaudit alasan sebuah tiket ditandai.

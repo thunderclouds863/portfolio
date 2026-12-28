@@ -105,6 +105,48 @@ test.describe("Phase 3 UX refinement (desktop 1280px)", () => {
     await expect(spread).toContainText("Spread 2 / 3");
     await page.keyboard.press("Escape");
   });
+
+  test("EN | ID language toggle translates site content and persists across reloads", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const toggle = page.locator("[data-locale-toggle]");
+    await expect(toggle).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.locator("#projects-title")).toContainText(
+      "Three systems I owned end to end.",
+    );
+
+    // Switch to Bahasa Indonesia
+    await toggle.locator('[data-locale-btn="id"]').click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "id");
+    await expect(page.locator("#projects-title")).toContainText(
+      "Tiga sistem yang saya tangani dari awal hingga selesai.",
+    );
+    await expect(page.locator("[data-bottom-dock]")).toContainText("Proyek");
+
+    // Persists across reload and across subpages (/projects/keystone-erp, /work-samples, /cv)
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("lang", "id");
+    await expect(page.locator("#projects-title")).toContainText(
+      "Tiga sistem yang saya tangani dari awal hingga selesai.",
+    );
+
+    await page.goto("/projects/keystone-erp");
+    await expect(page.locator("html")).toHaveAttribute("lang", "id");
+    await expect(page.locator("main")).toContainText("Kembali ke daftar");
+
+    await page.goto("/work-samples");
+    await expect(page.locator("h1")).toContainText("Contoh dokumen kerja");
+
+    await page.goto("/cv");
+    await expect(page.locator("#cv-experience")).toContainText("Pengalaman");
+
+    // Switch back to English
+    await page.locator('[data-locale-btn="en"]').click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.locator("#cv-experience")).toContainText("Experience");
+  });
 });
 
 test.describe("Phase 3 mobile polish (375px)", { tag: "@mobile" }, () => {

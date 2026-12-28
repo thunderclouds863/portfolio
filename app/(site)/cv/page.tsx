@@ -12,6 +12,7 @@ import {
 } from "@/components/cv/cv-interactive-tools";
 import { CvProjectsIndex, type CvProjectItem } from "@/components/cv/cv-projects-index";
 import { CvSkillsMatrix, type CvSkillItem } from "@/components/cv/cv-skills-matrix";
+import { BilingualSlot, BilingualText } from "@/components/i18n/bilingual";
 import { SubpageBackBar } from "@/components/layout/subpage-nav";
 import { MarkdocContent } from "@/components/markdoc/markdoc-content";
 import { JourneyWave } from "@/components/sections/journey-wave";
@@ -31,6 +32,15 @@ import {
   workModeLabel,
 } from "@/lib/format";
 import { getHomeData } from "@/lib/home-data";
+import {
+  ID_EDUCATION,
+  ID_EXPERIENCE,
+  ID_FILTER_LABELS,
+  ID_PROFILE,
+  ID_PROJECTS_META,
+  ID_SCOPE_LABELS,
+  ID_TYPE_LABELS,
+} from "@/lib/i18n/id-content";
 import { nodeFromJson } from "@/lib/markdoc";
 import { DEFAULT_AVAILABILITY_SUMMARY } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
@@ -52,7 +62,7 @@ function CvSection({
 }: {
   id: string;
   index: string;
-  title: string;
+  title: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -116,26 +126,40 @@ export default async function CvPage() {
   // Prepare serialized project items for the interactive project index.
   const projectFilterValues = projects.map((p) => filterValuesFor(p.capabilities).split(" "));
   const projectFilters = [
-    { value: "all", label: "All", count: projects.length },
+    { value: "all", label: "All", labelId: ID_FILTER_LABELS.all, count: projects.length },
     ...capabilityFilters.map((f) => ({
       value: f.value,
       label: f.label,
+      labelId: ID_FILTER_LABELS[f.value] ?? f.label,
       count: projectFilterValues.filter((vals) => vals.includes(f.value)).length,
     })),
   ];
-  const projectItems: CvProjectItem[] = projects.map((p, i) => ({
-    slug: p.slug,
-    title: p.title,
-    summary: isFilled(p.summary) ? p.summary : "",
-    period: isFilled(p.period) ? p.period : "",
-    role: isFilled(p.role) ? p.role : "",
-    scope: p.contribution === "unset" ? "" : (scopeLabel[p.contribution] ?? ""),
-    topOutcome:
-      p.outcomes.length > 0 && isFilled(p.outcomes[0]?.statement) ? p.outcomes[0]!.statement : null,
-    demoUrl: p.demoUrl ?? null,
-    filterKeys: projectFilterValues[i] ?? [],
-    typeLabel: projectTypeLabel[p.type] ?? p.type,
-  }));
+  const projectItems: CvProjectItem[] = projects.map((p, i) => {
+    const idProj = ID_PROJECTS_META[p.slug];
+    return {
+      slug: p.slug,
+      title: p.title,
+      summary: isFilled(p.summary) ? p.summary : "",
+      summaryId: idProj?.summary,
+      period: isFilled(p.period) ? p.period : "",
+      role: isFilled(p.role) ? p.role : "",
+      roleId: idProj?.role,
+      scope: p.contribution === "unset" ? "" : (scopeLabel[p.contribution] ?? ""),
+      scopeId:
+        p.contribution === "unset"
+          ? ""
+          : (ID_SCOPE_LABELS[p.contribution] ?? scopeLabel[p.contribution] ?? ""),
+      topOutcome:
+        p.outcomes.length > 0 && isFilled(p.outcomes[0]?.statement)
+          ? p.outcomes[0]!.statement
+          : null,
+      topOutcomeId: idProj?.outcomes?.[0] ?? null,
+      demoUrl: p.demoUrl ?? null,
+      filterKeys: projectFilterValues[i] ?? [],
+      typeLabel: projectTypeLabel[p.type] ?? p.type,
+      typeLabelId: ID_TYPE_LABELS[p.type] ?? projectTypeLabel[p.type] ?? p.type,
+    };
+  });
 
   const hasCredentials =
     (profile?.languages.length ?? 0) > 0 ||
@@ -143,12 +167,14 @@ export default async function CvPage() {
     (profile?.publications.length ?? 0) > 0;
 
   const railItems: CvRailItem[] = [
-    { id: "cv-profile", label: "Profile" },
-    { id: "cv-experience", label: "Experience" },
-    { id: "cv-education", label: "Education" },
-    { id: "cv-skills", label: "Skills" },
-    ...(hasCredentials ? [{ id: "cv-credentials", label: "Credentials" }] : []),
-    { id: "cv-projects", label: "Projects" },
+    { id: "cv-profile", label: "Profile", labelId: "Profil" },
+    { id: "cv-experience", label: "Experience", labelId: "Pengalaman" },
+    { id: "cv-education", label: "Education", labelId: "Pendidikan" },
+    { id: "cv-skills", label: "Skills", labelId: "Keahlian" },
+    ...(hasCredentials
+      ? [{ id: "cv-credentials", label: "Credentials", labelId: "Kredensial" }]
+      : []),
+    { id: "cv-projects", label: "Projects", labelId: "Proyek" },
   ];
 
   const primaryGpa = education[0] && isFilled(education[0].gpa) ? education[0].gpa : null;
@@ -168,10 +194,18 @@ export default async function CvPage() {
           <Val value={profile?.name} what="name" />
         </h1>
         <p className="text-green max-w-[58ch] font-mono text-sm md:text-base">
-          <Val value={profile?.headline} what="headline (IN-01)" short />
+          {isFilled(profile?.headline) ? (
+            <BilingualText en={profile.headline} id={ID_PROFILE.headline} />
+          ) : (
+            <Val value={profile?.headline} what="headline (IN-01)" short />
+          )}
         </p>
         <p className="text-muted max-w-[64ch] text-base leading-relaxed">
-          <Val value={profile?.subheadline} what="sub-headline (IN-01)" />
+          {isFilled(profile?.subheadline) ? (
+            <BilingualText en={profile.subheadline} id={ID_PROFILE.subheadline} />
+          ) : (
+            <Val value={profile?.subheadline} what="sub-headline (IN-01)" />
+          )}
         </p>
 
         <ul aria-label="Contact" className="text-meta flex flex-wrap gap-x-6 gap-y-2 text-xs">
@@ -210,33 +244,43 @@ export default async function CvPage() {
             <span className="font-display text-2xl font-bold text-white tabular-nums md:text-3xl">
               {String(experience.length).padStart(2, "0")}
             </span>
-            <span className="text-muted font-mono text-[11px]">Roles &amp; milestones</span>
+            <span className="text-muted font-mono text-[11px]">
+              <BilingualText en="Roles & milestones" id="Peran & tonggak karier" />
+            </span>
           </li>
           <li className="flex flex-col gap-0.5">
             <span className="font-display text-2xl font-bold text-white tabular-nums md:text-3xl">
               {String(projects.length).padStart(2, "0")}
             </span>
-            <span className="text-muted font-mono text-[11px]">Published projects</span>
+            <span className="text-muted font-mono text-[11px]">
+              <BilingualText en="Published projects" id="Proyek terpublikasi" />
+            </span>
           </li>
           <li className="flex flex-col gap-0.5">
             <span className="font-display text-2xl font-bold text-white tabular-nums md:text-3xl">
               {String(skills.length).padStart(2, "0")}
             </span>
-            <span className="text-muted font-mono text-[11px]">Verified skills</span>
+            <span className="text-muted font-mono text-[11px]">
+              <BilingualText en="Verified skills" id="Keahlian terverifikasi" />
+            </span>
           </li>
           {primaryGpa ? (
             <li className="flex flex-col gap-0.5">
               <span className="font-display text-amber text-2xl font-bold tabular-nums md:text-3xl">
                 {primaryGpa}
               </span>
-              <span className="text-muted font-mono text-[11px]">Industrial Eng. GPA</span>
+              <span className="text-muted font-mono text-[11px]">
+                <BilingualText en="Industrial Eng. GPA" id="IPK Teknik Industri" />
+              </span>
             </li>
           ) : (
             <li className="flex flex-col gap-0.5">
               <span className="font-display text-amber text-2xl font-bold tabular-nums md:text-3xl">
                 {String(profile?.certifications.length ?? 0).padStart(2, "0")}
               </span>
-              <span className="text-muted font-mono text-[11px]">Certifications</span>
+              <span className="text-muted font-mono text-[11px]">
+                <BilingualText en="Certifications" id="Sertifikasi" />
+              </span>
             </li>
           )}
         </ul>
@@ -257,25 +301,50 @@ export default async function CvPage() {
 
       <CvSectionRail items={railItems} />
 
-      <CvSection id="cv-profile" index="01" title="Profile">
+      <CvSection id="cv-profile" index="01" title={<BilingualText en="Profile" id="Profil" />}>
         <div className="case-body">
           {!profile ? (
             <Missing what="About text (IN-01)" />
           ) : profile.aboutTodo ? (
             <Missing what={profile.aboutTodo} />
           ) : (
-            <MarkdocContent node={nodeFromJson(profile.aboutAst)} />
+            <BilingualSlot
+              en={<MarkdocContent node={nodeFromJson(profile.aboutAst)} />}
+              id={
+                <div className="flex flex-col gap-4">
+                  {ID_PROFILE.aboutParagraphs.map((p) => (
+                    <p key={p.slice(0, 32)}>{p}</p>
+                  ))}
+                </div>
+              }
+            />
           )}
         </div>
         {availability ? (
           <p className="border-border bg-panel/50 text-meta text-muted rounded-xl border px-4 py-3 text-xs leading-relaxed print:border-0 print:bg-transparent print:p-0">
-            {availability.openToWork
-              ? `${isFilled(availability.summary) ? availability.summary : DEFAULT_AVAILABILITY_SUMMARY} `
-              : null}
-            {profile.preferredLocations.length > 0
-              ? `Locations: ${joinOr(profile.preferredLocations)}${workModes.length > 0 ? ` (${joinOr(workModes)})` : ""}. `
-              : null}
-            {isFilled(availability.availableFrom) ? `Start: ${availability.availableFrom}.` : null}
+            {availability.openToWork ? (
+              <>
+                <BilingualText
+                  en={
+                    isFilled(availability.summary)
+                      ? availability.summary
+                      : DEFAULT_AVAILABILITY_SUMMARY
+                  }
+                  id={ID_PROFILE.availabilitySummary}
+                />{" "}
+              </>
+            ) : null}
+            {profile.preferredLocations.length > 0 ? (
+              <>
+                <BilingualText en="Locations:" id="Lokasi:" />{" "}
+                {`${joinOr(profile.preferredLocations)}${workModes.length > 0 ? ` (${joinOr(workModes)})` : ""}. `}
+              </>
+            ) : null}
+            {isFilled(availability.availableFrom) ? (
+              <>
+                <BilingualText en="Start:" id="Mulai:" /> {`${availability.availableFrom}.`}
+              </>
+            ) : null}
             {availability.freelance && availability.freelanceServices.length > 0
               ? ` Freelance: ${availability.freelanceServices.join(", ").toLowerCase()}.`
               : null}
@@ -283,12 +352,16 @@ export default async function CvPage() {
         ) : null}
       </CvSection>
 
-      <CvSection id="cv-experience" index="02" title="Experience">
+      <CvSection
+        id="cv-experience"
+        index="02"
+        title={<BilingualText en="Experience" id="Pengalaman" />}
+      >
         {experience.length === 0 ? (
           <Missing what="experience entries (IN-02)" />
         ) : (
           <>
-            <JourneyWave items={experience} allowShowAll />
+            <JourneyWave items={experience} idItems={ID_EXPERIENCE} allowShowAll />
             <ol className="hidden flex-col gap-6 print:flex">
               {experience.map((e) => {
                 const current = !e.end && isYearMonth(e.start);
@@ -328,81 +401,100 @@ export default async function CvPage() {
         )}
       </CvSection>
 
-      <CvSection id="cv-education" index="03" title="Education">
+      <CvSection
+        id="cv-education"
+        index="03"
+        title={<BilingualText en="Education" id="Pendidikan" />}
+      >
         {education.length === 0 ? (
           <Missing what="education entry (IN-03)" />
         ) : (
           <ol className="flex flex-col gap-6">
-            {education.map((ed) => (
-              <li
-                key={ed.slug}
-                className="border-border bg-panel/40 grid break-inside-avoid gap-5 rounded-2xl border p-6 md:grid-cols-12 print:block print:border-0 print:bg-transparent print:p-0"
-              >
-                <div className="flex flex-col gap-1.5 md:col-span-5">
-                  <p className="text-amber font-mono text-xs tabular-nums">
-                    {formatYearOrMonth(ed.start) ?? <Missing what="start" />} {"–"}{" "}
-                    {formatYearOrMonth(ed.end) ?? <Missing what="end" />}
-                    {isFilled(ed.gpa) ? ` · GPA ${ed.gpa}` : null}
-                  </p>
-                  <h3 className="font-display text-xl font-semibold text-white">
-                    {ed.degree} {ed.major} <DraftBadge show={ed.isDraft} className="print:hidden" />
-                  </h3>
-                  <p className="text-green font-mono text-xs">{ed.institution}</p>
-                </div>
-                <div className="flex flex-col gap-3 md:col-span-7">
-                  {isFilled(ed.thesis) ? (
-                    <p className="text-muted text-sm leading-relaxed">
-                      <span className="font-mono text-xs text-white uppercase">Thesis: </span>
-                      <cite className="not-italic">{ed.thesis}</cite>
+            {education.map((ed) => {
+              const idEdu = ID_EDUCATION[ed.slug];
+              return (
+                <li
+                  key={ed.slug}
+                  className="border-border bg-panel/40 grid break-inside-avoid gap-5 rounded-2xl border p-6 md:grid-cols-12 print:block print:border-0 print:bg-transparent print:p-0"
+                >
+                  <div className="flex flex-col gap-1.5 md:col-span-5">
+                    <p className="text-amber font-mono text-xs tabular-nums">
+                      {formatYearOrMonth(ed.start) ?? <Missing what="start" />} {"–"}{" "}
+                      {formatYearOrMonth(ed.end) ?? <Missing what="end" />}
+                      {isFilled(ed.gpa) ? ` · GPA ${ed.gpa}` : null}
                     </p>
-                  ) : null}
-                  {ed.focusAreas.length > 0 ? (
-                    <ul aria-label="Focus areas" className="flex flex-wrap gap-1.5 print:flex-row">
-                      {ed.focusAreas.map((area) => (
-                        <li
-                          key={area}
-                          className="border-border-strong bg-bg text-muted rounded-full border px-2.5 py-0.5 font-mono text-[11px] print:border-0 print:px-0"
-                        >
-                          {area}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
-                  {ed.achievements.length > 0 ? (
-                    <details className="group border-border border-t pt-3 print:border-0" open>
-                      <summary className="text-green hover:text-amber inline-flex cursor-pointer list-none items-center gap-1.5 font-mono text-xs select-none [&::-webkit-details-marker]:hidden">
-                        <span>Achievements ({ed.achievements.length})</span>
-                        <ChevronDown
-                          aria-hidden="true"
-                          className="size-3.5 transition-transform duration-200 group-open:rotate-180 print:hidden"
-                        />
-                      </summary>
-                      <ul className="text-muted mt-2.5 flex flex-col gap-1.5 text-sm">
-                        {ed.achievements.map((a) => (
-                          <li key={`${a.date}-${a.title}`} className="flex gap-2">
-                            <span aria-hidden="true" className="text-green-dim">
-                              ▸
-                            </span>
-                            <span>
-                              <span className="text-white">{a.title}</span>, {a.issuer}
-                              <span className="text-meta text-muted text-xs">
-                                {" "}
-                                ({formatYearMonth(a.date)})
-                              </span>
-                            </span>
+                    <h3 className="font-display text-xl font-semibold text-white">
+                      <BilingualText
+                        en={`${ed.degree} ${ed.major}`}
+                        id={idEdu ? `${idEdu.degree} ${idEdu.major}` : `${ed.degree} ${ed.major}`}
+                      />{" "}
+                      <DraftBadge show={ed.isDraft} className="print:hidden" />
+                    </h3>
+                    <p className="text-green font-mono text-xs">{ed.institution}</p>
+                  </div>
+                  <div className="flex flex-col gap-3 md:col-span-7">
+                    {isFilled(ed.thesis) ? (
+                      <p className="text-muted text-sm leading-relaxed">
+                        <span className="font-mono text-xs text-white uppercase">
+                          <BilingualText en="Thesis: " id="Skripsi: " />
+                        </span>
+                        <cite className="not-italic">{ed.thesis}</cite>
+                      </p>
+                    ) : null}
+                    {ed.focusAreas.length > 0 ? (
+                      <ul
+                        aria-label="Focus areas"
+                        className="flex flex-wrap gap-1.5 print:flex-row"
+                      >
+                        {ed.focusAreas.map((area, areaIdx) => (
+                          <li
+                            key={area}
+                            className="border-border-strong bg-bg text-muted rounded-full border px-2.5 py-0.5 font-mono text-[11px] print:border-0 print:px-0"
+                          >
+                            <BilingualText en={area} id={idEdu?.focusAreas[areaIdx] ?? area} />
                           </li>
                         ))}
                       </ul>
-                    </details>
-                  ) : null}
-                </div>
-              </li>
-            ))}
+                    ) : null}
+                    {ed.achievements.length > 0 ? (
+                      <details className="group border-border border-t pt-3 print:border-0" open>
+                        <summary className="text-green hover:text-amber inline-flex cursor-pointer list-none items-center gap-1.5 font-mono text-xs select-none [&::-webkit-details-marker]:hidden">
+                          <span>
+                            <BilingualText en="Achievements" id="Prestasi" /> (
+                            {ed.achievements.length})
+                          </span>
+                          <ChevronDown
+                            aria-hidden="true"
+                            className="size-3.5 transition-transform duration-200 group-open:rotate-180 print:hidden"
+                          />
+                        </summary>
+                        <ul className="text-muted mt-2.5 flex flex-col gap-1.5 text-sm">
+                          {ed.achievements.map((a) => (
+                            <li key={`${a.date}-${a.title}`} className="flex gap-2">
+                              <span aria-hidden="true" className="text-green-dim">
+                                ▸
+                              </span>
+                              <span>
+                                <span className="text-white">{a.title}</span>, {a.issuer}
+                                <span className="text-meta text-muted text-xs">
+                                  {" "}
+                                  ({formatYearMonth(a.date)})
+                                </span>
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    ) : null}
+                  </div>
+                </li>
+              );
+            })}
           </ol>
         )}
       </CvSection>
 
-      <CvSection id="cv-skills" index="04" title="Skills">
+      <CvSection id="cv-skills" index="04" title={<BilingualText en="Skills" id="Keahlian" />}>
         {skills.length === 0 ? (
           <Missing what="skills with honest levels (IN-04)" />
         ) : (
@@ -435,7 +527,11 @@ export default async function CvPage() {
       {hasCredentials ? (
         <div id="cv-credentials" className="flex scroll-mt-32 flex-col gap-10">
           {profile && profile.languages.length > 0 ? (
-            <CvSection id="cv-languages" index="05" title="Languages">
+            <CvSection
+              id="cv-languages"
+              index="05"
+              title={<BilingualText en="Languages" id="Bahasa" />}
+            >
               <ul className="border-border divide-border grid divide-y border-y sm:grid-cols-2 sm:gap-x-8">
                 {profile.languages.map((l) => (
                   <li key={l.language} className="flex items-baseline justify-between gap-3 py-3">
@@ -453,7 +549,11 @@ export default async function CvPage() {
           ) : null}
 
           {profile && profile.certifications.length > 0 ? (
-            <CvSection id="cv-certifications" index="06" title="Certifications">
+            <CvSection
+              id="cv-certifications"
+              index="06"
+              title={<BilingualText en="Certifications" id="Sertifikasi" />}
+            >
               <ul className="border-border divide-border flex flex-col divide-y border-y">
                 {profile.certifications.map((c) => (
                   <li
@@ -481,7 +581,11 @@ export default async function CvPage() {
           ) : null}
 
           {profile && profile.publications.length > 0 ? (
-            <CvSection id="cv-publications" index="07" title="Publications">
+            <CvSection
+              id="cv-publications"
+              index="07"
+              title={<BilingualText en="Publications" id="Publikasi" />}
+            >
               <ul className="border-border divide-border flex flex-col divide-y border-y">
                 {profile.publications.map((p) => (
                   <li key={p.title} className="flex flex-col gap-1 py-3.5">
@@ -514,7 +618,11 @@ export default async function CvPage() {
         </div>
       ) : null}
 
-      <CvSection id="cv-projects" index={hasCredentials ? "08" : "05"} title="Selected projects">
+      <CvSection
+        id="cv-projects"
+        index={hasCredentials ? "08" : "05"}
+        title={<BilingualText en="Selected projects" id="Proyek pilihan" />}
+      >
         {projects.length === 0 ? (
           <Missing what="published projects (IN-05)" />
         ) : (

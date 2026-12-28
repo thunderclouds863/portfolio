@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 
 import type { ApproachVisualKind, ResolvedApproachStage } from "@/lib/approach-story";
+import { useIdDict } from "@/lib/i18n/locale";
 import { cn } from "@/lib/utils";
 
 type ApproachStoryProps = {
@@ -36,6 +37,7 @@ const STAGE_CHECKPOINTS: Record<ApproachVisualKind, string> = {
  * - Full prefers-reduced-motion and JS-disabled safety (SSR-visible by default).
  */
 function ApproachStory({ stages }: ApproachStoryProps) {
+  const idDict = useIdDict();
   const [activeIndex, setActiveIndex] = useState(0);
   const [revealState, setRevealState] = useState<RevealState>("idle");
   const containerRef = useRef<HTMLDivElement>(null);
@@ -221,7 +223,7 @@ function ApproachStory({ stages }: ApproachStoryProps) {
                         : "text-muted group-hover/step:text-white",
                   )}
                 >
-                  {stage.title}
+                  {idDict?.approach.stages[stage.visualKind]?.title ?? stage.title}
                 </span>
               </button>
             );
@@ -249,21 +251,26 @@ function ApproachStory({ stages }: ApproachStoryProps) {
         >
           <div className="flex flex-col gap-1.5">
             <p className="text-meta text-amber text-xs">
-              STAGE {active.number} / {totalLabel}
+              {idDict?.approach.stage ?? "STAGE"} {active.number} / {totalLabel}
             </p>
-            <h3 className="text-display-2 text-white">{active.title}</h3>
+            <h3 className="text-display-2 text-white">
+              {idDict?.approach.stages[active.visualKind]?.title ?? active.title}
+            </h3>
           </div>
 
           {active.description ? (
-            <p className="max-w-[62ch] text-base leading-relaxed">{active.description}</p>
+            <p className="max-w-[62ch] text-base leading-relaxed">
+              {idDict?.approach.stages[active.visualKind]?.description ?? active.description}
+            </p>
           ) : null}
 
           <div className="bg-bg border-amber border-l-3 px-3.5 py-2.5 text-sm">
             <p className="text-meta text-amber mb-0.5 text-[11px] font-semibold tracking-wider uppercase">
-              Exit Checkpoint
+              {idDict?.approach.exitCheckpoint ?? "Exit Checkpoint"}
             </p>
             <p className="text-muted text-xs leading-relaxed">
-              {STAGE_CHECKPOINTS[active.visualKind]}
+              {idDict?.approach.checkpoints[active.visualKind] ??
+                STAGE_CHECKPOINTS[active.visualKind]}
             </p>
           </div>
 
@@ -275,10 +282,16 @@ function ApproachStory({ stages }: ApproachStoryProps) {
             >
               <div className="text-amber flex items-center gap-2 font-mono text-[10px] tracking-[0.14em] uppercase">
                 <span className="bg-amber inline-block size-1.5 rounded-full" />
-                <span>How I think — verified artifact callouts</span>
+                <span>
+                  {idDict
+                    ? "Cara saya berpikir — rujukan artifak terverifikasi"
+                    : "How I think — verified artifact callouts"}
+                </span>
               </div>
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="text-meta text-green-dim">Real artifact:</span>
+                <span className="text-meta text-green-dim">
+                  {idDict?.approach.realArtifact ?? "Real artifact:"}
+                </span>
                 {active.samples.map((w) => (
                   <Link
                     key={w.slug}
@@ -304,7 +317,7 @@ function ApproachStory({ stages }: ApproachStoryProps) {
               onClick={() => selectStage(activeIndex - 1)}
               className="border-green-dim text-meta text-green hover:border-amber hover:text-amber disabled:text-muted min-h-11 border-2 px-3 py-1.5 text-xs transition-colors duration-(--dur-fast) disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {"[ < previous ]"}
+              {idDict?.approach.previous ?? "[ < previous ]"}
             </button>
             <button
               type="button"
@@ -312,7 +325,7 @@ function ApproachStory({ stages }: ApproachStoryProps) {
               onClick={() => selectStage(activeIndex + 1)}
               className="border-green-dim text-meta text-green hover:border-amber hover:text-amber disabled:text-muted min-h-11 border-2 px-3 py-1.5 text-xs transition-colors duration-(--dur-fast) disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {"[ next > ]"}
+              {idDict?.approach.next ?? "[ next > ]"}
             </button>
           </div>
         </div>

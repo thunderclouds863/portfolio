@@ -3,6 +3,7 @@
 import { Check, Copy, Printer } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { useIdDict } from "@/lib/i18n/locale";
 import { cn } from "@/lib/utils";
 
 type CvActionButtonsProps = {
@@ -13,6 +14,7 @@ type CvActionButtonsProps = {
  * Print A4 and 1-click Copy Email controls for the interactive CV header.
  */
 function CvActionButtons({ email }: CvActionButtonsProps) {
+  const idDict = useIdDict();
   const [copied, setCopied] = useState(false);
 
   async function copyEmail() {
@@ -34,7 +36,7 @@ function CvActionButtons({ email }: CvActionButtonsProps) {
         className="border-border-strong bg-panel hover:border-amber inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-4 py-2 font-mono text-xs text-white transition-colors"
       >
         <Printer aria-hidden="true" className="size-3.5" />
-        <span>Print / Save A4</span>
+        <span>{idDict?.cvTools.printA4 ?? "Print / Save A4"}</span>
       </button>
       {email ? (
         <button
@@ -45,12 +47,12 @@ function CvActionButtons({ email }: CvActionButtonsProps) {
           {copied ? (
             <>
               <Check aria-hidden="true" className="text-green size-3.5" />
-              <span className="text-green">Email copied</span>
+              <span className="text-green">{idDict?.cvTools.emailCopied ?? "Email copied"}</span>
             </>
           ) : (
             <>
               <Copy aria-hidden="true" className="size-3.5" />
-              <span>Copy email</span>
+              <span>{idDict?.cvTools.copyEmail ?? "Copy email"}</span>
             </>
           )}
         </button>
@@ -62,12 +64,14 @@ function CvActionButtons({ email }: CvActionButtonsProps) {
 export type CvRailItem = {
   id: string;
   label: string;
+  labelId?: string;
 };
 
 /**
  * Sticky horizontal quick-jump section rail with document-relative scroll tracking.
  */
 function CvSectionRail({ items }: { items: readonly CvRailItem[] }) {
+  const idDict = useIdDict();
   const [activeId, setActiveId] = useState<string>(items[0]?.id ?? "");
 
   useEffect(() => {
@@ -115,7 +119,7 @@ function CvSectionRail({ items }: { items: readonly CvRailItem[] }) {
                     : "text-muted hover:bg-panel hover:text-white",
                 )}
               >
-                {item.label}
+                {idDict && item.labelId ? item.labelId : item.label}
               </button>
             </li>
           );

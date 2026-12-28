@@ -9,6 +9,8 @@ import {
   type PointerEvent,
 } from "react";
 
+import { useIdDict } from "@/lib/i18n/locale";
+
 type Theme = "dark" | "light";
 
 const STORAGE_KEY = "desi-portfolio-theme";
@@ -75,6 +77,7 @@ type ViewTransitionDoc = Document & {
  * - Persists preference in localStorage and respects prefers-color-scheme on first visit.
  */
 function PullCordSwitch() {
+  const idDict = useIdDict();
   const theme = useSyncExternalStore(subscribe, getClientSnapshot, getServerSnapshot);
   const hydrated = useSyncExternalStore(
     emptySubscribe,
@@ -477,7 +480,7 @@ function PullCordSwitch() {
           transform: hovered && pullY < 8 ? "translateX(0)" : "translateX(6px)",
         }}
       >
-        Pull to switch theme
+        {idDict?.pullCord.tooltip ?? "Pull to switch theme"}
       </span>
     </div>
   );

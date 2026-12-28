@@ -1,0 +1,42 @@
+## Konteks
+
+Aplikasi web manajemen perpustakaan multi-peran yang dirancang untuk menyederhanakan operasional harian perpustakaan, baik bagi administrator maupun pengunjung/anggota, melalui antarmuka berbasis peramban yang rapi.
+
+## Masalah
+
+Melacak koleksi buku, memvalidasi anggota baru, dan memantau sirkulasi peminjaman buku secara manual menyulitkan staf untuk menjaga keakuratan ketersediaan katalog serta membuat pengunjung sulit mengecek ketersediaan buku dengan cepat.
+
+## Peran saya
+
+Pemilik (Owner): Saya merancang alur kerja dua peran (Admin dan Pengunjung), membangun backend PHP dan integrasi basis data MySQL, serta men-deploy demo langsung berbasis kontainer di Vercel.
+
+## Analisis kondisi saat ini
+
+Perpustakaan melayani dua kelompok dengan kebutuhan berbeda. Pustakawan mengelola katalog, menyetujui anggota baru, serta memantau peminjaman dan pengembalian. Pengunjung utamanya ingin mencari buku dan mengetahui apakah buku tersebut tersedia. Ketika tugas-tugas ini dicatat secara manual, informasi ketersediaan tertinggal dari kondisi koleksi sebenarnya, dan pengunjung harus bertanya kepada staf alih-alih mengecek sendiri.
+
+## Kebutuhan
+
+- Akses terpisah bagi pustakawan (admin) dan pengunjung, sehingga hanya staf yang dapat mengubah data katalog.
+- Manajemen katalog: tambah, ubah, dan hapus buku, serta cek ketersediaan.
+- Persetujuan anggota serta pemantauan peminjaman dan pengembalian.
+- Ekspor data buku untuk pelaporan administratif.
+
+## Desain solusi
+
+Saya membagi aplikasi menjadi dua portal yang berbagi satu basis data MySQL: portal admin untuk administrasi katalog dan anggota, serta portal pengunjung untuk menelusuri katalog. Karena kedua portal membaca catatan buku yang sama, ketersediaan yang dilihat pengunjung mencerminkan perubahan terbaru dari staf, sementara perubahan katalog tetap terlindungi di balik login admin. Akses basis data dipusatkan di `db_connect.php` dan `backend_api.php` alih-alih diulang di setiap halaman.
+
+## Implementasi
+
+Diimplementasikan menggunakan PHP, MySQL, dependensi Composer, HTML/CSS/JavaScript, dan Docker, serta di-deploy di `perpustakaan-demo.vercel.app`. Portal admin mencakup login dan dasbor (`admin-login.php`, `admin_dashboard.php`), manajemen buku (`add_books.php`, `edit_book.php`, `delete_book.php`, `check_books.php`), persetujuan anggota (`approve_member.php`), dan ekspor data (`export_data_buku`). Portal pengunjung dilayani oleh `index-visitor.php` dan `katalog-pengguna.php`. Kode sumber: [github.com/thunderclouds863/manajemen-perpustakaan](https://github.com/thunderclouds863/manajemen-perpustakaan).
+
+## Verifikasi
+
+Memverifikasi login admin, operasi CRUD buku, halaman persetujuan anggota, dan penelusuran katalog pengunjung di lingkungan demo langsung.
+
+## Hasil
+
+Menghasilkan aplikasi web manajemen perpustakaan multi-peran yang fungsional dengan akses demo langsung, mencakup administrasi katalog, penerimaan anggota, dan pencarian oleh pengunjung.
+
+## Refleksi
+
+Menjaga katalog pengunjung tetap ringkas sambil memusatkan persetujuan dan ekspor di dasbor admin membuat sistem ini praktis bagi pengguna teknis maupun non-teknis.

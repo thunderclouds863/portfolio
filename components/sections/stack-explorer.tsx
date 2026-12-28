@@ -8,6 +8,7 @@ import { TwinOscilloscope } from "@/components/motion/twin-oscilloscope";
 import { WireframeOrb } from "@/components/motion/wireframe-orb";
 import { TechIcon } from "@/components/ui/tech-icon";
 import { levelLabel } from "@/lib/format";
+import { useIdDict } from "@/lib/i18n/locale";
 import type { buildSkillTaxonomy } from "@/lib/skills-taxonomy";
 import { cn } from "@/lib/utils";
 
@@ -31,7 +32,23 @@ const LEVEL_BAR: Record<string, string> = {
  * + Twin-Curve Parametric Oscilloscope (Phase 3.5).
  */
 function StackExplorer({ categories, projectTitles }: StackExplorerProps) {
+  const idDict = useIdDict();
   const [activeKey, setActiveKey] = useState<string>(categories[0]?.key ?? "all");
+
+  const getCatLabel = (cat: SkillCategory) =>
+    (
+      idDict?.stack.categories as Record<string, { label: string; description: string } | undefined>
+    )?.[cat.key]?.label ?? cat.label;
+  const getCatDesc = (cat: SkillCategory) =>
+    (
+      idDict?.stack.categories as Record<string, { label: string; description: string } | undefined>
+    )?.[cat.key]?.description ?? cat.description;
+  const getLevelLabel = (level: SkillItem["level"]) =>
+    level === "unset"
+      ? idDict
+        ? "Terverifikasi"
+        : "Verified"
+      : (idDict?.stack.levels[level as keyof typeof idDict.stack.levels] ?? levelLabel[level]);
   const [hoveredSkill, setHoveredSkill] = useState<SkillItem | null>(null);
   const [targetPt, setTargetPt] = useState<{ x: number; y: number } | null>(null);
   const [cursorPt, setCursorPt] = useState<{ x: number; y: number; active: boolean }>({
@@ -134,7 +151,7 @@ function StackExplorer({ categories, projectTitles }: StackExplorerProps) {
                     : "border-border text-muted hover:border-border-strong hover:text-white",
                 )}
               >
-                <span>{cat.label}</span>
+                <span>{getCatLabel(cat)}</span>
                 <span className={cn("text-[10px]", active ? "text-bg" : "text-muted")}>
                   {cat.items.length}
                 </span>
@@ -157,7 +174,7 @@ function StackExplorer({ categories, projectTitles }: StackExplorerProps) {
                 : "border-border text-muted hover:border-border-strong hover:text-white",
             )}
           >
-            --all
+            {idDict?.stack.all ?? "--all"}
           </button>
         </div>
       </div>
@@ -205,7 +222,9 @@ function StackExplorer({ categories, projectTitles }: StackExplorerProps) {
                 />
               </svg>
               <span className="text-amber shrink-0 font-mono text-[9px] tracking-widest uppercase">
-                {hoveredSkill ? "LOCKED" : "READY"}
+                {hoveredSkill
+                  ? (idDict?.stack.locked ?? "LOCKED")
+                  : (idDict?.stack.ready ?? "READY")}
               </span>
             </div>
 
@@ -216,7 +235,7 @@ function StackExplorer({ categories, projectTitles }: StackExplorerProps) {
                 </p>
                 {hoveredSkill.evidenceSlugs.length > 0 ? (
                   <p className="text-meta text-muted text-[11px] leading-snug">
-                    Used in:{" "}
+                    {idDict?.stack.usedIn ?? "Used in:"}{" "}
                     {hoveredSkill.evidenceSlugs.map((slug, i) => (
                       <span key={slug}>
                         {i > 0 ? ", " : null}
@@ -231,14 +250,13 @@ function StackExplorer({ categories, projectTitles }: StackExplorerProps) {
                   </p>
                 ) : (
                   <p className="text-meta text-muted text-[11px]">
-                    Level:{" "}
-                    {hoveredSkill.level === "unset" ? "Verified" : levelLabel[hoveredSkill.level]}
+                    {idDict?.stack.level ?? "Level:"} {getLevelLabel(hoveredSkill.level)}
                   </p>
                 )}
               </div>
             ) : (
               <p className="text-muted font-mono text-[11px] leading-snug">
-                &gt; tap a skill below to tether evidence_
+                {idDict?.stack.tapPrompt ?? "> tap a skill below to tether evidence_"}
               </p>
             )}
 
@@ -338,9 +356,9 @@ function StackExplorer({ categories, projectTitles }: StackExplorerProps) {
                   id={`stack-${category.key}`}
                   className="font-display text-xl font-semibold break-words text-white"
                 >
-                  {category.label}
+                  {getCatLabel(category)}
                 </h3>
-                <p className="text-muted max-w-[60ch] text-sm">{category.description}</p>
+                <p className="text-muted max-w-[60ch] text-sm">{getCatDesc(category)}</p>
               </header>
 
               <ul className="divide-border border-border divide-y border-y">
@@ -386,7 +404,7 @@ function StackExplorer({ categories, projectTitles }: StackExplorerProps) {
                             {skill.level === "unset" ? (
                               <Missing what="level" />
                             ) : (
-                              levelLabel[skill.level]
+                              getLevelLabel(skill.level)
                             )}
                           </span>
                         </span>
@@ -399,7 +417,7 @@ function StackExplorer({ categories, projectTitles }: StackExplorerProps) {
                             activeKey !== "all" && "lg:hidden",
                           )}
                         >
-                          Used in:{" "}
+                          {idDict?.stack.usedIn ?? "Used in:"}{" "}
                           {skill.evidenceSlugs.map((slug, i) => (
                             <span key={slug}>
                               {i > 0 ? ", " : null}
@@ -437,7 +455,7 @@ function StackExplorer({ categories, projectTitles }: StackExplorerProps) {
                   </p>
                   {hoveredSkill.evidenceSlugs.length > 0 ? (
                     <p className="text-meta text-muted text-xs leading-relaxed">
-                      Used in:{" "}
+                      {idDict?.stack.usedIn ?? "Used in:"}{" "}
                       {hoveredSkill.evidenceSlugs.map((slug, i) => (
                         <span key={slug}>
                           {i > 0 ? ", " : null}
@@ -452,14 +470,14 @@ function StackExplorer({ categories, projectTitles }: StackExplorerProps) {
                     </p>
                   ) : (
                     <p className="text-meta text-muted text-xs">
-                      Level:{" "}
-                      {hoveredSkill.level === "unset" ? "Verified" : levelLabel[hoveredSkill.level]}
+                      {idDict?.stack.level ?? "Level:"} {getLevelLabel(hoveredSkill.level)}
                     </p>
                   )}
                 </div>
               ) : (
                 <p className="text-muted font-mono text-[11px]">
-                  &gt; move cursor or hover a skill row to tether evidence_
+                  {idDict?.stack.hoverPrompt ??
+                    "> move cursor or hover a skill row to tether evidence_"}
                 </p>
               )}
             </div>

@@ -16,6 +16,7 @@ import {
   readContactFields,
   type ContactState,
 } from "@/lib/contact";
+import { useIdDict } from "@/lib/i18n/locale";
 import type { ContactField } from "@/lib/schema";
 
 const inquiryTypes = [
@@ -39,6 +40,7 @@ type ContactFormProps = {
  * Every state change is announced through the polite live region.
  */
 function ContactForm({ fallbackEmail }: ContactFormProps) {
+  const idDict = useIdDict();
   const formRef = useRef<HTMLFormElement>(null);
   const turnstileRef = useRef<TurnstileHandle>(null);
   const shownAt = useRef<number>(0);
@@ -139,28 +141,38 @@ function ContactForm({ fallbackEmail }: ContactFormProps) {
       className="flex flex-col gap-6"
     >
       <div className="grid gap-6 md:grid-cols-2">
-        <Field label="Name" required error={fieldErrors.name}>
+        <Field label={idDict?.contactForm.name ?? "Name"} required error={fieldErrors.name}>
           {(p) => <Input {...p} name="name" autoComplete="name" maxLength={80} required />}
         </Field>
-        <Field label="Email" required error={fieldErrors.email}>
+        <Field label={idDict?.contactForm.email ?? "Email"} required error={fieldErrors.email}>
           {(p) => <Input {...p} name="email" type="email" autoComplete="email" required />}
         </Field>
       </div>
-      <Field label="Inquiry type" required error={fieldErrors.type}>
+      <Field
+        label={idDict?.contactForm.inquiryType ?? "Inquiry type"}
+        required
+        error={fieldErrors.type}
+      >
         {(p) => (
           <NativeSelect {...p} name="type" defaultValue="" required>
             <option value="" disabled>
-              Choose a type
+              {idDict?.contactForm.chooseType ?? "Choose a type"}
             </option>
             {inquiryTypes.map((t) => (
               <option key={t.value} value={t.value}>
-                {t.label}
+                {idDict?.contactForm.types[t.value as keyof typeof idDict.contactForm.types] ??
+                  t.label}
               </option>
             ))}
           </NativeSelect>
         )}
       </Field>
-      <Field label="Message" required hint="20 to 2000 characters." error={fieldErrors.message}>
+      <Field
+        label={idDict?.contactForm.message ?? "Message"}
+        required
+        hint={idDict ? "20 hingga 2000 karakter." : "20 to 2000 characters."}
+        error={fieldErrors.message}
+      >
         {(p) => <Textarea {...p} name="message" maxLength={2000} required />}
       </Field>
 
@@ -176,13 +188,13 @@ function ContactForm({ fallbackEmail }: ContactFormProps) {
             className="accent-amber mt-0.5 size-6 shrink-0"
           />
           <label htmlFor="contact-consent" className="text-sm">
-            I agree that my name, email and message are used to reply to this inquiry, as described
-            in the{" "}
+            {idDict?.contactForm.consentPrefix ??
+              "I agree that my name, email and message are used to reply to this inquiry, as described in the "}
             <Link
               href="/privacy"
               className="text-green hover:text-amber underline underline-offset-4"
             >
-              privacy notice
+              {idDict?.contactForm.privacyLink ?? "privacy notice"}
             </Link>
             .
           </label>
@@ -221,7 +233,9 @@ function ContactForm({ fallbackEmail }: ContactFormProps) {
 
       <div className="flex flex-wrap items-center gap-4">
         <Button type="submit" disabled={pending}>
-          {pending ? "TRANSMITTING..." : "[ Send message ]"}
+          {pending
+            ? (idDict?.contactForm.submitting ?? "TRANSMITTING...")
+            : (idDict?.contactForm.submit ?? "[ Send message ]")}
         </Button>
       </div>
 

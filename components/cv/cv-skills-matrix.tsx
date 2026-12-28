@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 
+import { useIdDict } from "@/lib/i18n/locale";
 import { cn } from "@/lib/utils";
 
 export type CvSkillItem = {
@@ -36,8 +37,20 @@ const LEVEL_FILTERS = [
  * Interactive filterable Skills Matrix for /cv (screen only; print uses compact <dl>).
  */
 function CvSkillsMatrix({ skills, groups }: CvSkillsMatrixProps) {
+  const idDict = useIdDict();
   const [group, setGroup] = useState<string>("all");
   const [level, setLevel] = useState<string>("all");
+
+  const getLevelFilterLabel = (key: string, fallback: string) => {
+    if (!idDict) return fallback;
+    if (key === "all") return idDict.cvTools.allLevels;
+    if (key === "daily") return idDict.cvTools.daily;
+    if (key === "project") return idDict.cvTools.project;
+    if (key === "learning") return idDict.cvTools.learning;
+    return fallback;
+  };
+  const getSkillLevelLabel = (lv: CvSkillItem["level"], fallback: string) =>
+    idDict ? (idDict.stack.levels[lv as keyof typeof idDict.stack.levels] ?? fallback) : fallback;
 
   const filtered = useMemo(
     () =>
@@ -65,7 +78,7 @@ function CvSkillsMatrix({ skills, groups }: CvSkillsMatrixProps) {
                 : "border-border-strong bg-panel text-muted hover:text-white",
             )}
           >
-            <span>All</span>
+            <span>{idDict?.cvTools.allSkills ?? "All"}</span>
             <span className="tabular-nums">{skills.length}</span>
           </button>
           {groups.map((g) => {
@@ -107,13 +120,14 @@ function CvSkillsMatrix({ skills, groups }: CvSkillsMatrixProps) {
                       : "border-border bg-bg text-muted hover:border-border-strong hover:text-white",
                   )}
                 >
-                  {lf.label}
+                  {getLevelFilterLabel(lf.key, lf.label)}
                 </button>
               );
             })}
           </div>
           <p role="status" className="text-muted font-mono text-xs tabular-nums">
-            Showing {filtered.length} of {skills.length}
+            {idDict?.cvTools.showingSkills ?? "Showing"} {filtered.length}{" "}
+            {idDict?.cvTools.of ?? "of"} {skills.length}
           </p>
         </div>
       </div>
@@ -121,7 +135,7 @@ function CvSkillsMatrix({ skills, groups }: CvSkillsMatrixProps) {
       {/* Hairline skills grid */}
       {filtered.length === 0 ? (
         <p className="border-border text-muted rounded-xl border py-8 text-center font-mono text-xs">
-          No skills match the selected filters.
+          {idDict?.cvTools.noMatchingSkills ?? "No skills match the selected filters."}
         </p>
       ) : (
         <ul className="border-border divide-border grid min-w-0 divide-y border-y sm:grid-cols-2 sm:gap-x-8">
@@ -145,7 +159,9 @@ function CvSkillsMatrix({ skills, groups }: CvSkillsMatrixProps) {
                   >
                     {LEVEL_BARS[s.level]}
                   </span>
-                  <span className="text-muted text-[10px]">{s.levelLabel}</span>
+                  <span className="text-muted text-[10px]">
+                    {getSkillLevelLabel(s.level, s.levelLabel)}
+                  </span>
                 </div>
               ) : null}
             </li>

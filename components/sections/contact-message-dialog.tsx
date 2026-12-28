@@ -3,6 +3,8 @@
 import { XIcon } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 
+import { useIdDict } from "@/lib/i18n/locale";
+
 import { ContactForm } from "./contact-form";
 
 type ContactMessageDialogProps = {
@@ -16,6 +18,7 @@ type ContactMessageDialogProps = {
  * stay out of the initial / bundle until opened.
  */
 function ContactMessageDialog({ open, onOpenChange, fallbackEmail }: ContactMessageDialogProps) {
+  const idDict = useIdDict();
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
@@ -24,10 +27,10 @@ function ContactMessageDialog({ open, onOpenChange, fallbackEmail }: ContactMess
           <div className="mb-6 flex items-start justify-between gap-4">
             <div>
               <DialogPrimitive.Title className="font-display text-2xl font-semibold text-white">
-                Send a message
+                {idDict?.contact.dialogTitle ?? "Send a message"}
               </DialogPrimitive.Title>
               <DialogPrimitive.Description className="text-muted mt-1 text-sm">
-                Typically replies within 1–2 business days.
+                {idDict?.contact.dialogDesc ?? "Typically replies within 1–2 business days."}
               </DialogPrimitive.Description>
             </div>
             <DialogPrimitive.Close

@@ -1,0 +1,57 @@
+## Konteks
+
+Di Cimory Group, data rekrutmen untuk 5 unit bisnis berasal dari file FPTK (permintaan tenaga kerja) dan *sourcing* yang dikelola oleh 25+ PIC rekruter. Kompilasi data tersebut sebelumnya merupakan proses Excel manual yang memakan waktu lebih dari 3 jam per siklus.
+
+## Permasalahan
+
+Alur kerja bergantung pada banyak file Excel, pemeriksaan manual berulang, dan kompilasi data berkala. Nama header, urutan kolom, dan format tanggal tidak konsisten antar file, membuat pelacakan lintas unit menjadi lambat dan rentan galat.
+
+## Peran Saya
+
+Pemilik (*Owner*): Saya merancang dan membangun sistem secara *end-to-end*, mulai dari menganalisis alur kompilasi yang ada dan menetapkan aturan validasi hingga men-deploy aplikasi web bersama.
+
+## Analisis As-Is
+
+Sebelum sistem web dibangun, setiap unit bisnis dan rekruter memelihara spreadsheet pelacakan terpisah. Mengonsolidasikannya mengharuskan penyelarasan header kolom secara manual, pembersihan format tanggal yang tidak konsisten, deduplikasi baris kandidat, serta penghitungan ulang metrik SLA di setiap siklus pelaporan.
+
+## Kebutuhan
+
+- Input data multi-sumber dari 25+ rekruter lintas 5 unit bisnis.
+- Kontrol akses berbasis peran (RBAC) dan pengelolaan siklus unggahan yang terstruktur.
+- Validasi skema ketat dengan laporan galat yang jelas sebelum data masuk ke basis data master.
+- Aturan bisnis untuk penghitungan SLA, penanganan duplikat, dan kategorisasi data.
+- Jejak audit (*audit trail*) agar setiap unggahan dan pembaruan rekaman tetap dapat ditelusuri.
+
+## Desain Solusi
+
+Alih-alih menyelesaikan semuanya sekaligus, saya membangun ulang alur kerja secara bertahap seiring berkembangnya kebutuhan.
+
+{% Steps %}
+{% Step title="Excel ke VBA: mengotomatiskan proses" %}
+Mengotomatiskan kompilasi data, menstandarkan header dan format tanggal yang tidak konsisten, serta menambahkan validasi untuk menangkap galat lebih awal.
+{% /Step %}
+{% Step title="VBA ke Python: menyusun logika terstruktur" %}
+Memindahkan logika pemrosesan ke Python dengan Pandas untuk validasi yang lebih terstruktur, laporan galat yang lebih jelas, serta aturan bisnis penghitungan SLA dan kategorisasi data.
+{% /Step %}
+{% Step title="Python ke Streamlit dan PostgreSQL: membangun sistem" %}
+Mengembangkan aplikasi web terpusat untuk menggantikan alur kompilasi berbasis Excel.
+{% /Step %}
+{% /Steps %}
+
+Saya merancang struktur data relasional, akses berbasis peran, siklus unggahan, dan jejak audit untuk tata kelola data multi-pengguna.
+
+## Pengembangan
+
+Sistem dibangun dengan Python, Pandas, Streamlit, dan PostgreSQL. Aplikasi ini memvalidasi file masuk melalui pemetaan skema, normalisasi tanggal dan kolom, serta penanganan duplikat, lalu menyajikan dasbor untuk progres rekrutmen, pemantauan SLA, dan kinerja tingkat rekruter. Sistem mencakup 2.000+ rekaman FPTK dan 100.000+ kandidat *sourcing*. Kode sumber: [github.com/thunderclouds863/fptk-database](https://github.com/thunderclouds863/fptk-database).
+
+## Verifikasi
+
+Memvalidasi pipeline unggahan, aturan normalisasi skema, pemeriksaan duplikat, dan penghitungan SLA terhadap dataset rekrutmen historis serta alur kerja rekruter sebelum adopsi rutin oleh tim, disertai deployment demo publik (`fptkdemo-desi.streamlit.app`).
+
+## Hasil
+
+Sistem ini menggantikan kompilasi Excel manual yang memakan waktu lebih dari 3 jam per siklus dan kini digunakan secara rutin oleh tim rekrutmen di 5 unit bisnis.
+
+## Refleksi
+
+Streamlit merupakan pilihan praktis untuk pengembangan cepat dan iterasi pemangku kepentingan yang singkat, sementara alur kerja multi-pengguna yang lebih kompleks pada akhirnya dapat memperoleh manfaat dari arsitektur backend dan frontend terpisah (seperti FastAPI dan React). Perbaikan yang berkelanjutan juga memerlukan prioritas yang jelas serta ruang khusus untuk pengujian, dokumentasi, dan pemeliharaan.

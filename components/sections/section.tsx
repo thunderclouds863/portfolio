@@ -10,7 +10,7 @@ type SectionProps = {
   id: string;
   /** Section index, e.g. "01". */
   number: string;
-  title: string;
+  title: ReactNode;
   className?: string;
   children: ReactNode;
 };

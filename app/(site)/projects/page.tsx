@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { Missing } from "@/components/content/missing";
+import { BilingualText } from "@/components/i18n/bilingual";
 import { SubpageBackBar } from "@/components/layout/subpage-nav";
 import { PageDepthBackdrop } from "@/components/motion/page-depth-backdrop";
 import { FilterChips } from "@/components/projects/filter-chips";
@@ -43,7 +44,13 @@ export default async function ProjectsPage() {
     <div className="mx-auto flex max-w-[1160px] flex-col gap-10 px-5 pt-24 pb-28 md:px-8 md:pt-28">
       <PageDepthBackdrop />
       <ProjectsVisitedTracker projects={discoveryProjects} />
-      <SubpageBackBar backHref="/" backLabel="Back to home" current="Projects" />
+      <SubpageBackBar
+        backHref="/"
+        backLabel="Back to home"
+        backLabelId="Kembali ke beranda"
+        current="Projects"
+        currentId="Proyek"
+      />
 
       <header className="flex flex-col gap-4">
         <p className="text-meta text-green-dim text-xs">
@@ -51,17 +58,21 @@ export default async function ProjectsPage() {
         </p>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h1 className="font-display text-4xl leading-[1.04] font-bold tracking-tight text-white sm:text-5xl md:text-6xl">
-            Projects
+            <BilingualText en="Projects" id="Proyek" />
           </h1>
           <span className="text-muted font-mono text-xs tabular-nums">
-            {String(projects.length).padStart(2, "0")} archived case{" "}
-            {projects.length === 1 ? "study" : "studies"}
+            {String(projects.length).padStart(2, "0")}{" "}
+            <BilingualText
+              en={`archived case ${projects.length === 1 ? "study" : "studies"}`}
+              id="studi kasus terarsip"
+            />
           </span>
         </div>
         <p className="text-muted max-w-[62ch] text-base leading-relaxed md:text-lg">
-          Systems analysis, business process improvement, data analytics, and working web
-          applications. Filter by capability or open any project for architecture notes and live
-          demos.
+          <BilingualText
+            en="Systems analysis, business process improvement, data analytics, and working web applications. Filter by capability or open any project for architecture notes and live demos."
+            id="Analisis sistem, perbaikan proses bisnis, analitik data, dan aplikasi web berjalan. Filter berdasarkan kapabilitas atau buka proyek mana pun untuk catatan arsitektur dan demo langsung."
+          />
         </p>
       </header>
 

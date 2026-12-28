@@ -4,6 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useState, type PointerEvent } from "react";
 
+import { useIdDict } from "@/lib/i18n/locale";
 import { cn } from "@/lib/utils";
 
 const LazyStageBlueprintModal = dynamic(
@@ -33,6 +34,7 @@ const TOWER_HEIGHTS = [152, 188, 214, 178, 160];
  * energy spheres (ANALYSIS <-> VERIFIED BUILD), and interactive monolith rim-lights.
  */
 function MonolithStage({ nodes, projectTitle, caseStudyHref }: MonolithStageProps) {
+  const idDict = useIdDict();
   const [selectedId, setSelectedId] = useState<string>(nodes[0]?.id ?? "");
   const [modalOpen, setModalOpen] = useState(false);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
@@ -67,11 +69,11 @@ function MonolithStage({ nodes, projectTitle, caseStudyHref }: MonolithStageProp
       <div className="relative z-20 flex items-center justify-between gap-2 font-mono text-[10px] tracking-widest uppercase">
         <span className="text-green-dim">Arch.Stage // Monoliths</span>
         <span className="text-muted inline-flex items-center gap-2">
-          <span className="text-green">ANALYSIS</span>
+          <span className="text-green">{idDict?.spotlight.analysis ?? "ANALYSIS"}</span>
           <span aria-hidden="true" className="opacity-40">
             &harr;
           </span>
-          <span className="text-amber">VERIFIED BUILD</span>
+          <span className="text-amber">{idDict?.spotlight.verifiedBuild ?? "VERIFIED BUILD"}</span>
         </span>
       </div>
 
@@ -250,7 +252,8 @@ function MonolithStage({ nodes, projectTitle, caseStudyHref }: MonolithStageProp
       <div className="border-border relative z-20 flex flex-wrap items-end justify-between gap-3 border-t pt-3.5">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <p className="text-green-dim font-mono text-[10px] tracking-widest uppercase">
-            Deliverable &middot; Stage {active.step} &mdash;{" "}
+            {idDict?.spotlight.deliverable ?? "Deliverable"} &middot;{" "}
+            {idDict?.spotlight.stage ?? "Stage"} {active.step} &mdash;{" "}
             <span className="text-white">{active.label}</span>
           </p>
           <p className="text-muted text-xs leading-relaxed">{active.artifact}</p>
@@ -260,7 +263,7 @@ function MonolithStage({ nodes, projectTitle, caseStudyHref }: MonolithStageProp
           onClick={() => setModalOpen(true)}
           className="border-border-strong bg-panel hover:border-amber text-amber inline-flex min-h-8 shrink-0 cursor-pointer items-center gap-1 rounded-full border px-3 py-1 font-mono text-[11px] transition-colors"
         >
-          <span>Inspect stage</span>
+          <span>{idDict?.spotlight.inspectStage ?? "Inspect stage"}</span>
           <ArrowUpRight aria-hidden="true" className="size-3" />
         </button>
       </div>

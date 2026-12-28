@@ -1,5 +1,7 @@
-import Link from "next/link";
 import { Compass, FileText, FolderKanban, Mail, User } from "lucide-react";
+import Link from "next/link";
+
+import { BilingualText } from "@/components/i18n/bilingual";
 
 import { ActiveSection } from "./active-section";
 import { NavSectionLink } from "./nav-section-link";
@@ -9,28 +11,36 @@ const DOCK_ITEMS = [
     id: "projects",
     href: "/#projects",
     label: "Projects",
+    labelId: "Proyek",
     hint: "3 flagship systems",
+    hintId: "3 sistem unggulan",
     icon: FolderKanban,
   },
   {
     id: "about",
     href: "/#about",
     label: "About",
+    labelId: "Tentang",
     hint: "Profile, approach & stack",
+    hintId: "Profil, pendekatan & stack",
     icon: User,
   },
   {
     id: "journey",
     href: "/#journey",
     label: "Journey",
+    labelId: "Perjalanan",
     hint: "Career sine-wave timeline",
+    hintId: "Linimasa karier interaktif",
     icon: Compass,
   },
   {
     id: "contact",
     href: "/#contact",
     label: "Contact",
+    labelId: "Kontak",
     hint: "Direct links & CV book",
+    hintId: "Tautan langsung & buku CV",
     icon: Mail,
   },
 ] as const;
@@ -77,13 +87,15 @@ function BottomDock() {
                   className="text-muted hover:bg-elevated aria-[current=true]:bg-elevated aria-[current=true]:text-green aria-[current=page]:bg-elevated aria-[current=page]:text-green ease-pixel inline-flex min-h-10 items-center gap-1 rounded-full px-2 py-2 font-mono text-[10px] font-medium tracking-wide whitespace-nowrap transition-colors duration-(--dur-fast) hover:text-white min-[400px]:gap-1.5 min-[400px]:px-3 sm:px-4 sm:text-xs"
                 >
                   <Icon aria-hidden="true" className="hidden size-3.5 shrink-0 min-[400px]:block" />
-                  <span>{item.label}</span>
+                  <span>
+                    <BilingualText en={item.label} id={item.labelId} />
+                  </span>
                 </NavSectionLink>
                 <span
                   aria-hidden="true"
                   className="border-border-strong bg-panel text-muted shadow-pixel pointer-events-none absolute bottom-[calc(100%+0.55rem)] left-1/2 hidden -translate-x-1/2 translate-y-1 rounded-full border px-2.5 py-1 font-mono text-[10px] tracking-wide whitespace-nowrap opacity-0 transition-all duration-200 group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 md:block"
                 >
-                  {item.hint}
+                  <BilingualText en={item.hint} id={item.hintId} />
                 </span>
               </li>
             );
@@ -102,7 +114,7 @@ function BottomDock() {
               aria-hidden="true"
               className="border-border-strong bg-panel text-muted shadow-pixel pointer-events-none absolute bottom-[calc(100%+0.55rem)] left-1/2 hidden -translate-x-1/2 translate-y-1 rounded-full border px-2.5 py-1 font-mono text-[10px] tracking-wide whitespace-nowrap opacity-0 transition-all duration-200 group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 md:block"
             >
-              Full interactive CV
+              <BilingualText en="Full interactive CV" id="CV interaktif lengkap" />
             </span>
           </li>
         </ul>

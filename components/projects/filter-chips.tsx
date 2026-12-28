@@ -1,6 +1,8 @@
 import Link from "next/link";
 
+import { BilingualText } from "@/components/i18n/bilingual";
 import { capabilityFilters, type FilterValue } from "@/lib/filters";
+import { ID_FILTER_LABELS } from "@/lib/i18n/id-content";
 import { cn } from "@/lib/utils";
 
 type FilterChipsProps = {
@@ -39,7 +41,12 @@ function FilterChips({ active, counts }: FilterChipsProps) {
                       : "border-border-strong bg-panel text-muted hover:bg-elevated hover:text-white",
                   )}
                 >
-                  <span>{chip.label}</span>
+                  <span>
+                    <BilingualText
+                      en={chip.label}
+                      id={ID_FILTER_LABELS[chip.value] ?? chip.label}
+                    />
+                  </span>
                   <span
                     className={cn(
                       "rounded-full px-1.5 py-0.5 text-[10px] tabular-nums",
@@ -55,9 +62,17 @@ function FilterChips({ active, counts }: FilterChipsProps) {
         </ul>
       </nav>
       <p role="status" className="text-meta text-muted">
-        {shown === 0
-          ? "No projects in this category yet."
-          : `Showing ${shown} of ${counts.all} project${counts.all === 1 ? "" : "s"}.`}
+        {shown === 0 ? (
+          <BilingualText
+            en="No projects in this category yet."
+            id="Belum ada proyek dalam kategori ini."
+          />
+        ) : (
+          <BilingualText
+            en={`Showing ${shown} of ${counts.all} project${counts.all === 1 ? "" : "s"}.`}
+            id={`Menampilkan ${shown} dari ${counts.all} proyek.`}
+          />
+        )}
       </p>
     </div>
   );

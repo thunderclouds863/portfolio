@@ -3,10 +3,17 @@ import Link from "next/link";
 
 import { Missing } from "@/components/content/missing";
 import { DraftBadge, Val, isFilled } from "@/components/content/val";
+import { BilingualText } from "@/components/i18n/bilingual";
 import { ProjectDetailsDrawer } from "@/components/projects/project-details-drawer";
 import { NewProjectBadge } from "@/components/projects/project-discovery";
 import { ProjectVisualCover } from "@/components/projects/project-visual-cover";
 import { capabilityLabel, projectTypeLabel, scopeLabel } from "@/lib/format";
+import {
+  ID_CAPABILITY_LABELS,
+  ID_PROJECTS_META,
+  ID_SCOPE_LABELS,
+  ID_TYPE_LABELS,
+} from "@/lib/i18n/id-content";
 import { cn } from "@/lib/utils";
 import type { ProjectView } from "@/lib/views";
 
@@ -31,9 +38,14 @@ function ProjectCard({
   lcp = false,
   badge = null,
 }: ProjectCardProps) {
+  const idMeta = ID_PROJECTS_META[project.slug];
   const tags = [
     projectTypeLabel[project.type] ?? project.type,
     ...project.capabilities.map((c) => capabilityLabel[c] ?? c),
+  ];
+  const tagsId = [
+    ID_TYPE_LABELS[project.type] ?? projectTypeLabel[project.type] ?? project.type,
+    ...project.capabilities.map((c) => ID_CAPABILITY_LABELS[c] ?? capabilityLabel[c] ?? c),
   ];
 
   return (
@@ -74,7 +86,9 @@ function ProjectCard({
                       /
                     </span>
                   ) : null}
-                  <span>{t}</span>
+                  <span>
+                    <BilingualText en={t} id={tagsId[idx] ?? t} />
+                  </span>
                 </li>
               ))}
             </ul>
@@ -98,11 +112,11 @@ function ProjectCard({
 
         {isFilled(project.problem) ? (
           <p className="text-muted max-w-[60ch] text-sm leading-relaxed md:text-[15px]">
-            {project.problem}
+            <BilingualText en={project.problem} id={idMeta?.problem ?? project.problem} />
           </p>
         ) : isFilled(project.summary) ? (
           <p className="text-muted max-w-[60ch] text-sm leading-relaxed md:text-[15px]">
-            {project.summary}
+            <BilingualText en={project.summary} id={idMeta?.summary ?? project.summary} />
           </p>
         ) : project.isDraft ? (
           <p className="max-w-[60ch]">
@@ -112,13 +126,18 @@ function ProjectCard({
 
         {project.outcomes.length > 0 && isFilled(project.outcomes[0]?.statement) ? (
           <p className="border-green/60 max-w-[60ch] border-l-2 py-0.5 pl-3.5 text-xs leading-relaxed text-white/95 md:text-sm">
-            {project.outcomes[0]!.statement}
+            <BilingualText
+              en={project.outcomes[0]!.statement}
+              id={idMeta?.outcomes?.[0] ?? project.outcomes[0]!.statement}
+            />
           </p>
         ) : null}
 
         {isFilled(project.role) || project.contribution !== "unset" || project.isDraft ? (
           <p className="text-meta text-muted text-xs">
-            {isFilled(project.role) || project.isDraft ? (
+            {isFilled(project.role) ? (
+              <BilingualText en={project.role} id={idMeta?.role ?? project.role} />
+            ) : project.isDraft ? (
               <Val value={project.role} what="your role (IN-05)" />
             ) : null}
             {isFilled(project.role) && project.contribution !== "unset" ? " · " : null}
@@ -127,7 +146,12 @@ function ProjectCard({
                 <Missing what="contribution scope (IN-05)" />
               ) : null
             ) : (
-              <span className="text-amber">{scopeLabel[project.contribution]}</span>
+              <span className="text-amber">
+                <BilingualText
+                  en={scopeLabel[project.contribution]}
+                  id={ID_SCOPE_LABELS[project.contribution] ?? scopeLabel[project.contribution]}
+                />
+              </span>
             )}
           </p>
         ) : null}
@@ -139,7 +163,7 @@ function ProjectCard({
             prefetch={false}
             className="text-meta text-green hover:text-amber inline-flex min-h-9 items-center gap-1 text-xs underline-offset-4 transition-colors duration-(--dur-fast) hover:underline"
           >
-            Case study
+            <BilingualText en="Case study" id="Studi kasus" />
             <ArrowUpRight aria-hidden="true" className="size-3.5" />
           </Link>
           {project.demoUrl ? <DemoLink href={project.demoUrl} title={project.title} /> : null}
@@ -163,7 +187,7 @@ function DemoLink({ href, title, className }: { href: string; title: string; cla
         className,
       )}
     >
-      Live demo
+      <BilingualText en="Live demo" id="Demo langsung" />
       <ExternalLink aria-hidden="true" className="size-3.5" />
       <span className="sr-only"> of {title} (opens in a new tab)</span>
     </a>
@@ -183,7 +207,7 @@ function RepoLink({ href, title, className }: { href: string; title: string; cla
         className,
       )}
     >
-      Source
+      <BilingualText en="Source" id="Kode sumber" />
       <Code2 aria-hidden="true" className="size-3.5" />
       <span className="sr-only"> of {title} (opens in a new tab)</span>
     </a>

@@ -1,3 +1,4 @@
+import { ID_PROFILE } from "@/lib/i18n/id-content";
 import type { ProfileView, SettingsView } from "@/lib/views";
 
 import { ParticlePortraitHero } from "./particle-portrait-hero";
@@ -13,6 +14,7 @@ function Hero({ profile }: HeroProps) {
         profile?.headline ??
         "System Analyst who turns operational bottlenecks into working, verified systems."
       }
+      headlineId={ID_PROFILE.headline}
       cvPdf={profile?.cvPdf ?? null}
     />
   );

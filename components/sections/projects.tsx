@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { Missing } from "@/components/content/missing";
+import { BilingualText } from "@/components/i18n/bilingual";
 import { ProjectSpotlight } from "@/components/projects/project-spotlight";
 import { Button } from "@/components/ui/button";
 import type { ProjectView } from "@/lib/views";
@@ -25,7 +26,12 @@ function Projects({ projects, number }: { projects: ProjectView[]; number: strin
     <Section
       id="projects"
       number={number}
-      title="Three systems I owned end to end."
+      title={
+        <BilingualText
+          en="Three systems I owned end to end."
+          id="Tiga sistem yang saya tangani dari awal hingga selesai."
+        />
+      }
       className="relative border-t-0 pt-12 pb-16 md:pt-16 md:pb-24"
     >
       <div
@@ -40,7 +46,9 @@ function Projects({ projects, number }: { projects: ProjectView[]; number: strin
       )}
       <div className="mt-10 flex justify-end">
         <Button asChild variant="secondary">
-          <Link href="/projects">Browse all projects &amp; demos</Link>
+          <Link href="/projects">
+            <BilingualText en="Browse all projects & demos" id="Lihat semua proyek & demo" />
+          </Link>
         </Button>
       </div>
     </Section>

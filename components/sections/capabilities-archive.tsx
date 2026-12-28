@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
+import { useIsId } from "@/lib/i18n/locale";
 import { cn } from "@/lib/utils";
 
 const LazyCapabilitiesDossierOpen = dynamic(
@@ -17,7 +18,9 @@ export type DossierEvidence = {
   title: string;
   period: string;
   role: string;
+  roleId?: string;
   topOutcome: string | null;
+  topOutcomeId?: string | null;
   demoUrl: string | null;
 };
 
@@ -28,9 +31,13 @@ export type DossierItem = {
   index: string;
   tabCode: string;
   pillarLabel: string;
+  pillarLabelId?: string;
   title: string;
+  titleId?: string;
   summary: string;
+  summaryId?: string;
   activities: readonly string[];
+  activitiesId?: readonly string[];
   sheets: readonly string[];
   accent: DossierAccent;
   filterKey: string | null;
@@ -69,6 +76,7 @@ const ACCENT_STYLES: Record<
  * & lazy-loaded 3D unfold view) + Mobile (< md) horizontal snap-scroll depth-of-field carousel.
  */
 function CapabilitiesArchive({ items }: { items: readonly DossierItem[] }) {
+  const isId = useIsId();
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
   const [mobileIdx, setMobileIdx] = useState(0);
@@ -254,36 +262,40 @@ function CapabilitiesArchive({ items }: { items: readonly DossierItem[] }) {
                     <p
                       className={cn("font-mono text-[11px] tracking-wider uppercase", accent.text)}
                     >
-                      {item.pillarLabel}
+                      {isId && item.pillarLabelId ? item.pillarLabelId : item.pillarLabel}
                     </p>
                     <h3
                       id={`cap-${item.key}`}
                       className="font-display text-xl leading-snug font-bold tracking-tight text-white md:text-2xl"
                     >
-                      {item.title}
+                      {isId && item.titleId ? item.titleId : item.title}
                     </h3>
                     <p className="text-muted line-clamp-3 text-xs leading-relaxed sm:text-sm">
-                      {item.summary}
+                      {isId && item.summaryId ? item.summaryId : item.summary}
                     </p>
                   </div>
 
                   {/* Preview of top 2 deliverables */}
                   <ul className="border-border text-muted flex flex-col gap-1.5 border-t pt-3.5 pl-1 text-xs">
-                    {item.activities.slice(0, 2).map((act) => (
-                      <li key={act} className="flex items-start gap-2">
-                        <span aria-hidden="true" className={cn("mt-0.5 shrink-0", accent.text)}>
-                          ▸
-                        </span>
-                        <span className="line-clamp-1">{act}</span>
-                      </li>
-                    ))}
+                    {(isId && item.activitiesId ? item.activitiesId : item.activities)
+                      .slice(0, 2)
+                      .map((act) => (
+                        <li key={act} className="flex items-start gap-2">
+                          <span aria-hidden="true" className={cn("mt-0.5 shrink-0", accent.text)}>
+                            ▸
+                          </span>
+                          <span className="line-clamp-1">{act}</span>
+                        </li>
+                      ))}
                   </ul>
 
                   {/* Footer evidence count + open affordance */}
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1 pl-1">
                     <span className="border-border-strong bg-bg text-muted rounded-full border px-2.5 py-0.5 font-mono text-[10px] tabular-nums">
-                      {item.evidence.length} verified{" "}
-                      {item.evidence.length === 1 ? "system" : "systems"}
+                      {item.evidence.length}{" "}
+                      {isId
+                        ? "sistem terverifikasi"
+                        : `verified ${item.evidence.length === 1 ? "system" : "systems"}`}
                     </span>
                     <span
                       className={cn(
@@ -291,8 +303,10 @@ function CapabilitiesArchive({ items }: { items: readonly DossierItem[] }) {
                         accent.text,
                       )}
                     >
-                      <span className="md:hidden">Tap to open</span>
-                      <span className="hidden md:inline">Open dossier</span>
+                      <span className="md:hidden">{isId ? "Ketuk untuk buka" : "Tap to open"}</span>
+                      <span className="hidden md:inline">
+                        {isId ? "Buka arsip" : "Open dossier"}
+                      </span>
                       <ArrowRight aria-hidden="true" className="size-3" />
                     </span>
                   </div>

@@ -4,11 +4,13 @@ import Link from "next/link";
 
 import { Missing } from "@/components/content/missing";
 import { DraftBadge } from "@/components/content/val";
+import { BilingualSlot, BilingualText } from "@/components/i18n/bilingual";
 import { SubpageBackBar } from "@/components/layout/subpage-nav";
 import { Reveal } from "@/components/motion/reveal";
 import { TerminalFrame } from "@/components/ui/terminal-frame";
 import { WORK_SAMPLE_DIAGRAMS } from "@/components/work-samples/diagrams";
 import { getHomeData } from "@/lib/home-data";
+import { ID_WORK_SAMPLES } from "@/lib/i18n/id-work-samples";
 import { pageMetadata } from "@/lib/seo";
 import type { WorkSampleView } from "@/lib/views";
 
@@ -26,6 +28,15 @@ const STAGE_LABEL: Record<string, string> = {
   "design-to-be": "Design to-be",
   build: "Build",
   verify: "Verify",
+};
+
+const STAGE_LABEL_ID: Record<string, string> = {
+  understand: "Pahami",
+  "map-as-is": "Petakan As-Is",
+  analyze: "Analisis",
+  "design-to-be": "Rancang To-Be",
+  build: "Bangun",
+  verify: "Verifikasi",
 };
 
 function SampleTable({ table }: { table: WorkSampleView["tables"][number] }) {
@@ -66,6 +77,7 @@ function SampleTable({ table }: { table: WorkSampleView["tables"][number] }) {
 
 function Sample({ sample, projectTitle }: { sample: WorkSampleView; projectTitle: string | null }) {
   const diagram = WORK_SAMPLE_DIAGRAMS[sample.slug];
+  const idSample = ID_WORK_SAMPLES[sample.slug];
   return (
     <TerminalFrame
       as="article"
@@ -83,14 +95,19 @@ function Sample({ sample, projectTitle }: { sample: WorkSampleView; projectTitle
         </div>
         <header className="relative z-10 flex flex-col gap-2">
           <p className="text-meta text-amber relative z-10 text-xs">
-            {`STAGE: ${STAGE_LABEL[sample.stage] ?? sample.stage} · ${sample.artifactType}`}
+            <BilingualText
+              en={`STAGE: ${STAGE_LABEL[sample.stage] ?? sample.stage} · ${sample.artifactType}`}
+              id={`TAHAP: ${STAGE_LABEL_ID[sample.stage] ?? sample.stage} · ${idSample?.artifactType ?? sample.artifactType}`}
+            />
           </p>
           <h2 id={`${sample.slug}-title`} className="text-display-2 text-green relative z-10">
-            {sample.title}
+            <BilingualText en={sample.title} id={idSample?.title ?? sample.title} />
           </h2>
           {sample.project && projectTitle ? (
             <p className="text-meta relative z-10 text-xs">
-              <span className="text-green-dim">from: </span>
+              <span className="text-green-dim">
+                <BilingualText en="from: " id="dari: " />
+              </span>
               <Link
                 href={`/projects/${sample.project}`}
                 className="text-green hover:text-amber underline underline-offset-4"
@@ -105,14 +122,23 @@ function Sample({ sample, projectTitle }: { sample: WorkSampleView; projectTitle
         <dl className="grid gap-4 md:grid-cols-3">
           {(
             [
-              ["What this is", sample.what],
-              ["Why it was made", sample.why],
-              ["Decision it produced", sample.decision],
+              ["What this is", "Apa dokumen ini", sample.what, idSample?.what ?? sample.what],
+              ["Why it was made", "Mengapa dibuat", sample.why, idSample?.why ?? sample.why],
+              [
+                "Decision it produced",
+                "Keputusan yang dihasilkan",
+                sample.decision,
+                idSample?.decision ?? sample.decision,
+              ],
             ] as const
-          ).map(([label, value]) => (
-            <div key={label} className="flex flex-col gap-1">
-              <dt className="text-meta text-green-dim text-xs">{label}</dt>
-              <dd className="text-sm leading-relaxed">{value}</dd>
+          ).map(([labelEn, labelId, valueEn, valueId]) => (
+            <div key={labelEn} className="flex flex-col gap-1">
+              <dt className="text-meta text-green-dim text-xs">
+                <BilingualText en={labelEn} id={labelId} />
+              </dt>
+              <dd className="text-sm leading-relaxed">
+                <BilingualText en={valueEn} id={valueId} />
+              </dd>
             </div>
           ))}
         </dl>
@@ -134,31 +160,52 @@ function Sample({ sample, projectTitle }: { sample: WorkSampleView; projectTitle
                     ▸
                   </span>
                   <span className="font-semibold group-open:hidden">
-                    [ View source table · click to expand ]
+                    <BilingualText
+                      en="[ View source table · click to expand ]"
+                      id="[ Lihat tabel sumber · klik untuk buka ]"
+                    />
                   </span>
                   <span className="hidden font-semibold group-open:inline">
-                    [ Hide source table ]
+                    <BilingualText en="[ Hide source table ]" id="[ Sembunyikan tabel sumber ]" />
                   </span>
                   <span className="border-green-dim/60 bg-bg/70 text-muted border px-1.5 py-0.5 text-[10px]">
-                    {sample.tables.length} {sample.tables.length === 1 ? "table" : "tables"}
+                    {sample.tables.length}{" "}
+                    <BilingualText
+                      en={sample.tables.length === 1 ? "table" : "tables"}
+                      id="tabel"
+                    />
                   </span>
                 </summary>
                 <div className="mt-4 flex flex-col gap-6">
-                  {sample.tables.map((table, i) => (
-                    <SampleTable key={i} table={table} />
-                  ))}
+                  <BilingualSlot
+                    en={sample.tables.map((table, i) => (
+                      <SampleTable key={i} table={table} />
+                    ))}
+                    id={(idSample?.tables ?? sample.tables).map((table, i) => (
+                      <SampleTable key={i} table={table} />
+                    ))}
+                  />
                 </div>
               </details>
             ) : null}
           </>
         ) : (
-          sample.tables.map((table, i) => <SampleTable key={i} table={table} />)
+          <BilingualSlot
+            en={sample.tables.map((table, i) => (
+              <SampleTable key={i} table={table} />
+            ))}
+            id={(idSample?.tables ?? sample.tables).map((table, i) => (
+              <SampleTable key={i} table={table} />
+            ))}
+          />
         )}
 
         {sample.caveat ? (
           <p className="border-yellow text-muted border-l-4 pl-3 text-sm">
-            <span className="text-yellow">Note: </span>
-            {sample.caveat}
+            <span className="text-yellow">
+              <BilingualText en="Note: " id="Catatan: " />
+            </span>
+            <BilingualText en={sample.caveat} id={idSample?.caveat || sample.caveat} />
           </p>
         ) : null}
       </div>
@@ -177,21 +224,26 @@ export default async function WorkSamplesPage() {
       <SubpageBackBar
         backHref="/#approach"
         backLabel="Back to approach"
+        backLabelId="Kembali ke pendekatan"
         showHome
         parentHref="/#approach"
         parentLabel="Approach"
+        parentLabelId="Pendekatan"
         current="Work samples"
+        currentId="Contoh dokumen"
       />
       <header className="flex flex-col gap-4">
         <p className="text-meta text-green-dim text-xs">
           <span className="text-amber">&gt;</span> ls ./work-samples
         </p>
         <h1 className="font-display text-4xl leading-[1.04] font-bold tracking-tight text-white sm:text-5xl">
-          Work samples
+          <BilingualText en="Work samples" id="Contoh dokumen kerja" />
         </h1>
         <p className="text-muted max-w-[62ch] text-base leading-relaxed md:text-lg">
-          The artifacts behind the projects: how requirements, process maps, data models, and tests
-          turned into decisions. Sensitive details are masked.
+          <BilingualText
+            en="The artifacts behind the projects: how requirements, process maps, data models, and tests turned into decisions. Sensitive details are masked."
+            id="Artifak di balik setiap proyek: bagaimana kebutuhan, peta proses, model data, dan pengujian berubah menjadi keputusan. Detail sensitif telah disamarkan."
+          />
         </p>
         <p className="text-meta text-sm">
           <a
@@ -199,7 +251,10 @@ export default async function WorkSamplesPage() {
             download
             className="text-amber hover:text-green underline underline-offset-4"
           >
-            [ download ERP &amp; QA portfolio brief (PDF, 4 pages) ]
+            <BilingualText
+              en="[ download ERP & QA portfolio brief (PDF, 4 pages) ]"
+              id="[ unduh ringkasan portofolio ERP & QA (PDF, 4 halaman) ]"
+            />
           </a>
         </p>
         {workSamples.length > 0 ? (
@@ -211,7 +266,7 @@ export default async function WorkSamplesPage() {
                     href={`#${w.slug}`}
                     className="text-green hover:text-amber underline underline-offset-4"
                   >
-                    {w.title}
+                    <BilingualText en={w.title} id={ID_WORK_SAMPLES[w.slug]?.title ?? w.title} />
                   </a>
                 </li>
               ))}

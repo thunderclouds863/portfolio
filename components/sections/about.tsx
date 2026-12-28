@@ -1,18 +1,20 @@
 import { Missing } from "@/components/content/missing";
 import { DraftBadge, Val, isFilled } from "@/components/content/val";
+import { BilingualSlot, BilingualText } from "@/components/i18n/bilingual";
 import { MarkdocContent } from "@/components/markdoc/markdoc-content";
-import { formatYearOrMonth } from "@/lib/format";
-import { nodeFromJson } from "@/lib/markdoc";
-import type { EducationView, ProfileView } from "@/lib/views";
 import { HologramRingBackdrop } from "@/components/motion/hologram-ring-backdrop";
 import { ParallaxDepthLayer } from "@/components/motion/parallax-depth-layer";
 import { Reveal } from "@/components/motion/reveal";
+import { formatYearOrMonth } from "@/lib/format";
+import { ID_EDUCATION, ID_PROFILE } from "@/lib/i18n/id-content";
+import { nodeFromJson } from "@/lib/markdoc";
+import type { EducationView, ProfileView } from "@/lib/views";
 
 import { Section } from "./section";
 
 type AboutProps = { profile: ProfileView | null; education: EducationView | undefined };
 
-function Fact({ label, children }: { label: string; children: React.ReactNode }) {
+function Fact({ label, children }: { label: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="border-border flex flex-col gap-1 border-b pb-3 last:border-b-0 last:pb-0">
       <dt className="text-meta text-green-dim">{label}</dt>
@@ -27,9 +29,19 @@ function About({ profile, education }: AboutProps) {
     education && formatYearOrMonth(education.start) && formatYearOrMonth(education.end)
       ? `${formatYearOrMonth(education.start)} – ${formatYearOrMonth(education.end)}`
       : null;
+  const idEdu = education ? ID_EDUCATION[education.slug] : undefined;
 
   return (
-    <Section id="about" number="02" title="My Edge: Industrial Engineering × System Delivery">
+    <Section
+      id="about"
+      number="02"
+      title={
+        <BilingualText
+          en="My Edge: Industrial Engineering × System Delivery"
+          id="Keunggulan Saya: Teknik Industri × Pengiriman Sistem"
+        />
+      }
+    >
       <Reveal stagger className="grid gap-10 lg:grid-cols-12 lg:gap-12">
         <div className="flex max-w-[62ch] flex-col gap-5 leading-[1.7] lg:col-span-7 [&_p+p]:mt-4">
           <div className="flex items-center gap-3">
@@ -40,18 +52,29 @@ function About({ profile, education }: AboutProps) {
           </div>
           {isFilled(profile?.headline) ? (
             <p className="font-display text-xl leading-snug font-semibold text-white md:text-2xl">
-              {profile.headline}
+              <BilingualText en={profile.headline} id={ID_PROFILE.headline} />
             </p>
           ) : null}
           {isFilled(profile?.subheadline) ? (
-            <p className="text-meta text-green text-xs">{profile.subheadline}</p>
+            <p className="text-meta text-green text-xs">
+              <BilingualText en={profile.subheadline} id={ID_PROFILE.subheadline} />
+            </p>
           ) : null}
           {!profile ? (
             <Missing what="About text (IN-01)" />
           ) : profile.aboutTodo ? (
             <Missing what={profile.aboutTodo} />
           ) : (
-            <MarkdocContent node={nodeFromJson(profile.aboutAst)} />
+            <BilingualSlot
+              en={<MarkdocContent node={nodeFromJson(profile.aboutAst)} />}
+              id={
+                <div className="flex flex-col gap-4">
+                  {ID_PROFILE.aboutParagraphs.map((p) => (
+                    <p key={p.slice(0, 32)}>{p}</p>
+                  ))}
+                </div>
+              }
+            />
           )}
         </div>
 
@@ -76,27 +99,49 @@ function About({ profile, education }: AboutProps) {
                   <span className="text-amber">&gt;</span> cat about.txt
                 </p>
                 <dl className="flex flex-col gap-3">
-                  <Fact label="education">
+                  <Fact label={<BilingualText en="education" id="pendidikan" />}>
                     {education ? (
                       <>
-                        {education.degree} {education.major}, {education.institution}
+                        <BilingualText
+                          en={`${education.degree} ${education.major}, ${education.institution}`}
+                          id={
+                            idEdu
+                              ? `${idEdu.degree} ${idEdu.major}, ${education.institution}`
+                              : `${education.degree} ${education.major}, ${education.institution}`
+                          }
+                        />
                         <span className="text-meta text-muted block">
                           {range ?? <Missing what="study dates" />}
-                          {isFilled(education.gpa) ? ` · grade ${education.gpa}` : null}
+                          {isFilled(education.gpa) ? (
+                            <>
+                              {" · "}
+                              <BilingualText
+                                en={`grade ${education.gpa}`}
+                                id={`IPK ${education.gpa}`}
+                              />
+                            </>
+                          ) : null}
                         </span>
                       </>
                     ) : (
                       <Missing what="education entry (IN-03)" />
                     )}
                   </Fact>
-                  <Fact label="location">
+                  <Fact label={<BilingualText en="location" id="lokasi" />}>
                     <Val value={profile?.location} what="location (IN-10)" />
                   </Fact>
                   {profile && profile.preferredLocations.length > 0 ? (
-                    <Fact label="available in">{profile.preferredLocations.join(" / ")}</Fact>
+                    <Fact label={<BilingualText en="available in" id="tersedia di" />}>
+                      {profile.preferredLocations.join(" / ")}
+                    </Fact>
                   ) : null}
                   {education && education.focusAreas.length > 0 ? (
-                    <Fact label="focus areas">{education.focusAreas.join(", ")}</Fact>
+                    <Fact label={<BilingualText en="focus areas" id="bidang fokus" />}>
+                      <BilingualText
+                        en={education.focusAreas.join(", ")}
+                        id={(idEdu?.focusAreas ?? education.focusAreas).join(", ")}
+                      />
+                    </Fact>
                   ) : null}
                 </dl>
               </aside>{" "}

@@ -4,6 +4,8 @@ import { ArrowRight } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useState, type PointerEvent } from "react";
 
+import { useIdDict } from "@/lib/i18n/locale";
+
 const LazyCvBookSpreadDialog = dynamic(
   () => import("./cv-book-spread-dialog").then((m) => m.CvBookSpreadDialog),
   { ssr: false },
@@ -13,7 +15,7 @@ type CvBookProps = {
   cvPdf: string | null;
   languages: readonly { language: string; level: string; evidence?: string }[];
   certifications: readonly { name: string; issuer: string; year: string }[];
-  experience: readonly { role: string; organization: string; period: string }[];
+  experience: readonly { role: string; roleId?: string; organization: string; period: string }[];
 };
 
 /**
@@ -24,6 +26,7 @@ type CvBookProps = {
  * light cream paper spread (#FAF9F6) with center binding gutter shadow and 3 flippable spreads.
  */
 function CvBook3D({ cvPdf, languages, certifications, experience }: CvBookProps) {
+  const idDict = useIdDict();
   const [open, setOpen] = useState(false);
   const [tilt, setTilt] = useState({ rx: -4, ry: -14 });
 
@@ -157,7 +160,7 @@ function CvBook3D({ cvPdf, languages, certifications, experience }: CvBookProps)
       ) : null}
 
       <p className="text-meta text-muted inline-flex items-center gap-1.5 text-xs">
-        Click cover to open
+        {idDict?.contact.clickCover ?? "Click cover to open"}
         <ArrowRight aria-hidden="true" className="text-amber size-3.5" />
       </p>
     </div>
